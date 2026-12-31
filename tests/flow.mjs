@@ -92,7 +92,8 @@ await test('זרימה מלאה עד הסטטוס, עם צילומי מסך', as
   await u.shot('4-summary-added');
   await u.btn('אישור הזמנה').click();
   await u.title('השולחן שמור');
-  await u.live.getByText(/ההכנה לוקחת כ-12 דקות/).waitFor();
+  assert.equal(await u.btn('שלחו למטבח').count(), 0, 'הזמנה למחר לא נשלחת היום');
+  assert.equal(await u.live.getByText(/ההכנה לוקחת/).count(), 0);
   await u.shot('5-confirm');
   await page.goBack();
   await page.waitForTimeout(400);
@@ -115,6 +116,52 @@ await test('זרימה מלאה עד הסטטוס, עם צילומי מסך', as
   await u.live.getByText('מוכן להגשה בשולחן 12').waitFor();
   await u.shot('6-ready');
 });
+
+await test('הזמנה להיום: אפשר לשלוח מיד למטבח', async (page) => {
+  const u = ui(page);
+  await u.toTable();
+  await u.pick(/^היום/);
+  await u.pick(/^14:00/);
+  await u.btn('להמשך').click();
+  await u.title('מה תרצו להזמין?');
+  await u.add('עסקית המבורגר 250 גרם');
+  await u.toSummary();
+  await u.live.getByText('את הראשונה בוחרים בשולחן').waitFor();
+  await u.btn('אישור הזמנה').click();
+  await u.title('השולחן שמור');
+  await u.live.getByText(/ההכנה לוקחת כ-12 דקות/).waitFor();
+  await u.btn('אשלח כשאגיע').waitFor();
+  await page.waitForTimeout(700);
+  await u.btn('שלחו למטבח').click();
+  await u.title('ההזמנה התקבלה');
+});
+
+await test('סועדים: נראים בלי גלילה, והבחירה מגיעה לסיכום ולמחקר', async (page) => {
+  const u = ui(page);
+  await page.goto(`${URL_}?test=1`);
+  await u.btn('בואו נתחיל').click();
+  await u.title('לאיזה סניף?');
+  await u.pick(/רמת אביב/);
+  await u.btn('להמשך').click();
+  await u.title('מתי מגיעים?');
+  const box = await u.btn('סועד אחד יותר').boundingBox();
+  const bar = await u.live.locator('.bottombar').boundingBox();
+  assert.ok(box.y + box.height <= bar.y, JSON.stringify({ box, bar }));
+  await u.btn('סועד אחד יותר').click();
+  await u.pick(/^מחר/);
+  await u.pick(/^14:00/);
+  await u.btn('להמשך').click();
+  await u.title('מה תרצו להזמין?');
+  await u.live.getByText(/3 סועדים/).waitFor();
+  await u.add('מאקי סלמון');
+  await u.toSummary();
+  await u.live.getByText('3 סועדים').waitFor();
+  await u.btn('אישור הזמנה').click();
+  await u.title('השולחן שמור');
+  await page.goto(`${URL_}?test=1&results=1`);
+  const rows = await page.locator('.results').first().locator('tr').allInnerTexts();
+  assert.match(rows.join('|'), /\d/, 'זמנים נרשמו');
+}, { viewport: { width: 375, height: 600 } });
 
 await test('לשונית עסקיות רק בצהריים', async (page) => {
   const u = ui(page);
@@ -359,7 +406,7 @@ await test('מועדון: כניסה בטלפון ועד הזמנה מאושרת
   await u.live.getByText('עוגת גזר').waitFor();
   await u.btn('אישור הזמנה').click();
   await u.title('השולחן שמור');
-  await u.btn('שלחו למטבח').waitFor();
+  await u.btn('אשלח כשאגיע').waitFor();
 });
 
 await test('מועדון: הזמנה שנזנחה לא זולגת להזמנה רגילה', async (page) => {
@@ -449,8 +496,10 @@ await test('תנועה מופחתת', async (page) => {
   await u.add('גרנד רול');
   await u.toSummary();
   await u.btn('אישור הזמנה').click();
+  await u.btn('אשלח כשאגיע').click();
+  await u.title('השולחן מחכה לכם');
   await page.waitForTimeout(700);
-  await u.btn('שלחו למטבח').click();
+  await u.btn('הגעתי, שלחו למטבח').click();
   await u.title('ההזמנה התקבלה');
 }, { reducedMotion: 'reduce' });
 

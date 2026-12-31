@@ -11,7 +11,7 @@ import SecondaryButton from '../components/SecondaryButton.jsx';
 import TableDetails from '../components/TableDetails.jsx';
 import { BUMP, DUR, t, useMotion } from '../motion/config.js';
 import { useApp } from '../state/AppContext.jsx';
-import { cartLines, cartTotal, missingForTable, recommendationOf } from '../state/selectors.js';
+import { cartLines, cartTotal, categoryById, missingForTable, recommendationOf } from '../state/selectors.js';
 import './screens.css';
 
 export default function Summary() {
@@ -61,6 +61,7 @@ export default function Summary() {
               <li className="line" key={dish.id} data-dish={dish.id}>
                 <div className="line__text">
                   <p className="line__name">{dish.name}</p>
+                  {categoryById(dish.category).lineNote && <p className="line__note">{categoryById(dish.category).lineNote}</p>}
                   <Price value={dish.price * qty} className="line__price" />
                 </div>
                 <QuantityControl value={qty} onChange={(delta) => dispatch({ type: 'qty', id: dish.id, delta })} lessLabel={`להפחית ${dish.name}`} moreLabel={`להוסיף עוד ${dish.name}`} />
