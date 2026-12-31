@@ -101,3 +101,4 @@
 .waiting__manage > .card { flex: 1; }
 .menu-allergens { padding: var(--s-6) var(--gutter); }
 .menu-notice { padding: 0 var(--gutter) var(--s-1); font: var(--type-fine); color: var(--muted); }
+.menu-section + .menu-section:has(.menu-photo) { margin-block-start: var(--s-6); }

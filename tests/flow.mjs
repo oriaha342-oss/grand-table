@@ -1097,7 +1097,7 @@ await test('צילומי סושי: ברקע מסך הסניף, וכרטיסים 
   await u.shot('photos-branch');
   await u.toDishes('14:00');
   await loaded('.menu-photo');
-  assert.equal(await u.live.locator('.menu-photo').count(), 1);
+  assert.equal(await u.live.locator('.menu-photo').count(), 2);
   const first = await u.btn('להוסיף גרנד רול').boundingBox();
   assert.ok(first.y + first.height <= 664, 'המנה הראשונה נראית בלי גלילה');
   await u.shot('photos-dishes');
@@ -1157,7 +1157,7 @@ await test('סוף שבוע: בלי עסקיות, והמטבח נפתח ב-13:00
   await u.btn('להמשך').click();
   await u.title('מה תרצו להזמין?');
   await u.add('עסקית שניצל עוף קינג סייז');
-  await u.live.getByText('כל המוצרים שלנו עלולים להכיל אלרגנים').waitFor();
+  await u.live.getByText('כל המוצרים שלנו עלולים להכיל אלרגנים').first().waitFor();
   await u.toSummary();
   await u.btn('שינוי תאריך').click();
   await u.title('מתי מגיעים?');
@@ -1470,6 +1470,18 @@ await test('חריף: הסימן מלווה את המנה, וקורא מסך ש�
   await u.btn('אישור הזמנה').click();
   await u.title('השולחן שמור');
   assert.equal(await u.live.locator('.bon').getByRole('img', { name: 'חריף' }).count(), 1);
+});
+
+await test('צילום מנה: רק להמבורגר, והוא פותח את העסקיות והעיקריות', async (page) => {
+  const u = ui(page);
+  await u.toTable();
+  await u.live.getByRole('radio', { name: /^ראשון|^שני|^שלישי|^רביעי|^חמישי/ }).first().click();
+  await u.live.locator('.slots__slot:enabled').first().click();
+  await u.btn('להמשך').click();
+  await u.title('מה תרצו להזמין?');
+  const lead = await u.live.locator('.dish:has(.dish__photo) h3').allInnerTexts();
+  assert.deepEqual(lead, ['עסקית המבורגר 250 גרם', 'המבורגר 250 גרם']);
+  for (const c of ['business', 'mains']) assert.equal(await u.live.locator(`[data-category="${c}"] li`).first().locator('img').count(), 1);
 });
 
 await test('טוקנים: אין צבע או מידה כתובים ישירות ברכיב', async () => {

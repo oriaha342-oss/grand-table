@@ -1,6 +1,7 @@
 .dish { display: flex; align-items: center; gap: var(--s-4); padding-block: var(--s-3); }
 .dish + .dish { border-block-start: var(--w-line) solid var(--line); }
-.dish__photo { flex: none; inline-size: var(--photo); block-size: var(--photo); border-radius: var(--r-field); object-fit: cover; }
+.dish--lead { flex-wrap: wrap; }
+.dish__photo { flex: none; inline-size: 100%; block-size: var(--photo); border-radius: var(--r-field); object-fit: cover; background: var(--line); }
 .dish__body { flex: 1; min-inline-size: 0; }
 .dish__name { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--s-2); font: var(--type-card); }
 .dish__badge { padding-inline: var(--s-2); border-radius: var(--r-pill); background: var(--salmon-100); font: var(--type-fine); line-height: var(--s-5); }

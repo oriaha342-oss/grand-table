@@ -26,7 +26,7 @@ export default function DishCard({ dish, qty, onChange, onBusiness }) {
     onChange(delta);
   };
   return (
-    <li className="dish" ref={item}>
+    <li className={`dish ${photo ? 'dish--lead' : ''}`} ref={item}>
       {photo && <img className="dish__photo" src={photo} alt="" loading="lazy" />}
       <div className="dish__body">
         <h3 className="dish__name">
