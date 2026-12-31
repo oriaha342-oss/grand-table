@@ -81,12 +81,16 @@
     linear-gradient(to right, transparent 45%, color-mix(in srgb, var(--bg) 45%, transparent) 78%, color-mix(in srgb, var(--bg) 80%, transparent));
 }
 .waiting { align-content: safe center; justify-items: center; text-align: center; }
-.waiting__icon { display: grid; place-items: center; inline-size: var(--button-h); block-size: var(--button-h); border-radius: var(--r-pill); background: var(--teal-100); color: var(--teal-700); }
-.waiting__card { inline-size: 100%; padding: var(--s-5); text-align: start; }
-.waiting__details { font: var(--type-secondary); color: var(--muted); }
+.waiting__card { inline-size: 100%; }
+.waiting__card .bon { text-align: start; }
 .waiting__kitchen { margin-block: var(--s-3) var(--s-4); }
 /* אנכי שייך לדפדפן, אופקי להחלקה בין קטגוריות */
 .menu-section { touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none; }
 [data-zoomed] .menu-section { touch-action: auto; }
 /* צילום מקצה לקצה בראש הקטגוריה, צמוד ללשוניות */
 .menu-photo { justify-self: stretch; inline-size: calc(100% + 2 * var(--gutter)); block-size: var(--banner-h); margin-inline: calc(-1 * var(--gutter)); margin-block: calc(-1 * var(--s-5)) var(--s-4); object-fit: cover; object-position: 30% 50%; background: var(--line); }
+
+/* תפריט של בית קפה: רשימה על הנייר עצמו, כותרת בגופן המותג. רק מנת הבית נשארת בכרטיס */
+.menu-section > .section-title { font: var(--type-title); color: var(--teal-900); }
+.menu-list:not(.menu-list--featured) { padding-inline: 0; border-radius: 0; background: none; box-shadow: none; }
+.confirm-actions { display: grid; gap: var(--s-3); }
