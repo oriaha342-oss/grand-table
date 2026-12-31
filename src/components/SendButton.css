@@ -1,0 +1,2 @@
+.send { display: flex; justify-content: center; min-block-size: var(--button-h); }
+.send__shape { display: grid; place-items: center; block-size: var(--button-h); border-radius: var(--r-pill); background: var(--teal-700); color: var(--surface); overflow: hidden; }

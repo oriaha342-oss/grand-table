@@ -1,0 +1,7 @@
+.tabs { position: sticky; inset-block-start: 0; z-index: 1; display: flex; gap: var(--s-2); padding: var(--s-2) var(--gutter); background: var(--bg); border-block-end: var(--w-line) solid var(--line); overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs__tab { flex: none; display: flex; align-items: center; gap: var(--s-2); min-block-size: var(--tap); padding-inline: var(--s-4); border: var(--w-line) solid var(--line); border-radius: var(--r-pill); background: var(--surface); font: var(--type-label); white-space: nowrap; }
+.tabs__tab:active { background: var(--teal-50); }
+.tabs__tab.is-active { background: var(--teal-100); border-color: var(--teal-700); color: var(--teal-900); }
+.tabs__dot { inline-size: var(--dot); block-size: var(--dot); border-radius: var(--r-pill); background: var(--salmon-600); }
+.tabs__badge { padding-inline: var(--s-2); border-radius: var(--r-pill); background: var(--salmon-100); color: var(--ink); font: var(--type-fine); line-height: var(--s-5); }

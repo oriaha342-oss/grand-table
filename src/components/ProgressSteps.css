@@ -1,0 +1,4 @@
+.steps { flex: none; display: flex; justify-content: center; gap: var(--s-2); padding-block: var(--s-1) var(--s-4); }
+.steps__dot { inline-size: var(--dot); block-size: var(--dot); border-radius: var(--r-pill); border: var(--w-line) solid var(--teal-700); }
+.steps__dot.is-done { background: var(--teal-700); }
+.steps__dot.is-current { inline-size: var(--dot-current); background: var(--teal-700); }

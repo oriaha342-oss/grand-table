@@ -1,0 +1,13 @@
+.tracker { padding: var(--s-5); border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-card); }
+.tracker__stage { position: relative; display: flex; gap: var(--s-4); min-block-size: var(--plate); color: var(--muted); }
+.tracker__stage:last-child { min-block-size: 0; }
+.tracker__stage:not(:last-child)::after { content: ''; position: absolute; inset-block: var(--marker) 0; inset-inline-start: calc(var(--marker) / 2 - var(--w-line)); inline-size: var(--w-strong); background: var(--line); }
+.tracker__stage.is-done:not(:last-child)::after { background: var(--teal-700); }
+.tracker__marker { flex: none; display: grid; place-items: center; inline-size: var(--marker); block-size: var(--marker); border: var(--w-strong) solid var(--disabled); border-radius: var(--r-pill); background: var(--surface); }
+.is-done .tracker__marker { background: var(--teal-700); border-color: var(--teal-700); color: var(--surface); }
+.is-active .tracker__marker { border-color: var(--teal-700); }
+.tracker__pulse { inline-size: var(--dot); block-size: var(--dot); border-radius: var(--r-pill); background: var(--teal-700); }
+.tracker__title { font: var(--type-body); }
+.is-active .tracker__title { font: var(--type-card); }
+.is-done, .is-active { color: var(--ink); }
+.tracker__note { font: var(--type-secondary); color: var(--muted); }

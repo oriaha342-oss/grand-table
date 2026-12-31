@@ -1,0 +1,2 @@
+.guests { display: flex; align-items: center; justify-content: space-between; padding: var(--s-2) var(--s-4); border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-card); }
+.guests__label { font: var(--type-body-strong); }

@@ -1,0 +1,105 @@
+import { GUESTS } from '../data/menu.js';
+import { dishById, formatDishes, isFull, isLunch, recommendationOf } from './selectors.js';
+
+let nextId = 1;
+const entry = (screen, edit = false) => ({ id: nextId++, screen, edit });
+
+export const initialState = (screen = 'home') => ({
+  stack: [entry(screen)],
+  transition: { kind: 'fade' },
+  branch: null,
+  day: null,
+  time: null,
+  guests: GUESTS.initial,
+  cart: {},
+  rec: { decision: null, title: null, dishId: null },
+  heldLunch: null, // עסקיות שהוסרו במעבר לשעה מחוץ לצהריים
+  lostTime: null, // שעה שהתבטלה כי היא מלאה בסניף או בתאריך החדש
+  approved: false,
+  waiting: false,
+  announcement: { id: 0, text: '' },
+});
+
+export const currentEntry = (state) => state.stack[state.stack.length - 1];
+
+const say = (state, text) => ({ ...state, announcement: { id: state.announcement.id + 1, text } });
+
+const setQty = (cart, id, qty) => {
+  const next = { ...cart };
+  if (qty > 0) next[id] = qty;
+  else delete next[id];
+  return next;
+};
+
+const businessIn = (cart) => Object.fromEntries(Object.entries(cart).filter(([id]) => dishById(id).category === 'business'));
+
+function applyTime(state, time) {
+  const next = { ...state, time, lostTime: null };
+  if (isLunch(time)) return state.heldLunch ? { ...next, cart: { ...state.cart, ...state.heldLunch.items }, heldLunch: null } : next;
+  const items = businessIn(state.cart);
+  if (Object.keys(items).length === 0) return next;
+  const cart = Object.fromEntries(Object.entries(state.cart).filter(([id]) => !items[id]));
+  return { ...next, cart, heldLunch: { items, time: state.time, day: state.day } };
+}
+
+const dropFullTime = (state) =>
+  state.time && isFull(state.branch, state.day, state.time) ? { ...state, time: null, lostTime: state.time } : { ...state, lostTime: null };
+
+function changeQty(state, id, delta) {
+  const dish = dishById(id);
+  const qty = Math.max(0, (state.cart[id] ?? 0) + delta);
+  let next = { ...state, cart: setQty(state.cart, id, qty) };
+  // הסרה ידנית של הרול המומלץ שקולה לוויתור עליו
+  if (qty === 0 && state.rec.decision === 'added' && state.rec.dishId === id) next = { ...next, rec: { ...state.rec, decision: 'skipped' } };
+  if (qty === 0) return say(next, `${dish.name} הוסר מהסל`);
+  return say(next, delta > 0 && qty === 1 ? `${dish.name} נוסף לסל` : `${dish.name}, כמות ${qty}`);
+}
+
+export function reducer(state, action) {
+  switch (action.type) {
+    case 'push':
+      return { ...state, stack: [...state.stack, entry(action.screen, action.edit)], transition: { kind: 'forward' } };
+    case 'replace':
+      return { ...state, stack: [...state.stack.slice(0, -1), entry(action.screen, action.edit)], transition: { kind: action.kind ?? 'forward' } };
+    case 'pop':
+      return { ...state, stack: state.stack.slice(0, Math.max(1, action.depth)), transition: { kind: action.instant ? 'instant' : 'back' } };
+    case 'branch':
+      return dropFullTime({ ...state, branch: action.id });
+    case 'day':
+      return dropFullTime({ ...state, day: action.day });
+    case 'time':
+      return applyTime(state, action.time);
+    case 'undo-lunch': {
+      const { items, time, day } = state.heldLunch;
+      return say(dropFullTime({ ...state, cart: { ...state.cart, ...items }, time, day, heldLunch: null }), 'העסקיות הוחזרו לסל');
+    }
+    case 'guests':
+      return { ...state, guests: Math.min(GUESTS.max, Math.max(GUESTS.min, state.guests + action.delta)) };
+    case 'qty':
+      return changeQty(state, action.id, action.delta);
+    case 'recommend': {
+      const shown = recommendationOf(state);
+      if (!shown) return state;
+      const rec = { decision: action.decision, title: shown.title, dishId: shown.dish.id };
+      if (action.decision === 'added') return { ...changeQty(state, shown.dish.id, 1), rec };
+      return say({ ...state, rec }, 'דילגת על ההמלצה');
+    }
+    case 'undo-recommend': {
+      const next = { ...state, rec: { decision: null, title: null, dishId: null } };
+      return state.rec.decision === 'added' ? changeQty(next, state.rec.dishId, -1) : next;
+    }
+    case 'approve':
+      return say({ ...state, approved: true }, 'השולחן שמור');
+    case 'wait':
+      return say({ ...state, waiting: true }, 'המנות ממתינות. שלחו למטבח כשתגיעו');
+    case 'say':
+      return say(state, action.text);
+    case 'reset':
+      return { ...initialState('home'), transition: { kind: 'fade' } };
+    default:
+      throw new Error(`פעולה לא מוכרת: ${action.type}`);
+  }
+}
+
+export const heldLunchText = (held) =>
+  `עסקיות מוגשות עד 15:30, ולכן ${Object.values(held.items).reduce((a, b) => a + b, 0) === 1 ? 'מנה אחת הוסרה' : `${formatDishes(Object.values(held.items).reduce((a, b) => a + b, 0))} הוסרו`} מהסל.`;

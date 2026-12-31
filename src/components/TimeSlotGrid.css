@@ -1,0 +1,10 @@
+.slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-2); }
+.slots__slot { display: flex; flex-direction: column; align-items: center; justify-content: center; min-block-size: var(--slot-h); border: var(--w-line) solid var(--line); border-radius: var(--r-field); background: var(--surface); }
+.slots__slot:active:enabled { background: var(--teal-50); }
+.slots__slot.is-selected { background: var(--teal-700); border-color: var(--teal-700); color: var(--surface); }
+.slots__slot:disabled { background: var(--disabled-bg); color: var(--disabled-text); }
+.slots__slot:disabled .slots__time { text-decoration: line-through; }
+.slots__time { font: var(--type-body-strong); }
+.slots__note { font: var(--type-fine); }
+.slots__note--lunch { color: var(--muted); }
+.is-selected .slots__note { color: var(--surface); }

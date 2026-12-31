@@ -1,0 +1,4 @@
+.bottombar { flex: none; position: relative; z-index: 2; padding: var(--s-3) var(--gutter) calc(var(--s-3) + env(safe-area-inset-bottom)); background: var(--surface); box-shadow: var(--shadow-bar); }
+.cartbar { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); }
+.cartbar__count { font: var(--type-price); white-space: nowrap; }
+.cartbar__action { flex: 0 1 50%; }

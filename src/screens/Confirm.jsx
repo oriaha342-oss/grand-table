@@ -1,0 +1,31 @@
+import InfoBanner from '../components/InfoBanner.jsx';
+import SealCheck from '../components/SealCheck.jsx';
+import SecondaryButton from '../components/SecondaryButton.jsx';
+import SendButton from '../components/SendButton.jsx';
+import TableDetails from '../components/TableDetails.jsx';
+import { DISCLAIMER, ORDER_NUMBER } from '../data/menu.js';
+import { useApp } from '../state/AppContext.jsx';
+import './screens.css';
+
+export default function Confirm() {
+  const { state, dispatch, nav } = useApp();
+  return (
+    <div className="body body--safe stack">
+      <div className="hero top-safe">
+        <SealCheck />
+        <h1 className="hero__title" tabIndex={-1} data-heading>השולחן שמור</h1>
+      </div>
+      <TableDetails state={state}>
+        <div className="row"><dt>הזמנה</dt><dd><bdi className="num">{ORDER_NUMBER}</bdi></dd></div>
+      </TableDetails>
+      <InfoBanner>
+        {state.waiting
+          ? 'המנות ממתינות לכם. כשתגיעו, לחצו "שלחו למטבח".'
+          : 'המנות לא נכנסות להכנה עד שתלחצו "שלחו למטבח". לחצו כשאתם בדרך או כשהגעתם.'}
+      </InfoBanner>
+      <SendButton onSent={() => nav.replace('status', { kind: 'fade' })} />
+      {!state.waiting && <SecondaryButton onClick={() => dispatch({ type: 'wait' })}>אשלח כשאגיע</SecondaryButton>}
+      <p className="fine">{DISCLAIMER}</p>
+    </div>
+  );
+}

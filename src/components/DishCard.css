@@ -1,0 +1,10 @@
+.dish { display: flex; gap: var(--s-3); padding: var(--s-4); border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-card); }
+.dish__body { flex: 1; min-inline-size: 0; }
+.dish__name { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--s-2); font: var(--type-card); }
+.dish__badge { padding-inline: var(--s-2); border-radius: var(--r-pill); background: var(--salmon-100); font: var(--type-fine); line-height: var(--s-5); }
+.dish__desc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font: var(--type-secondary); color: var(--muted); }
+.dish__foot { position: relative; display: flex; align-items: center; justify-content: space-between; min-block-size: var(--tap); margin-block-start: var(--s-1); }
+.dish__price { font: var(--type-price); }
+.dish__control { display: inline-flex; transform-origin: left center; }
+.dish__add { display: grid; place-items: center; inline-size: var(--tap); block-size: var(--tap); border-radius: var(--r-pill); background: var(--teal-700); color: var(--surface); }
+.dish__add:active { background: var(--pressed); }

@@ -1,0 +1,17 @@
+.frame-stage { block-size: 100%; }
+.frame { block-size: 100vh; block-size: 100dvh; }
+.frame__screen { position: relative; block-size: 100%; overflow: hidden; background: var(--bg); }
+
+@media (min-width: 600px) and (min-height: 500px) {
+  .frame-stage { display: grid; place-items: center; place-content: center; background: var(--teal-900); overflow: hidden; }
+  .frame {
+    box-sizing: content-box;
+    inline-size: var(--phone-w);
+    block-size: var(--phone-h);
+    padding: var(--phone-bezel);
+    border-radius: calc(var(--phone-r) + var(--phone-bezel));
+    background: var(--phone-shell);
+    transform: scale(var(--fit, 1));
+  }
+  .frame__screen { border-radius: var(--phone-r); isolation: isolate; }
+}

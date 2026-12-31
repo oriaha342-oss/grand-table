@@ -1,0 +1,338 @@
+// בדיקות זרימה בדפדפן אמיתי מול הגדרת "גמור" בסעיף 9
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync, mkdirSync } from 'node:fs';
+import { chromium } from 'playwright-core';
+import { preview } from 'vite';
+
+const server = await preview({ preview: { port: 4179 } });
+const URL_ = 'http://localhost:4179/';
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined, channel: process.env.CHROMIUM ? undefined : 'chrome' });
+const SHOTS = 'tests/shots';
+mkdirSync(SHOTS, { recursive: true });
+
+const only = process.argv.slice(2);
+let failed = 0;
+async function test(name, fn, opts = {}) {
+  if (only.length && !only.some((o) => name.includes(o))) return;
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, permissions: ['clipboard-read', 'clipboard-write'], ...opts });
+  const page = await ctx.newPage();
+  page.setDefaultTimeout(6000);
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && !/Failed to load resource/.test(m.text()) && errors.push(m.text()));
+  try {
+    await fn(page, ctx);
+    assert.deepEqual(errors, []);
+    console.log(`✓ ${name}`);
+  } catch (e) {
+    failed++;
+    console.log(`✗ ${name}\n  ${e.message.split('\n').slice(0, 8).join('\n  ')}`);
+    await page.screenshot({ path: `${SHOTS}/FAIL-${failed}.png` }).catch(() => {});
+  }
+  await ctx.close();
+}
+
+const ui = (page) => {
+  const live = page.locator('main:not([inert])');
+  const btn = (name, exact = true) => live.getByRole('button', { name, exact });
+  const settle = () => page.waitForFunction(() => document.querySelectorAll('.screen-layer').length === 1);
+  return {
+    live, btn, settle,
+    title: async (t) => { await live.getByRole('heading', { level: 1, name: t }).waitFor(); await settle(); },
+    pick: (name) => live.getByRole('radio', { name }).click(),
+    shot: async (n) => { await page.waitForTimeout(700); await page.screenshot({ path: `${SHOTS}/${n}.png` }); },
+    async toTable() { await page.goto(this.url ?? URL_); await btn('בואו נתחיל').click(); await this.title('לאיזה סניף?'); await this.pick(/רמת אביב/); await btn('להמשך').click(); await this.title('מתי מגיעים?'); },
+    async toDishes(time = '14:00') { await this.toTable(); await this.pick(/^מחר/); await this.pick(new RegExp(`^${time}`)); await btn('להמשך').click(); await this.title('מה תרצו להזמין?'); },
+    add: (dish) => btn(`להוסיף ${dish}`).click(),
+    async toSummary() { await btn('לסיכום').click(); await this.title('בדקו שהכול נכון'); },
+  };
+};
+
+await test('זרימה מלאה עד הסטטוס, עם צילומי מסך', async (page) => {
+  const u = ui(page);
+  await page.goto(URL_);
+  await u.shot('0-home');
+  await u.btn('בואו נתחיל').click();
+  await u.title('לאיזה סניף?');
+  assert.equal(await u.btn('להמשך').isDisabled(), true);
+  await u.pick(/רמת אביב/);
+  await u.shot('1-branch');
+  await u.btn('להמשך').click();
+  await u.title('מתי מגיעים?');
+  assert.equal(await u.btn('להמשך').isDisabled(), true);
+  await u.pick(/^מחר/);
+  assert.equal(await u.live.getByRole('radio', { name: /^12:30/ }).isDisabled(), true);
+  await u.pick(/^14:00/);
+  await u.live.getByText('עסקיות זמינות בשעה הזו').waitFor();
+  await u.shot('2-table');
+  await u.btn('להמשך').click();
+  await u.title('מה תרצו להזמין?');
+  await u.shot('3-dishes');
+  await u.live.getByRole('navigation').getByRole('button', { name: 'עסקיות' }).click();
+  await page.waitForTimeout(900);
+  assert.equal(await u.live.locator('.tabs [aria-current="true"]').innerText(), 'עסקיות');
+  await u.add('עסקית שניצל עוף');
+  await u.shot('3-dishes-cart');
+  await u.toSummary();
+  await u.live.getByText('משלים את העסקית').waitFor();
+  await u.shot('4-summary');
+  await u.btn('להוסיף').click();
+  await u.live.getByText('נוסף: רול סלמון אבוקדו').waitFor();
+  assert.match(await u.live.locator('.total').innerText(), /₪114/);
+  await u.shot('4-summary-added');
+  await u.btn('אישור הזמנה').click();
+  await u.title('השולחן שמור');
+  await u.shot('5-confirm');
+  await page.goBack();
+  await page.waitForTimeout(400);
+  await u.title('השולחן שמור');
+  await u.btn('אשלח כשאגיע').click();
+  await u.live.getByText(/המנות ממתינות/).waitFor();
+  await u.btn('שלחו למטבח').click();
+  await u.title('ההזמנה התקבלה');
+  await page.waitForTimeout(8200);
+  await u.title('המטבח מכין');
+  await u.shot('6-status');
+  await page.waitForTimeout(8200);
+  await u.title('מוכן להגשה');
+  await u.live.getByText('מוכן להגשה בשולחן 12').waitFor();
+  await u.shot('6-ready');
+});
+
+await test('לשונית עסקיות רק בצהריים', async (page) => {
+  const u = ui(page);
+  const tab = () => u.live.getByRole('navigation').getByRole('button', { name: 'עסקיות' }).count();
+  for (const [time, n] of [['12:00', 1], ['15:30', 1], ['16:00', 0], ['22:00', 0]]) {
+    await u.toDishes(time);
+    assert.equal(await tab(), n, time);
+  }
+});
+
+await test('המלצה: הבית, דילוג וביטול, ולא מוצגת עם סושי', async (page) => {
+  const u = ui(page);
+  await u.toDishes('18:00');
+  await u.add('שניצל עוף');
+  await u.toSummary();
+  await u.live.getByText('הכי מוזמן אצלנו').waitFor();
+  const [a, b] = [await u.btn('להוסיף').boundingBox(), await u.btn('לא תודה').boundingBox()];
+  assert.equal(Math.round(a.width), Math.round(b.width));
+  assert.equal(a.height, b.height);
+  await u.btn('לא תודה').click();
+  await u.live.getByText('דילגת', { exact: true }).waitFor();
+  await u.btn('ביטול').click();
+  await u.btn('להוסיף').click();
+  await u.live.getByText('נוסף: רול הבית').waitFor();
+  await u.btn('ביטול').click();
+  await u.btn('להוסיף').waitFor();
+  assert.match(await u.live.locator('.total').innerText(), /₪74/);
+  await u.btn('חזרה').click();
+  await u.title('מה תרצו להזמין?');
+  await u.add('רול ריינבו');
+  await u.toSummary();
+  assert.equal(await u.live.locator('.rec').count(), 0);
+});
+
+await test('חזרה אחורה שומרת בחירות, גם במחוות הדפדפן', async (page) => {
+  const u = ui(page);
+  await u.toDishes('14:00');
+  await u.add('רול הבית');
+  await u.btn('חזרה').click();
+  await u.title('מתי מגיעים?');
+  assert.equal(await u.live.getByRole('radio', { name: /^14:00/ }).getAttribute('aria-checked'), 'true');
+  await page.goBack();
+  await u.title('לאיזה סניף?');
+  assert.equal(await u.live.getByRole('radio', { name: /רמת אביב/ }).getAttribute('aria-checked'), 'true');
+  await u.btn('להמשך').click();
+  await u.title('מתי מגיעים?');
+  await u.btn('להמשך').click();
+  await u.title('מה תרצו להזמין?');
+  await u.live.getByText('מנה אחת').waitFor();
+});
+
+await test('מעבר לערב מסיר עסקיות, וביטול מחזיר', async (page) => {
+  const u = ui(page);
+  await u.toDishes('14:00');
+  await u.add('עסקית שניצל עוף');
+  await u.toSummary();
+  await u.btn('שינוי שעה').click();
+  await u.title('מתי מגיעים?');
+  await u.pick(/^18:00/);
+  await u.live.getByText(/מנה אחת הוסרה מהסל/).waitFor();
+  await u.shot('2-lunch-removed');
+  await u.btn('ביטול').click();
+  await u.btn('להמשך').click();
+  await u.title('בדקו שהכול נכון');
+  await u.live.getByText('עסקית שניצל עוף').waitFor();
+  await u.btn('שינוי שעה').click();
+  await u.title('מתי מגיעים?');
+  await u.pick(/^18:00/);
+  await u.btn('להמשך').click();
+  await u.title('בדקו שהכול נכון');
+  await u.live.getByText('אין מנות בהזמנה').waitFor();
+  assert.equal(await u.btn('אישור הזמנה').isDisabled(), true);
+  await u.shot('4-empty');
+});
+
+await test('שינוי סניף כשהשעה מלאה בסניף החדש', async (page) => {
+  const u = ui(page);
+  await u.toDishes('19:30');
+  await u.add('רול הבית');
+  await u.toSummary();
+  await u.btn('שינוי סניף').click();
+  await u.title('לאיזה סניף?');
+  await u.pick(/ביג גלילות/);
+  await u.btn('להמשך').click();
+  await u.title('מתי מגיעים?');
+  await u.live.getByText(/כבר מלא/).waitFor();
+  await u.pick(/^20:30/);
+  await u.btn('להמשך').click();
+  await u.title('בדקו שהכול נכון');
+  await u.live.getByText('20:30').waitFor();
+});
+
+await test('מצב מחקר: רישום, תוצאות, העתקה ואיפוס', async (page, ctx) => {
+  const u = ui(page);
+  u.url = `${URL_}?test=1`;
+  await u.toDishes('14:00');
+  await page.waitForTimeout(2000);
+  await u.add('רול הבית');
+  await u.btn('להפחית רול הבית').click();
+  await u.add('עסקית שניצל עוף');
+  await u.btn('חזרה').click();
+  await u.title('מתי מגיעים?');
+  await u.btn('להמשך').click();
+  await u.title('מה תרצו להזמין?');
+  await u.toSummary();
+  await page.waitForTimeout(1500);
+  await u.btn('להוסיף').click();
+  await u.btn('אישור הזמנה').click();
+  await u.title('השולחן שמור');
+  await page.goto(`${URL_}?test=1`);
+  const brand = await u.live.getByRole('heading', { level: 1 }).boundingBox();
+  await page.mouse.move(brand.x + brand.width / 2, brand.y + 10);
+  await page.mouse.down();
+  await page.waitForTimeout(2200);
+  await page.mouse.up();
+  await u.title('תוצאות');
+  await u.shot('7-results');
+  await u.btn('העתקה').click();
+  await u.btn('הועתק').waitFor();
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  const rows = text.replace(/\r/g, '').split('\n');
+  assert.equal(rows.length, 6, JSON.stringify(text));
+  assert.ok(Number(rows[0]) >= 4 && Number(rows[0]) < 20, rows[0]);
+  assert.ok(Number(rows[1]) >= 2 && Number(rows[1]) <= 4, rows[1]);
+  assert.deepEqual(rows.slice(2), ['', 'TRUE', '', '']);
+  assert.match(await u.live.getByTestId('extra').innerText(), /לחיצות על חזרה\s+1/);
+  // לשונית חדשה רואה את אותם נתונים
+  const second = await ctx.newPage();
+  await second.goto(`${URL_}?test=1&results=1`);
+  assert.match(await second.getByTestId('scorecard').innerText(), /TRUE/);
+  await second.close();
+  await u.btn('משתתף חדש').click();
+  await u.btn('מחיקה והתחלה מחדש').click();
+  await u.btn('בואו נתחיל').waitFor();
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('grand-table:research')));
+  assert.equal(stored.approvedAt, null);
+  assert.equal(stored.branchAt, null);
+});
+
+await test('בלי test=1 אין רישום ואין לחיצה ארוכה', async (page) => {
+  const u = ui(page);
+  await page.goto(`${URL_}?results=1`);
+  const brand = await u.live.getByRole('heading', { level: 1 }).boundingBox();
+  await page.mouse.move(brand.x + brand.width / 2, brand.y + 10);
+  await page.mouse.down();
+  await page.waitForTimeout(2300);
+  await page.mouse.up();
+  await u.btn('בואו נתחיל').click();
+  await u.title('לאיזה סניף?');
+  assert.equal(await page.evaluate(() => localStorage.length), 0);
+});
+
+await test('רוחב 360: אין גלילה אופקית, ואזורי לחיצה של 44', async (page) => {
+  const u = ui(page);
+  const check = async (where) => {
+    const r = await page.evaluate(() => {
+      const root = document.querySelector('main:not([inert])');
+      const wide = [document.documentElement, ...root.querySelectorAll('.body')].some((e) => e.scrollWidth > e.clientWidth + 1);
+      const title = root.querySelector('.appbar__title');
+      const small = [...root.querySelectorAll('button, summary')].filter((b) => { const x = b.getBoundingClientRect(); return x.width < 43.5 || x.height < 43.5; }).map((b) => b.outerHTML.slice(0, 90));
+      const tiny = [...root.querySelectorAll('*')].filter((e) => e.childNodes.length && parseFloat(getComputedStyle(e).fontSize) < 13).length;
+      return { wide, small, tiny, clipped: title ? title.scrollWidth > title.clientWidth : false };
+    });
+    assert.deepEqual(r, { wide: false, small: [], tiny: 0, clipped: false }, where);
+  };
+  await u.toTable();
+  await check('table');
+  await u.shot('360-table');
+  await u.toDishes('14:00');
+  await u.add('עסקית פרגית על הגריל');
+  await page.waitForTimeout(400);
+  await check('dishes');
+  await u.shot('360-dishes');
+  await u.toSummary();
+  await page.waitForTimeout(500);
+  await check('summary');
+  await u.shot('360-summary');
+  await u.btn('אישור הזמנה').click();
+  await u.title('השולחן שמור');
+  await page.waitForTimeout(500);
+  await check('confirm');
+}, { viewport: { width: 360, height: 640 } });
+
+await test('תנועה מופחתת', async (page) => {
+  const u = ui(page);
+  await page.goto(URL_);
+  await u.btn('בואו נתחיל').click();
+  const seen = await page.evaluate(async () => {
+    const out = [];
+    for (let i = 0; i < 8; i++) { await new Promise(requestAnimationFrame); out.push(...[...document.querySelectorAll('.screen-layer')].map((e) => getComputedStyle(e).transform)); }
+    return [...new Set(out)];
+  });
+  assert.deepEqual(seen.filter((x) => x !== 'none' && x !== 'matrix(1, 0, 0, 1, 0, 0)'), []);
+  await u.toDishes();
+  await u.add('רול הבית');
+  await u.toSummary();
+  await u.btn('אישור הזמנה').click();
+  await u.btn('שלחו למטבח').click();
+  await u.title('ההזמנה התקבלה');
+}, { reducedMotion: 'reduce' });
+
+await test('כיוון המעבר: קדימה נכנס משמאל', async (page) => {
+  const u = ui(page);
+  await page.goto(URL_);
+  await u.btn('בואו נתחיל').click();
+  const min = await page.evaluate(async () => {
+    let lowest = 0;
+    for (let i = 0; i < 12; i++) { await new Promise(requestAnimationFrame); const l = document.querySelector('.screen-layer:not([inert])'); lowest = Math.min(lowest, l.getBoundingClientRect().left); }
+    return lowest;
+  });
+  assert.ok(min < -20, String(min));
+});
+
+await test('מחשב: מסגרת טלפון שנכנסת בחלון', async (page) => {
+  const u = ui(page);
+  await u.toDishes();
+  await u.add('רול הבית');
+  await u.shot('desktop');
+  const b = await page.locator('.frame').boundingBox();
+  assert.ok(b.y >= 0 && b.y + b.height <= 720, JSON.stringify(b));
+}, { viewport: { width: 1280, height: 720 }, isMobile: false, hasTouch: false });
+
+await test('טוקנים: אין צבע או מידה כתובים ישירות ברכיב', async () => {
+  const bad = [];
+  for (const dir of ['src/components', 'src/screens']) {
+    for (const f of readdirSync(dir)) {
+      readFileSync(`${dir}/${f}`, 'utf8').split('\n').forEach((line, i) => {
+        if (/#[0-9a-f]{3,8}\b/i.test(line) || (f.endsWith('.css') && /\d+px/.test(line) && !line.startsWith('@media'))) bad.push(`${f}:${i + 1}`);
+      });
+    }
+  }
+  assert.deepEqual(bad, []);
+});
+
+await browser.close();
+await server.close();
+console.log(failed ? `${failed} נכשלו` : 'הכול עבר');
+process.exit(failed ? 1 : 0);

@@ -1,0 +1,5 @@
+.appbar { flex: none; display: flex; align-items: center; block-size: calc(var(--bar-h) + env(safe-area-inset-top)); padding-block-start: env(safe-area-inset-top); padding-inline: var(--s-2); }
+.appbar__side { flex: none; inline-size: var(--tap); block-size: var(--tap); }
+.appbar__back { display: grid; place-items: center; inline-size: var(--tap); block-size: var(--tap); border-radius: var(--r-pill); color: var(--teal-700); }
+.appbar__back:active { background: var(--teal-100); color: var(--pressed); }
+.appbar__title { flex: 1; text-align: center; font: var(--type-title); color: var(--teal-900); white-space: nowrap; }

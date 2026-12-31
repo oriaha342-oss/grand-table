@@ -1,0 +1,52 @@
+import { BRANCHES, CATEGORIES, DAYS_AHEAD, DISHES, HOURS, RECOMMENDATIONS } from '../data/menu.js';
+
+const DISH_BY_ID = Object.fromEntries(DISHES.map((d) => [d.id, d]));
+const DAY_NAMES = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+const MONTHS = ['בינואר', 'בפברואר', 'במרץ', 'באפריל', 'במאי', 'ביוני', 'ביולי', 'באוגוסט', 'בספטמבר', 'באוקטובר', 'בנובמבר', 'בדצמבר'];
+const number = new Intl.NumberFormat('he-IL');
+
+export const dishById = (id) => DISH_BY_ID[id];
+export const branchById = (id) => BRANCHES.find((b) => b.id === id);
+export const formatPrice = (value) => `₪${number.format(value)}`;
+
+const toMinutes = (t) => t.split(':').reduce((h, m) => Number(h) * 60 + Number(m));
+const toTime = (min) => `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
+
+export const TIMES = (() => {
+  const out = [];
+  for (let t = toMinutes(HOURS.open); t <= toMinutes(HOURS.close); t += HOURS.stepMinutes) out.push(toTime(t));
+  return out;
+})();
+
+export const isLunch = (time) => Boolean(time) && time >= HOURS.lunch.from && time <= HOURS.lunch.to;
+export const isFull = (branchId, day, time) => Boolean(branchById(branchId)?.full[day ?? 0]?.includes(time));
+
+const loadedAt = new Date();
+export const DAYS = Array.from({ length: DAYS_AHEAD }, (_, i) => {
+  const d = new Date(loadedAt.getFullYear(), loadedAt.getMonth(), loadedAt.getDate() + i);
+  const weekday = DAY_NAMES[d.getDay()];
+  const label = i === 0 ? 'היום' : i === 1 ? 'מחר' : weekday;
+  const full = `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+  return { index: i, label, short: `${d.getDate()}.${d.getMonth() + 1}`, long: i < 2 ? `${label}, ${full}` : `יום ${weekday}, ${full}`.replace('יום שבת', 'שבת') };
+});
+
+export const formatGuests = (n) => (n === 1 ? 'סועד אחד' : `${n} סועדים`);
+export const formatDishes = (n) => (n === 1 ? 'מנה אחת' : `${n} מנות`);
+
+export const cartLines = (cart) => DISHES.filter((d) => cart[d.id]).map((dish) => ({ dish, qty: cart[dish.id] }));
+export const cartCount = (cart) => Object.values(cart).reduce((a, b) => a + b, 0);
+export const cartTotal = (cart) => cartLines(cart).reduce((sum, { dish, qty }) => sum + dish.price * qty, 0);
+export const hasCategory = (cart, category) => Object.keys(cart).some((id) => DISH_BY_ID[id].category === category);
+
+export const visibleCategories = (time) => CATEGORIES.filter((c) => !c.lunchOnly || isLunch(time));
+export const dishesOf = (category) => DISHES.filter((d) => d.category === category);
+export const isTableReady = (s) => Boolean(s.branch) && s.day !== null && Boolean(s.time) && s.guests >= 1;
+
+// כרטיס שהרול שלו כבר נוסף נשאר מכווץ, למרות שיש עכשיו סושי בסל
+export function recommendationOf(state) {
+  const { cart, rec } = state;
+  if (rec.decision === 'added') return { title: rec.title, dish: dishById(rec.dishId), decision: 'added' };
+  if (cartCount(cart) === 0 || hasCategory(cart, 'sushi')) return null;
+  const r = hasCategory(cart, 'business') ? RECOMMENDATIONS.withBusiness : RECOMMENDATIONS.standard;
+  return { title: r.title, dish: dishById(r.dishId), decision: rec.decision };
+}

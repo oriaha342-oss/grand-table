@@ -1,0 +1,91 @@
+:root {
+  /* מותג */
+  --teal-900: #0E4A52;
+  --teal-700: #17707A;
+  --teal-500: #2A9AA6;
+  --teal-100: #D6ECEE;
+  --teal-50: #EEF7F8;
+
+  /* סושי: רקע, מסגרת ונקודה בלבד. לא כצבע טקסט, כי הניגודיות נכשלת ב-AA */
+  --salmon-600: #E0704F;
+  --salmon-100: #FDE6DD;
+
+  /* ניטרליים חמים */
+  --bg: #FBF8F3;
+  --surface: #FFFFFF;
+  --cream: #FFF3D6;
+  --ink: #13201F;
+  --muted: #5B6B69;
+  --line: #E4E9E8;
+  --disabled: #B8C2C0;
+
+  /* מצבים */
+  --success: #2E9E6B;
+  --error: #D64545;
+
+  /* תפקידים */
+  --pressed: var(--teal-900);
+  --focus: var(--teal-500);
+  --focus-on-dark: var(--surface);
+  --disabled-bg: var(--line);
+  --disabled-text: var(--muted);
+
+  /* טיפוגרפיה */
+  --font-display: 'Suez One', 'Times New Roman', serif;
+  --font-body: 'Rubik', system-ui, sans-serif;
+  --type-brand: 400 32px/36px var(--font-display);
+  --type-title: 400 26px/32px var(--font-display);
+  --type-card: 700 18px/24px var(--font-body);
+  --type-body: 400 16px/24px var(--font-body);
+  --type-body-strong: 500 16px/24px var(--font-body);
+  --type-secondary: 400 14px/20px var(--font-body);
+  --type-label: 500 14px/18px var(--font-body);
+  --type-price: 700 16px/20px var(--font-body);
+  --type-button: 700 17px/20px var(--font-body);
+  --type-fine: 400 13px/16px var(--font-body);
+
+  /* מרווחים */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-10: 40px;
+  --gutter: var(--s-5);
+
+  /* פינות */
+  --r-field: 12px;
+  --r-card: 16px;
+  --r-pill: 999px;
+
+  /* קווים */
+  --w-line: 1px;
+  --w-strong: 2px;
+
+  /* מידות רכיבים */
+  --tap: 44px;
+  --button-h: 52px;
+  --bar-h: 56px;
+  --plate: 64px;
+  --plate-sm: 44px;
+  --slot-h: 52px;
+  --chip-day: 72px;
+  --dot: 8px;
+  --dot-current: 24px;
+  --marker: 28px;
+  --seal: 88px;
+  --counter-min: 28px;
+
+  /* צללים */
+  --shadow-card: 0 1px 2px rgba(14,74,82,.06), 0 4px 12px rgba(14,74,82,.06);
+  --shadow-bar: 0 -4px 16px rgba(14,74,82,.10);
+
+  /* מסגרת הטלפון בהצגה במחשב */
+  --phone-w: 390px;
+  --phone-h: 844px;
+  --phone-bezel: 10px;
+  --phone-r: 48px;
+  --phone-shell: #0A3239;
+}
