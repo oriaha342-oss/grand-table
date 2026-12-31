@@ -44,7 +44,7 @@ export default function Club() {
       <AppBar title="כניסה למועדון" onBack={nav.back} />
       <div className="body body--safe stack">
         <form className="stack" onSubmit={submit} noValidate>
-          <PhoneField label="מספר הטלפון שלך במועדון" value={digits} onChange={change} errorId={unknown ? 'phone-error' : undefined} />
+          <PhoneField label="מספר הטלפון במועדון" value={digits} onChange={change} errorId={unknown ? 'phone-error' : undefined} />
           <PrimaryButton type="submit" disabled={!ready}>{ready ? 'כניסה' : 'הזינו 10 ספרות'}</PrimaryButton>
         </form>
         {unknown && (
@@ -55,7 +55,7 @@ export default function Club() {
         )}
         <section className="card demo" aria-labelledby="demo-title">
           <h2 className="section-title" id="demo-title">מספרים להדגמה</h2>
-          <p className="demo__note">אל תזינו מספר אמיתי. בחרו אחד מהמספרים הבדויים, והוא ימולא בשדה.</p>
+          <p className="demo__note">בחרו מספר לדוגמה. אל תזינו מספר אמיתי.</p>
           <ul>
             {MEMBERS.map((m) => (
               <li key={m.id}>

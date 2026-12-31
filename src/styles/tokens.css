@@ -7,7 +7,7 @@
   --teal-50: #EEF7F8;
 
   /* סושי: רקע, מסגרת ונקודה בלבד. לא כצבע טקסט, כי הניגודיות נכשלת ב-AA */
-  --salmon-600: #E8892B;
+  --salmon-600: #D4740F;
   --salmon-100: #FFE8CC;
 
   /* ניטרליים חמים */
@@ -21,6 +21,8 @@
 
   /* מצבים */
   --success: #2E9E6B;
+  --success-700: #1F7A50;
+  --success-100: #E3F4EA;
   --error: #D64545;
 
   /* תפקידים */
@@ -31,10 +33,10 @@
   --disabled-text: var(--muted);
 
   /* טיפוגרפיה */
-  --font-display: 'Suez One', 'Times New Roman', serif;
-  --font-body: 'Rubik', system-ui, sans-serif;
-  --type-brand: 400 32px/36px var(--font-display);
-  --type-title: 400 26px/32px var(--font-display);
+  --font-display: 'David Libre', 'Times New Roman', serif;
+  --font-body: 'Heebo', system-ui, sans-serif;
+  --type-brand: 700 32px/36px var(--font-display);
+  --type-title: 700 26px/32px var(--font-display);
   --type-card: 700 18px/24px var(--font-body);
   --type-body: 400 16px/24px var(--font-body);
   --type-body-strong: 500 16px/24px var(--font-body);
@@ -72,7 +74,7 @@
   --branch-h: 136px;
   --branch-photo: 156px;
   --banner-h: 132px;
-  --label-w: 64px;
+  --label-w: 84px;
   --stage-h: 64px;
   --slot-h: 48px;
   --chip-day: 72px;

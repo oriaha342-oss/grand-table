@@ -1,4 +1,9 @@
 .banner { display: flex; align-items: center; gap: var(--s-2); padding: var(--s-3); border-radius: var(--r-field); background: var(--cream); }
 .banner svg { color: var(--teal-700); }
+/* בשורה טובה: ירוק, כדי שלא ייקרא כאזהרה */
+.banner--good { background: var(--success-100); }
+.banner--good svg { color: var(--success-700); }
+/* הסבר רגוע: טורקיז בהיר, כי צהוב נקרא כאזהרה */
+.banner--calm { background: var(--teal-100); }
 .banner__text { flex: 1; font: var(--type-secondary); }
 .banner .link { margin-block: calc(-1 * var(--s-3)); }

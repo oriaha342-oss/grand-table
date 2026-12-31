@@ -5,7 +5,7 @@ export const BRAND = ['גרנד קפה', 'טורקיז'];
 export const DISCLAIMER = 'פרוטוטייפ אקדמי · ההזמנה אינה אמיתית';
 export const ORDER_NUMBER = 'GT-2481';
 export const TABLE_NUMBER = 12;
-export const KITCHEN = { estimate: 'כ-12 דקות', timing: 'ההכנה לוקחת כ-12 דקות. שלחו כשאתם במרחק הזה מהשולחן.', stageMs: 8000 };
+export const KITCHEN = { estimate: 'כ-12 דקות', timing: 'ההכנה לוקחת כ-12 דקות.', stageMs: 8000 };
 
 export const HOURS = {
   open: '12:00',
@@ -23,7 +23,6 @@ export const BRANCHES = [
     id: 'ramat-aviv',
     name: 'רמת אביב',
     location: 'קניון רמת אביב',
-    badge: 'סושי בר',
     full: [
       ['13:00', '13:30', '19:30', '20:00'],
       ['12:30', '19:00', '20:00', '20:30'],
@@ -37,8 +36,7 @@ export const BRANCHES = [
   {
     id: 'big-glilot',
     name: 'ביג גלילות',
-    location: 'ביג גלילות',
-    badge: 'סושי בר',
+    location: 'ביג פאשן, גלילות',
     full: [
       ['12:30', '18:30', '19:00'],
       ['13:30', '19:30', '20:00'],

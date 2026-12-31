@@ -16,14 +16,14 @@ import './screens.css';
 
 function Notice({ state, onUndo }) {
   if (state.lostTime) return <InfoBanner>{lostTimeText(state.lostTime)}</InfoBanner>;
-  if (state.heldLunch && state.time) return <InfoBanner action="ביטול" onAction={onUndo}>{heldLunchText(state.heldLunch)}</InfoBanner>;
-  if (isLunch(state.time)) return <InfoBanner>{LUNCH_NOTE}</InfoBanner>;
+  if (state.heldLunch && state.time) return <InfoBanner action={`חזרה ל-${state.heldLunch.time}`} onAction={onUndo}>{heldLunchText(state.heldLunch)}</InfoBanner>;
+  if (isLunch(state.time)) return <InfoBanner tone="good">{LUNCH_NOTE}</InfoBanner>;
   return null;
 }
 
 export default function Table({ edit }) {
   const { state, dispatch, nav } = useApp();
-  useEffect(() => preload(CATEGORY_PHOTOS), []);
+  useEffect(() => preload(Object.values(CATEGORY_PHOTOS)), []);
   const slots = TIMES.map((time) => ({ time, full: isFull(state.branch, state.day, time) }));
   const groups = [
     { title: HOURS.groups.lunch, slots: slots.filter((s) => isLunch(s.time)) },

@@ -65,7 +65,7 @@ await test('זרימה מלאה עד הסטטוס, עם צילומי מסך', as
   assert.deepEqual(await u.live.locator('.slots__title').allInnerTexts(), ['צהריים · עסקיות', 'אחר הצהריים וערב']);
   assert.equal(await u.live.getByRole('radio', { name: /^12:30/ }).isDisabled(), true);
   await u.pick(/^14:00/);
-  await u.live.getByText('עסקיות זמינות בשעה הזו').waitFor();
+  await u.live.getByText('עסקיות זמינות בשעה הזאת!').waitFor();
   await u.shot('2-table');
   await u.btn('להמשך').click();
   await u.title('מה תרצו להזמין?');
@@ -93,22 +93,23 @@ await test('זרימה מלאה עד הסטטוס, עם צילומי מסך', as
   await u.btn('אישור הזמנה').click();
   await u.title('השולחן שמור');
   await u.live.getByText(/ההכנה לוקחת כ-12 דקות/).waitFor();
-  assert.match(await u.btn('אשלח כשאגיע').getAttribute('class'), /button--primary/, 'למחר ההמתנה ראשית');
+  assert.match(await u.btn('אשלח אחר כך').getAttribute('class'), /button--primary/, 'למחר ההמתנה ראשית');
   assert.match(await u.btn('שלחו למטבח').getAttribute('class'), /button--secondary/);
+  assert.doesNotMatch(await u.live.innerText(), /כשהגעתם|כשאגיע|בדרך|במרחק/, 'הנוסח לא מגלה מתי לשלוח');
   await u.shot('5-confirm');
   await page.goBack();
   await page.waitForTimeout(400);
   await u.title('השולחן שמור');
-  await u.btn('אשלח כשאגיע').click();
-  await u.btn('הגעתי, שלחו למטבח').click(); // לחיצה מיידית נחסמת
-  await u.title('השולחן מחכה לכם');
-  assert.equal(await u.btn('שלחו למטבח').count(), 0);
+  await u.btn('אשלח אחר כך').click();
+  await u.btn('שלחו למטבח').click(); // לחיצה מיידית נחסמת
+  await u.title('השולחן שמור לכם');
+  assert.doesNotMatch(await u.live.innerText(), /כשתגיעו|הגעתי|כשאגיע|בדרך/, 'הנוסח לא מגלה מתי לשלוח');
   assert.equal(await u.live.getByRole('button').count(), 1);
   await u.shot('5-waiting');
   await page.goBack();
   await page.waitForTimeout(300);
-  await u.btn('הגעתי, שלחו למטבח').click();
-  await u.title('ההזמנה התקבלה');
+  await u.btn('שלחו למטבח').click();
+  await u.title('המטבח קיבל את ההזמנה');
   await page.waitForTimeout(8200);
   await u.title('המטבח מכין');
   await u.shot('6-status');
@@ -132,10 +133,10 @@ await test('הזמנה להיום: אפשר לשלוח מיד למטבח', async
   await u.title('השולחן שמור');
   await u.live.getByText(/ההכנה לוקחת כ-12 דקות/).waitFor();
   assert.match(await u.btn('שלחו למטבח').getAttribute('class'), /button--primary/, 'להיום השליחה ראשית');
-  await u.btn('אשלח כשאגיע').waitFor();
+  await u.btn('אשלח אחר כך').waitFor();
   await page.waitForTimeout(700);
   await u.btn('שלחו למטבח').click();
-  await u.title('ההזמנה התקבלה');
+  await u.title('המטבח קיבל את ההזמנה');
 });
 
 await test('הזמנה למחר: גם שליחה מיידית זמינה', async (page) => {
@@ -147,7 +148,7 @@ await test('הזמנה למחר: גם שליחה מיידית זמינה', async
   await u.title('השולחן שמור');
   await page.waitForTimeout(700);
   await u.btn('שלחו למטבח').click();
-  await u.title('ההזמנה התקבלה');
+  await u.title('המטבח קיבל את ההזמנה');
 });
 
 await test('סועדים: נראים בלי גלילה, והבחירה מגיעה לסיכום ולמחקר', async (page) => {
@@ -276,7 +277,7 @@ await test('המלצה: הבית, דילוג וביטול, ולא מוצגת ע�
   assert.equal(Math.round(a.width), Math.round(b.width));
   assert.equal(Math.round(a.height), Math.round(b.height));
   await u.btn('לא תודה').click();
-  await u.live.getByText('דילגת', { exact: true }).waitFor();
+  await u.live.getByText('דילגתם על ההמלצה', { exact: true }).waitFor();
   await u.btn('ביטול').click();
   await u.btn('להוסיף').click();
   await u.live.getByText('נוסף: גרנד רול').waitFor();
@@ -315,9 +316,9 @@ await test('מעבר לערב מסיר עסקיות, וביטול מחזיר', a
   await u.btn('שינוי שעה').click();
   await u.title('מתי מגיעים?');
   await u.pick(/^18:00/);
-  await u.live.getByText(/מנה אחת הוסרה מהסל/).waitFor();
+  await u.live.getByText(/מנה אחת הוסרה מההזמנה/).waitFor();
   await u.shot('2-lunch-removed');
-  await u.btn('ביטול').click();
+  await u.btn('חזרה ל-14:00').click();
   await u.btn('להמשך').click();
   await u.title('בדקו שהכול נכון');
   await u.live.getByText('עסקית שניצל עוף קינג סייז').waitFor();
@@ -341,7 +342,7 @@ await test('שינוי סניף כשהשעה מלאה בסניף החדש', asyn
   await u.pick(/ביג גלילות/);
   await u.btn('להמשך').click();
   await u.title('מתי מגיעים?');
-  await u.live.getByText(/כבר מלא/).waitFor();
+  await u.live.getByText(/מלאה בסניף או בתאריך החדש/).waitFor();
   await u.pick(/^20:30/);
   await u.btn('להמשך').click();
   await u.title('בדקו שהכול נכון');
@@ -483,7 +484,7 @@ await test('מועדון: כניסה בטלפון ועד הזמנה מאושרת
   await u.title('כניסה למועדון');
   assert.equal(await u.btn('הזינו 10 ספרות').isDisabled(), true);
   await u.shot('8-login');
-  await u.live.getByLabel('מספר הטלפון שלך במועדון').pressSequentially('0500000001');
+  await u.live.getByLabel('מספר הטלפון במועדון').pressSequentially('0500000001');
   assert.equal(await u.live.getByRole('textbox').inputValue(), '050-0000001');
   await page.keyboard.press('Enter');
   await u.title('שלום, שליו');
@@ -500,7 +501,7 @@ await test('מועדון: כניסה בטלפון ועד הזמנה מאושרת
   await u.live.getByText('עוגת גזר').waitFor();
   await u.btn('אישור הזמנה').click();
   await u.title('השולחן שמור');
-  await u.btn('אשלח כשאגיע').waitFor();
+  await u.btn('אשלח אחר כך').waitFor();
 });
 
 await test('מועדון: הזמנה שנזנחה לא זולגת להזמנה רגילה', async (page) => {
@@ -565,7 +566,7 @@ await test('נגישות: הזמנה במקלדת, הפוקוס לא הולך ל
   await key('Tab');
   assert.match(await focused(page), /^12:00/);
   await key('Space');
-  assert.equal(await announced(page), 'עסקיות זמינות בשעה הזו');
+  assert.equal(await announced(page), 'עסקיות זמינות בשעה הזאת!');
   await key('ArrowLeft'); // 12:30 מלאה, מדלגים עליה
   assert.match(await focused(page), /^13:00/);
   const more = u.live.getByRole('button', { name: 'סועד אחד יותר' });
@@ -685,11 +686,11 @@ await test('תנועה מופחתת', async (page) => {
   await u.add('גרנד רול');
   await u.toSummary();
   await u.btn('אישור הזמנה').click();
-  await u.btn('אשלח כשאגיע').click();
-  await u.title('השולחן מחכה לכם');
+  await u.btn('אשלח אחר כך').click();
+  await u.title('השולחן שמור לכם');
   await page.waitForTimeout(700);
-  await u.btn('הגעתי, שלחו למטבח').click();
-  await u.title('ההזמנה התקבלה');
+  await u.btn('שלחו למטבח').click();
+  await u.title('המטבח קיבל את ההזמנה');
 }, { reducedMotion: 'reduce' });
 
 await test('כיוון המעבר: קדימה נכנס משמאל', async (page) => {

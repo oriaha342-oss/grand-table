@@ -30,7 +30,7 @@ export default function RecommendationCard({ title, dish, decision, onAdd, onSki
       <AnimatePresence mode="wait" initial={false}>
         {decision ? (
           <Face key="done" acted={acted} className="rec__done" {...enter({}, DUR.add)}>
-            <span>{decision === 'added' ? `נוסף: ${dish.name}` : 'דילגת'}</span>
+            <span>{decision === 'added' ? `נוסף: ${dish.name}` : 'דילגתם על ההמלצה'}</span>
             <LinkButton onClick={() => act(onUndo)}>ביטול</LinkButton>
           </Face>
         ) : (

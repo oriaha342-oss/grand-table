@@ -5,7 +5,7 @@ import { useApp } from '../state/AppContext.jsx';
 import './screens.css';
 
 const STAGES = [
-  { title: 'ההזמנה התקבלה', note: 'המטבח ראה את ההזמנה' },
+  { title: 'המטבח קיבל את ההזמנה' },
   { title: 'המטבח מכין' },
   { title: 'מוכן להגשה', note: `מוכן להגשה בשולחן ${TABLE_NUMBER}` },
 ];
@@ -24,7 +24,7 @@ export default function Status() {
     <div className="body body--safe stack">
       <div className="hero top-safe">
         <h1 className="hero__title" tabIndex={-1} data-heading>{STAGES[stage].title}</h1>
-        <p className="hero__note">{last ? STAGES[stage].note : `זמן משוער: ${KITCHEN.estimate}`}</p>
+        <p className="hero__note">{last ? STAGES[stage].note : `זמן הכנה: ${KITCHEN.estimate}`}</p>
       </div>
       <StatusTracker stages={STAGES.map((s) => (s.title === STAGES[2].title ? { title: s.title } : s))} current={stage} />
     </div>

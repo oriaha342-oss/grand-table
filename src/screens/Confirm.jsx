@@ -13,7 +13,7 @@ export default function Confirm() {
   // בהזמנה ליום אחר ההמתנה היא הכפתור הראשי. השליחה תמיד זמינה: הלקוח קובע מתי המטבח מתחיל
   const today = state.day === 0;
   const Later = today ? SecondaryButton : PrimaryButton;
-  const later = <Later onClick={() => nav.replace('waiting')}>אשלח כשאגיע</Later>;
+  const later = <Later onClick={() => nav.replace('waiting')}>אשלח אחר כך</Later>;
   const send = (
     <>
       <SendButton secondary={!today} onSent={() => nav.replace('status', { kind: 'fade' })} />
@@ -27,9 +27,9 @@ export default function Confirm() {
         <h1 className="hero__title" tabIndex={-1} data-heading>השולחן שמור</h1>
       </div>
       <TableDetails state={state}>
-        <div className="row"><dt>הזמנה</dt><dd><bdi className="num">{ORDER_NUMBER}</bdi></dd></div>
+        <div className="row"><dt>מספר הזמנה</dt><dd><bdi className="num">{ORDER_NUMBER}</bdi></dd></div>
       </TableDetails>
-      <InfoBanner>המנות לא נכנסות להכנה עד שתלחצו "שלחו למטבח". לחצו כשאתם בדרך או כשהגעתם.</InfoBanner>
+      <InfoBanner tone="calm">המנות לא נכנסות להכנה עד שתלחצו "שלחו למטבח". אתם מחליטים מתי.</InfoBanner>
       {today ? <>{send}{later}</> : <>{later}{send}</>}
       <p className="fine">{DISCLAIMER}</p>
     </div>
