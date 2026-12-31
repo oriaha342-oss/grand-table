@@ -2,6 +2,7 @@ import { animate, m } from 'framer-motion';
 import { useLayoutEffect, useRef } from 'react';
 import AppBar from '../components/AppBar.jsx';
 import DishPlate from '../components/DishPlate.jsx';
+import LinkButton from '../components/LinkButton.jsx';
 import Price from '../components/Price.jsx';
 import PrimaryButton from '../components/PrimaryButton.jsx';
 import ProgressSteps from '../components/ProgressSteps.jsx';
@@ -21,6 +22,9 @@ export default function Summary() {
   const missing = lines.length === 0 ? 'בחרו לפחות מנה אחת' : missingForTable(state);
   const total = cartTotal(state.cart);
   const { reduced } = useMotion();
+  // בהזמנה מהירה לא עברו במסך המנות, ולכן פותחים אותו כעריכה
+  const cameFromDishes = state.stack.at(-2)?.screen === 'dishes' || state.approved;
+  const openMenu = () => (cameFromDishes ? nav.back() : nav.push('dishes', true));
   const list = useRef(null);
   const flight = useRef(null);
 
@@ -53,7 +57,7 @@ export default function Summary() {
           {lines.length === 0 && (
             <div className="empty">
               <p>אין מנות בהזמנה</p>
-              <SecondaryButton onClick={nav.back}>חזרה לתפריט</SecondaryButton>
+              <SecondaryButton onClick={openMenu}>חזרה לתפריט</SecondaryButton>
             </div>
           )}
           <ul ref={list}>
@@ -68,6 +72,7 @@ export default function Summary() {
               </li>
             ))}
           </ul>
+          {lines.length > 0 && !cameFromDishes && <LinkButton onClick={openMenu}>הוספת מנות</LinkButton>}
         </div>
         {rec && (
           <RecommendationCard

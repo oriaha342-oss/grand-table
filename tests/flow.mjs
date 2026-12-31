@@ -329,6 +329,65 @@ await test('מחשב: שורת התאריכים נגררת בעכבר', async (p
   await u.btn('בחרו שעה').waitFor();
 }, { viewport: { width: 1440, height: 780 }, isMobile: false, hasTouch: false });
 
+await test('מועדון: שלוש לחיצות מהפתיחה עד הזמנה מאושרת', async (page) => {
+  const u = ui(page);
+  await page.goto(URL_);
+  await u.btn('חברי מועדון: הזמנה מהירה').click();
+  await u.title('שלום, שליו');
+  await u.shot('8-club');
+  await u.btn('להזמין שוב: הרגיל שלך').click();
+  await u.title('בדקו שהכול נכון');
+  await u.live.getByText('משלים את העסקית').waitFor();
+  await u.live.getByText('עסקית שניצל עוף').waitFor();
+  await u.btn('הוספת מנות').click();
+  await u.title('מה תרצו להזמין?');
+  await u.add('קרם ברולה');
+  await u.btn('לסיכום').click();
+  await u.title('בדקו שהכול נכון');
+  await u.live.getByText('קרם ברולה').waitFor();
+  await u.btn('אישור הזמנה').click();
+  await u.title('השולחן שמור');
+  await u.btn('שלחו למטבח').waitFor();
+});
+
+await test('מועדון: הזמנה שנזנחה לא זולגת להזמנה רגילה', async (page) => {
+  const u = ui(page);
+  await page.goto(URL_);
+  await u.btn('חברי מועדון: הזמנה מהירה').click();
+  await u.btn('להזמין שוב: ערב סושי לשניים').click();
+  await u.title('בדקו שהכול נכון');
+  await u.btn('חזרה').click();
+  await u.title('שלום, שליו');
+  await u.btn('חזרה').click();
+  await u.settle();
+  await u.btn('בואו נתחיל').click();
+  await u.title('לאיזה סניף?');
+  await u.btn('בחרו סניף').waitFor();
+});
+
+await test('מועדון: מוסתר במבחן, אלא אם ביקשו club=1', async (page) => {
+  const u = ui(page);
+  await page.goto(`${URL_}?test=1`);
+  await u.btn('בואו נתחיל').waitFor();
+  assert.equal(await u.btn('חברי מועדון: הזמנה מהירה').count(), 0);
+  await page.goto(`${URL_}?test=1&club=1`);
+  await u.btn('חברי מועדון: הזמנה מהירה').waitFor();
+});
+
+for (const [w, h] of [[390, 844], [390, 664], [360, 560], [430, 932]]) {
+  await test(`פתיחה עם תמונה ${w} על ${h}`, async (page) => {
+    const u = ui(page);
+    await page.goto(URL_);
+    await page.waitForFunction(() => [...document.images].length === 2 && [...document.images].every((i) => i.complete && i.naturalWidth));
+    await u.shot(`home-${w}-${h}`);
+    const gap = await page.evaluate(() => {
+      const r = (s) => document.querySelector(s).getBoundingClientRect();
+      return { text: r('.home__actions').top - r('.home__tagline').bottom, end: innerHeight - r('.home__fine').bottom };
+    });
+    assert.ok(gap.text >= 8 && gap.end >= 0, JSON.stringify(gap));
+  }, { viewport: { width: w, height: h } });
+}
+
 await test('תנועה מופחתת', async (page) => {
   const u = ui(page);
   await page.goto(URL_);

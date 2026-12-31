@@ -1,14 +1,16 @@
 import { useEffect, useRef } from 'react';
 import PrimaryButton from '../components/PrimaryButton.jsx';
+import SecondaryButton from '../components/SecondaryButton.jsx';
 import { BRAND, DISCLAIMER } from '../data/menu.js';
-import { TEST_MODE } from '../research/recorder.js';
+import { HOME_LOGO, HOME_PHOTO } from '../data/homeMedia.js';
+import { CLUB_VISIBLE, TEST_MODE } from '../research/recorder.js';
 import { useApp } from '../state/AppContext.jsx';
 import './screens.css';
 
 const HOLD_MS = 2000;
 
 export default function Home() {
-  const { nav } = useApp();
+  const { state, dispatch, nav } = useApp();
   const timer = useRef(null);
   const cancel = () => clearTimeout(timer.current);
   useEffect(() => cancel, []);
@@ -17,11 +19,22 @@ export default function Home() {
     timer.current = setTimeout(() => nav.push('results'), HOLD_MS);
   };
   const longPress = TEST_MODE ? { onPointerDown: hold, onPointerUp: cancel, onPointerLeave: cancel, onPointerCancel: cancel, onContextMenu: (e) => e.preventDefault() } : {};
+  const start = () => {
+    // הזמנה שמורה שנטענה ונזנחה לא תמלא מראש הזמנה רגילה
+    if (state.fromClub) dispatch({ type: 'clear-order' });
+    nav.push('branch');
+  };
   return (
-    <div className="home on-dark">
-      <h1 className="home__brand" tabIndex={-1} data-heading {...longPress}>{BRAND.map((line) => <span key={line}>{line}</span>)}</h1>
+    <div className={`home ${HOME_PHOTO ? 'home--photo' : 'on-dark'}`}>
+      {HOME_PHOTO && <div className="home__photo" aria-hidden="true"><img src={HOME_PHOTO} alt="" draggable="false" /></div>}
+      <h1 className="home__brand" tabIndex={-1} data-heading {...longPress}>
+        {HOME_PHOTO && HOME_LOGO ? <img className="home__logo" src={HOME_LOGO} alt={BRAND.join(' ')} draggable="false" /> : BRAND.map((line) => <span key={line}>{line}</span>)}
+      </h1>
       <p className="home__tagline">שמרו שולחן, בחרו מראש, והמטבח מתחיל כשתגידו.</p>
-      <PrimaryButton tone="light" onClick={() => nav.push('branch')}>בואו נתחיל</PrimaryButton>
+      <div className="home__actions">
+        <PrimaryButton tone={HOME_PHOTO ? 'brand' : 'light'} onClick={start}>בואו נתחיל</PrimaryButton>
+        {CLUB_VISIBLE && <SecondaryButton onClick={() => nav.push('club')}>חברי מועדון: הזמנה מהירה</SecondaryButton>}
+      </div>
       <p className="home__fine">{DISCLAIMER}</p>
     </div>
   );

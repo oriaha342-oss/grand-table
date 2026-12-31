@@ -10,7 +10,7 @@ import { useApp } from '../state/AppContext.jsx';
 import './screens.css';
 
 const clock = new Intl.DateTimeFormat('he-IL', { dateStyle: 'short', timeStyle: 'short' });
-const SCREEN_NAMES = { home: 'פתיחה', branch: 'סניף', table: 'שולחן', dishes: 'מנות', summary: 'סיכום', confirm: 'אישור', status: 'סטטוס' };
+const SCREEN_NAMES = { home: 'פתיחה', club: 'מועדון', branch: 'סניף', table: 'שולחן', dishes: 'מנות', summary: 'סיכום', confirm: 'אישור', status: 'סטטוס' };
 
 export default function Results() {
   const { state, dispatch, nav } = useApp();

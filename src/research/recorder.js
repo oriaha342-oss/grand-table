@@ -3,6 +3,8 @@ import { hasCategory, recommendationOf } from '../state/selectors.js';
 
 const params = new URLSearchParams(window.location.search);
 export const TEST_MODE = params.get('test') === '1';
+// במצב מחקר ההזמנה המהירה מוסתרת, כי היא מדלגת על המסכים הנמדדים. club=1 מציג אותה
+export const CLUB_VISIBLE = !TEST_MODE || params.get('club') === '1';
 export const RESULTS_REQUESTED = TEST_MODE && params.get('results') === '1';
 
 const KEY = 'grand-table:research';

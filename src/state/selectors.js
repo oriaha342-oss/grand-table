@@ -1,3 +1,4 @@
+import { LEAD_MINUTES } from '../data/club.js';
 import { BRANCHES, CATEGORIES, DAYS_AHEAD, DISHES, HOURS, RECOMMENDATIONS } from '../data/menu.js';
 
 const DISH_BY_ID = Object.fromEntries(DISHES.map((d) => [d.id, d]));
@@ -40,6 +41,12 @@ export const hasCategory = (cart, category) => Object.keys(cart).some((id) => DI
 
 export const visibleCategories = (time) => CATEGORIES.filter((c) => !c.lunchOnly || isLunch(time));
 export const dishesOf = (category) => DISHES.filter((d) => d.category === category);
+// ההזדמנות הקרובה להזמנה שמורה: היום אם עוד יש זמן ומקום, אחרת היום הפנוי הבא
+export function nextDayFor({ branch, time }, now = new Date()) {
+  const late = now.getHours() * 60 + now.getMinutes() + LEAD_MINUTES > toMinutes(time);
+  return DAYS.find((d) => !(d.index === 0 && late) && !isFull(branch, d.index, time))?.index ?? null;
+}
+
 // מה חסר כדי להמשיך, כטקסט לכפתור המושבת. null כשהכול נבחר
 export function missingForTable(s) {
   if (s.day === null && !s.time) return 'בחרו תאריך ושעה';

@@ -7,6 +7,7 @@ import ScreenTransition from './components/ScreenTransition.jsx';
 import LiveRegion from './components/LiveRegion.jsx';
 import Home from './screens/Home.jsx';
 import Branch from './screens/Branch.jsx';
+import Club from './screens/Club.jsx';
 import Table from './screens/Table.jsx';
 import Dishes from './screens/Dishes.jsx';
 import Summary from './screens/Summary.jsx';
@@ -14,7 +15,7 @@ import Confirm from './screens/Confirm.jsx';
 import Status from './screens/Status.jsx';
 import Results from './screens/Results.jsx';
 
-const SCREENS = { home: Home, branch: Branch, table: Table, dishes: Dishes, summary: Summary, confirm: Confirm, status: Status, results: Results };
+const SCREENS = { home: Home, branch: Branch, club: Club, table: Table, dishes: Dishes, summary: Summary, confirm: Confirm, status: Status, results: Results };
 
 function Stage() {
   const { state } = useApp();

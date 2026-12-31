@@ -13,7 +13,7 @@ import './screens.css';
 const SPY_OFFSET = 24;
 const SETTLE_MS = 120;
 
-export default function Dishes() {
+export default function Dishes({ edit }) {
   const { state, dispatch, nav } = useApp();
   const reduced = useReducedMotion();
   const categories = visibleCategories(state.time);
@@ -71,7 +71,7 @@ export default function Dishes() {
         ))}
       </div>
       <AnimatePresence initial={false}>
-        {count > 0 && <CartBar key="cart" count={count} total={cartTotal(state.cart)} onContinue={() => nav.push('summary')} />}
+        {count > 0 && <CartBar key="cart" count={count} total={cartTotal(state.cart)} onContinue={() => (edit ? nav.finishEdit() : nav.push('summary'))} />}
       </AnimatePresence>
     </>
   );
