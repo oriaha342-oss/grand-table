@@ -5,7 +5,7 @@ import { chromium } from 'playwright-core';
 import { preview } from 'vite';
 
 const server = await preview({ preview: { port: Number(process.env.PORT ?? 4179) } });
-const URL_ = `http://localhost:${process.env.PORT ?? 4179}/`;
+const URL_ = process.env.SITE ?? `http://localhost:${process.env.PORT ?? 4179}/`; // SITE=כתובת בודק את האתר החי
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined, channel: process.env.CHROMIUM ? undefined : 'chrome' });
 const SHOTS = 'tests/shots';
 mkdirSync(SHOTS, { recursive: true });
