@@ -25,7 +25,7 @@ export const currentEntry = (state) => state.stack[state.stack.length - 1];
 
 const say = (state, text) => ({ ...state, announcement: { id: state.announcement.id + 1, text } });
 
-export const LUNCH_NOTE = 'עסקיות זמינות בשעה הזו';
+export const LUNCH_NOTE = 'עסקיות זמינות בשעה הזאת!';
 export const lostTimeText = (time) => `השעה ${time} מלאה בסניף או בתאריך החדש. בחרו שעה אחרת.`;
 
 const setQty = (cart, id, qty) => {

@@ -21,6 +21,8 @@
 
   /* מצבים */
   --success: #2E9E6B;
+  --success-700: #1F7A50;
+  --success-100: #E3F4EA;
   --error: #D64545;
 
   /* תפקידים */
@@ -69,7 +71,7 @@
   --button-h: 52px;
   --bar-h: 56px;
   --photo: 96px;
-  --label-w: 64px;
+  --label-w: 84px;
   --stage-h: 64px;
   --slot-h: 48px;
   --chip-day: 72px;

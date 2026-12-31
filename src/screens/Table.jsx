@@ -16,7 +16,7 @@ import './screens.css';
 function Notice({ state, onUndo }) {
   if (state.lostTime) return <InfoBanner>{lostTimeText(state.lostTime)}</InfoBanner>;
   if (state.heldLunch && state.time) return <InfoBanner action={`חזרה ל-${state.heldLunch.time}`} onAction={onUndo}>{heldLunchText(state.heldLunch)}</InfoBanner>;
-  if (isLunch(state.time)) return <InfoBanner>{LUNCH_NOTE}</InfoBanner>;
+  if (isLunch(state.time)) return <InfoBanner tone="good">{LUNCH_NOTE}</InfoBanner>;
   return null;
 }
 

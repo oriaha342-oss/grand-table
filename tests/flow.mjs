@@ -65,7 +65,7 @@ await test('זרימה מלאה עד הסטטוס, עם צילומי מסך', as
   assert.deepEqual(await u.live.locator('.slots__title').allInnerTexts(), ['צהריים · עסקיות', 'אחר הצהריים וערב']);
   assert.equal(await u.live.getByRole('radio', { name: /^12:30/ }).isDisabled(), true);
   await u.pick(/^14:00/);
-  await u.live.getByText('עסקיות זמינות בשעה הזו').waitFor();
+  await u.live.getByText('עסקיות זמינות בשעה הזאת!').waitFor();
   await u.shot('2-table');
   await u.btn('להמשך').click();
   await u.title('מה תרצו להזמין?');
@@ -566,7 +566,7 @@ await test('נגישות: הזמנה במקלדת, הפוקוס לא הולך ל
   await key('Tab');
   assert.match(await focused(page), /^12:00/);
   await key('Space');
-  assert.equal(await announced(page), 'עסקיות זמינות בשעה הזו');
+  assert.equal(await announced(page), 'עסקיות זמינות בשעה הזאת!');
   await key('ArrowLeft'); // 12:30 מלאה, מדלגים עליה
   assert.match(await focused(page), /^13:00/);
   const more = u.live.getByRole('button', { name: 'סועד אחד יותר' });

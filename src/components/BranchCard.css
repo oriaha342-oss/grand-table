@@ -14,8 +14,9 @@
 }
 .branch:active { background: var(--teal-50); }
 .branch.is-selected { border-color: var(--teal-700); }
+/* התמונה ממלאת את ראש הכרטיס עד השוליים */
+.branch__photo { inline-size: calc(100% + 2 * var(--s-5)); max-inline-size: none; aspect-ratio: 2 / 1; margin: calc(-1 * var(--s-6)) calc(-1 * var(--s-5)) var(--s-2); border-start-start-radius: var(--r-card); border-start-end-radius: var(--r-card); object-fit: cover; }
 .branch__name { font: var(--type-card); }
 .branch__location { display: flex; align-items: center; gap: var(--s-1); font: var(--type-secondary); color: var(--muted); }
 .branch__location svg { color: var(--teal-500); }
-.branch__badge { margin-block-start: var(--s-2); padding: var(--s-1) var(--s-3); border-radius: var(--r-pill); background: var(--salmon-100); font: var(--type-label); }
 .branch__check { position: absolute; inset-block-start: var(--s-4); inset-inline-end: var(--s-4); display: grid; place-items: center; inline-size: var(--marker); block-size: var(--marker); border-radius: var(--r-pill); background: var(--teal-700); color: var(--surface); }
