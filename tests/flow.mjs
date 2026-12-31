@@ -92,8 +92,9 @@ await test('זרימה מלאה עד הסטטוס, עם צילומי מסך', as
   await u.shot('4-summary-added');
   await u.btn('אישור הזמנה').click();
   await u.title('השולחן שמור');
-  assert.equal(await u.btn('שלחו למטבח').count(), 0, 'הזמנה למחר לא נשלחת היום');
-  assert.equal(await u.live.getByText(/ההכנה לוקחת/).count(), 0);
+  await u.live.getByText(/ההכנה לוקחת כ-12 דקות/).waitFor();
+  assert.match(await u.btn('אשלח כשאגיע').getAttribute('class'), /button--primary/, 'למחר ההמתנה ראשית');
+  assert.match(await u.btn('שלחו למטבח').getAttribute('class'), /button--secondary/);
   await u.shot('5-confirm');
   await page.goBack();
   await page.waitForTimeout(400);
@@ -130,7 +131,20 @@ await test('הזמנה להיום: אפשר לשלוח מיד למטבח', async
   await u.btn('אישור הזמנה').click();
   await u.title('השולחן שמור');
   await u.live.getByText(/ההכנה לוקחת כ-12 דקות/).waitFor();
+  assert.match(await u.btn('שלחו למטבח').getAttribute('class'), /button--primary/, 'להיום השליחה ראשית');
   await u.btn('אשלח כשאגיע').waitFor();
+  await page.waitForTimeout(700);
+  await u.btn('שלחו למטבח').click();
+  await u.title('ההזמנה התקבלה');
+});
+
+await test('הזמנה למחר: גם שליחה מיידית זמינה', async (page) => {
+  const u = ui(page);
+  await u.toDishes();
+  await u.add('מאקי סלמון');
+  await u.toSummary();
+  await u.btn('אישור הזמנה').click();
+  await u.title('השולחן שמור');
   await page.waitForTimeout(700);
   await u.btn('שלחו למטבח').click();
   await u.title('ההזמנה התקבלה');
