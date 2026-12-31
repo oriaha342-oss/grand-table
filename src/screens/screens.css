@@ -102,3 +102,5 @@
 .menu-allergens { padding: var(--s-6) var(--gutter); }
 .menu-notice { padding: 0 var(--gutter) var(--s-1); font: var(--type-fine); color: var(--muted); }
 .menu-section + .menu-section:has(.menu-photo) { margin-block-start: var(--s-6); }
+.order-record { padding-block: var(--s-4) var(--s-2); }
+.order-record__text { font: var(--type-secondary); }

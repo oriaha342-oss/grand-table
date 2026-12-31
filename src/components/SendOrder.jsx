@@ -51,7 +51,7 @@ export default function SendOrder({ order, sendWindow, secondary = false, onSent
               <m.div className="sheet__shade" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={duration} onClick={() => performance.now() - openedAt.current > GUARD_MS && setOpen(false)} />
               <m.div className="sheet__panel" ref={sheet} role="dialog" aria-modal="true" aria-labelledby="sheet-title" aria-describedby="sheet-terms" initial={slide} animate={{ y: 0, opacity: 1 }} exit={slide} transition={duration}>
                 <h2 className="sheet__title" id="sheet-title" tabIndex={-1} data-landing>שהאוכל יהיה מוכן כשתגיעו?</h2>
-                <p id="sheet-terms">עכשיו לא יורד כסף. נחייב <Price value={cartTotal(order.cart)} /> רק אם המטבח הכין ולא הגעתם עד {arriveBy(order.time)}.</p>
+                <p id="sheet-terms">עכשיו לא יורד כסף. נחייב <Price value={cartTotal(order.cart)} /> רק אם המטבח הכין ולא הגעתם עד {arriveBy(order)}.</p>
                 <p className="sheet__card"><CreditCard size={20} strokeWidth={1.75} aria-hidden="true" /><span>כרטיס לדוגמה</span><span className="sheet__demo">הדמיה, בלי סליקה</span></p>
                 <SendButton label="אישור ושליחה" onSent={onSent} />
                 <LinkButton onClick={() => setOpen(false)}>לא עכשיו</LinkButton>
