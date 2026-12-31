@@ -100,3 +100,5 @@
 .waiting__manage { display: flex; justify-content: center; gap: var(--s-4); inline-size: 100%; }
 .waiting__manage > .card { flex: 1; }
 .menu-allergens { padding: var(--s-6) var(--gutter); }
+.order-record { padding-block: var(--s-4) var(--s-2); }
+.order-record__text { font: var(--type-secondary); }

@@ -433,6 +433,65 @@ await test('מצב מחקר: רישום, תוצאות, העתקה ואיפוס',
 const shape = async (u, name) => [await u.btn(name).getAttribute('aria-disabled'), /button--primary/.test(await u.btn(name).getAttribute('class'))];
 const HINT = 'אפשר לשלוח החל משעה לפני ההזמנה';
 const orderKey = (page, key = 'grand-table:order') => page.evaluate((k) => JSON.parse(localStorage.getItem(k)), key);
+await test('תוצאות: מה הוזמן ואם נשלח, גם בהרצה מלפני העדכון, ובלי לגעת בשש השורות', async (page) => {
+  const u = ui(page);
+  u.url = `${URL_}?test=1`;
+  const results = async () => { await page.goto(`${URL_}?test=1&results=1`); await u.title('תוצאות'); };
+  const order = () => u.live.getByTestId('order').innerText();
+  const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('grand-table:research')));
+  const copied = async () => { await u.btn('העתקה').click(); await u.btn('הועתק').waitFor(); return (await page.evaluate(() => navigator.clipboard.readText())).replace(/\r/g, ''); };
+  await results();
+  assert.match(await order(), /עוד לא אושרה הזמנה/);
+  await u.toDishes();
+  await u.add('עסקית שניצל עוף קינג סייז');
+  await u.btn('להוסיף עוד עסקית שניצל עוף קינג סייז').click();
+  await u.toSummary();
+  await u.btn('להוסיף').click();
+  await u.btn('אישור הזמנה').click();
+  await u.title('השולחן שמור');
+  assert.equal(await page.getByTestId('order').count(), 0);
+  await results();
+  let text = await order();
+  assert.match(text, /רמת אביב · יום שני, .+ · 14:00 · 2 סועדים/);
+  assert.match(text, /2\s+עסקית שניצל עוף קינג סייז\s+₪230/);
+  assert.match(text, /1\s+מאקי סלמון\s+₪42/);
+  assert.match(text, /סה״כ\s+₪272/);
+  assert.match(text, /נשלחה למטבח\s+לא/);
+  await page.goto(u.url);
+  await u.title('השולחן שמור');
+  await page.waitForTimeout(700);
+  await u.btn('שלחו למטבח').click();
+  await u.title('המטבח קיבל את ההזמנה');
+  await page.waitForTimeout(700);
+  await u.btn('חזרה למסך הראשי').click();
+  await u.btn('בואו נתחיל').waitFor();
+  await results();
+  text = await order();
+  assert.match(text, /₪272/);
+  assert.match(text, /נשלחה למטבח\s+כן, בשעה \d\d:\d\d/);
+  const data = await stored();
+  assert.deepEqual(Object.keys(data.order).sort(), ['branch', 'cart', 'date', 'guests', 'time']);
+  await u.live.locator('.body').evaluate((e) => e.scrollTo(0, 9999));
+  await u.shot('7-order');
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 430);
+  const rows = await copied();
+  assert.equal(rows.split('\n').length, 6);
+  assert.doesNotMatch(rows, /₪|מאקי|עסקית/);
+  // הרצה שנשמרה לפני העדכון: אותן שש שורות, ובמקום המנות הסבר
+  await page.evaluate(() => { const k = 'grand-table:research'; const o = JSON.parse(localStorage.getItem(k)); delete o.order; localStorage.setItem(k, JSON.stringify(o)); });
+  await results();
+  text = await order();
+  assert.match(text, /ההרצה הזאת נעשתה לפני/);
+  assert.match(text, /כן, בשעה/);
+  assert.equal(await copied(), rows);
+  await u.shot('7-order-old');
+  await u.btn('משתתף חדש').click();
+  await u.btn('מחיקה והתחלה מחדש').click();
+  await u.btn('בואו נתחיל').waitFor();
+  assert.ok(!(await stored())?.order);
+  await results();
+  assert.match(await order(), /עוד לא אושרה הזמנה/);
+}, { viewport: { width: 430, height: 739 } });
 
 for (const club of [false, true]) {
   await test(`הזמנה קרובה: מחכה עד המועד, נפתחת שעה לפני ונשלחת${club ? ', מהמועדון' : ', מהפתיחה'}`, async (page) => {
