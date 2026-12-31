@@ -1,6 +1,13 @@
-.saved { display: grid; gap: var(--s-3); padding: var(--s-5); border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-card); }
-.saved__head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-3); }
-.saved__title { font: var(--type-card); }
-.saved__price { font: var(--type-price); }
+.saved { display: grid; grid-template-columns: 1fr auto; align-items: start; column-gap: var(--s-3); padding-block: var(--s-3); }
+.saved + .saved { border-block-start: var(--w-line) solid var(--line); }
+.saved__toggle { display: grid; gap: var(--s-1); align-content: start; inline-size: 100%; min-block-size: var(--tap); text-align: start; }
+.saved__title { display: flex; align-items: center; gap: var(--s-1); font: var(--type-body-strong); }
+.saved__chevron { flex: none; color: var(--muted); }
+[aria-expanded='true'] .saved__chevron { rotate: 180deg; }
 .saved__when { font: var(--type-secondary); color: var(--muted); }
-.saved__dishes { display: grid; gap: var(--s-1); margin-block-end: var(--s-2); }
+.saved__side { display: grid; justify-items: end; }
+/* המחיר מיושר לשם, והפעולה לשורת התקציר */
+.saved__price { padding-inline: var(--s-2); margin-block-end: calc(-1 * var(--s-2)); font: var(--type-body); }
+.saved > .link { align-self: center; }
+.saved__more { grid-column: 1 / -1; padding-block: var(--s-2) var(--s-1); font: var(--type-secondary); }
+.saved__more ul { display: grid; gap: var(--s-1); margin-block-start: var(--s-2); }

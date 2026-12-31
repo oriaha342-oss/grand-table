@@ -643,6 +643,47 @@ await test('מועדון: כל מספר פותח מסך משלו', async (page) 
   }
 });
 
+await test('מועדון: להזמין משהו אחר, עם פרטים מוכנים ובלי לאבד כלום', async (page) => {
+  const u = ui(page);
+  await page.goto(URL_);
+  await u.btn('חברי מועדון: הזמנה מהירה').click();
+  await u.title('כניסה למועדון');
+  await u.live.getByRole('textbox').fill('0500000003');
+  await u.btn('כניסה').click();
+  await u.title('שלום, תאיר');
+  const other = u.btn('להזמין משהו אחר');
+  const box = await other.boundingBox();
+  assert.ok(box.y + box.height <= 664 && box.height >= 44, JSON.stringify(box));
+  const row = u.btn(/^קליל אחרי אימון/);
+  assert.equal(await u.live.getByText('רול טבעוני').isVisible().catch(() => false), false);
+  await row.click();
+  assert.equal(await row.getAttribute('aria-expanded'), 'true');
+  assert.equal(await u.live.locator('.saved__more:visible li').count(), 3);
+  await u.shot('8-member-open');
+  await row.click();
+  await other.click();
+  await u.title('לאיזה סניף?');
+  assert.equal(await u.live.getByRole('radio', { name: /ביג גלילות/ }).getAttribute('aria-checked'), 'true');
+  await u.btn('להמשך').click();
+  await u.title('מתי מגיעים?');
+  await u.live.getByText('סועד אחד', { exact: true }).waitFor();
+  await u.pick(/^מחר/);
+  await u.pick(/^18:30/);
+  await u.btn('להמשך').click();
+  await u.title('מה תרצו להזמין?');
+  await u.add('עוגת גזר');
+  for (const t of ['מתי מגיעים?', 'לאיזה סניף?', 'שלום, תאיר']) { await u.btn('חזרה').click(); await u.title(t); }
+  await other.click();
+  await u.btn('להמשך').click();
+  await u.title('מתי מגיעים?');
+  await u.btn('להמשך').click();
+  await u.title('מה תרצו להזמין?');
+  await u.toSummary();
+  await u.live.getByText('עוגת גזר').waitFor();
+  await u.btn('אישור הזמנה').click();
+  await u.title('השולחן שמור');
+}, { viewport: { width: 390, height: 664 } });
+
 await test('מועדון: כל ההזמנות השמורות תקינות', async () => {
   const { MEMBERS } = await import('../src/data/club.js');
   const { DISHES } = await import('../src/data/menu.js');

@@ -1,23 +1,33 @@
-import { branchById, cartLines, cartTotal, DAYS, formatGuests } from '../state/selectors.js';
+import { useId, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
+import { branchById, cartCount, cartLines, cartTotal, DAYS, formatDishes, formatGuests } from '../state/selectors.js';
+import LinkButton from './LinkButton.jsx';
+import Pressable from './Pressable.jsx';
 import Price from './Price.jsx';
-import PrimaryButton from './PrimaryButton.jsx';
 import './SavedOrderCard.css';
 
+// שורה רגועה ברשימה: שם, תקציר ומחיר, ופעולה שקטה אחת. המנות נפתחות בלחיצה על השם
 export default function SavedOrderCard({ order, day, onChoose }) {
-  const lines = cartLines(order.cart);
+  const id = useId();
+  const [open, setOpen] = useState(false);
   return (
-    <section className="saved" aria-label={order.title}>
-      <div className="saved__head">
-        <h2 className="saved__title">{order.title}</h2>
+    <li className="saved">
+      <h2 className="saved__head">
+        <Pressable className="saved__toggle" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
+          <span className="saved__title">{order.title}<ChevronDown className="saved__chevron" size={20} strokeWidth={1.75} aria-hidden="true" /></span>
+          <span className="saved__when">{[DAYS[day].label, order.time, formatDishes(cartCount(order.cart))].join(' · ')}</span>
+        </Pressable>
+      </h2>
+      <div className="saved__side">
         <Price value={cartTotal(order.cart)} className="saved__price" />
+        <LinkButton aria-label={`להזמין שוב: ${order.title}`} onClick={onChoose}>להזמין שוב</LinkButton>
       </div>
-      <p className="saved__when">{[branchById(order.branch).name, DAYS[day].label, order.time, formatGuests(order.guests)].join(' · ')}</p>
-      <ul className="saved__dishes">
-        {lines.map(({ dish, qty }) => (
-          <li key={dish.id}>{dish.name}{qty > 1 && ` × ${qty}`}</li>
-        ))}
-      </ul>
-      <PrimaryButton aria-label={`להזמין שוב: ${order.title}`} onClick={onChoose}>להזמין שוב</PrimaryButton>
-    </section>
+      <div className="saved__more" id={id} hidden={!open}>
+        <p className="saved__when">{`${branchById(order.branch).name} · ${formatGuests(order.guests)}`}</p>
+        <ul>
+          {cartLines(order.cart).map(({ dish, qty }) => <li key={dish.id}>{dish.name}{qty > 1 && ` × ${qty}`}</li>)}
+        </ul>
+      </div>
+    </li>
   );
 }

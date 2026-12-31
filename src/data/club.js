@@ -37,5 +37,8 @@ export const PHONE_DIGITS = 10;
 export const LEAD_MINUTES = 30;
 
 export const memberById = (id) => MEMBERS.find((m) => m.id === id);
+// הסניף ומספר הסועדים שחוזרים הכי הרבה בהזמנות של החבר
+const mostCommon = (values) => values.reduce((best, v) => (values.filter((x) => x === v).length > values.filter((x) => x === best).length ? v : best));
+export const usualOf = ({ orders }) => ({ branch: mostCommon(orders.map((o) => o.branch)), guests: mostCommon(orders.map((o) => o.guests)) });
 export const memberByPhone = (digits) => MEMBERS.find((m) => m.phone === digits);
 export const formatPhone = (digits) => (digits.length > 3 ? `${digits.slice(0, 3)}-${digits.slice(3)}` : digits);

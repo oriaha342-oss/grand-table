@@ -17,9 +17,13 @@ export const initialState = (screen = 'home') => ({
   lostTime: null, // שעה שהתבטלה כי היא מלאה בסניף או בתאריך החדש
   member: null,
   fromClub: false,
+  memberDraft: false, // הזמנה שחבר מועדון מרכיב מהתפריט
   approved: false,
   announcement: { id: 0, text: '' },
 });
+
+// הזמנה ריקה, בלי לזוז מהמסך הנוכחי
+const cleared = (state) => ({ ...initialState(), stack: state.stack, transition: state.transition, announcement: state.announcement });
 
 export const currentEntry = (state) => state.stack[state.stack.length - 1];
 
@@ -96,14 +100,16 @@ export function reducer(state, action) {
       return state.rec.decision === 'added' ? changeQty(next, state.rec.dishId, -1) : next;
     }
     case 'member':
-      return { ...state, member: action.id };
+      return state.member === action.id ? state : { ...cleared(state), member: action.id };
+    case 'member-menu':
+      return state.memberDraft ? state : { ...cleared(state), member: state.member, branch: action.branch, guests: action.guests, fromClub: true, memberDraft: true };
     case 'load-order': {
       const { branch, time, guests, cart } = action.order;
       const { rec, heldLunch, lostTime } = initialState();
-      return { ...state, branch, day: action.day, time, guests, cart, rec, heldLunch, lostTime, fromClub: true };
+      return { ...state, branch, day: action.day, time, guests, cart, rec, heldLunch, lostTime, fromClub: true, memberDraft: false };
     }
     case 'clear-order':
-      return { ...initialState(), stack: state.stack, transition: state.transition, announcement: state.announcement };
+      return cleared(state);
     case 'approve':
       return say({ ...state, approved: true }, 'השולחן שמור');
     case 'say':
