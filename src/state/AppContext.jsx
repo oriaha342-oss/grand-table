@@ -83,6 +83,14 @@ export function AppProvider({ children }) {
     dispatch({ type: 'reset' });
   }, []);
 
+  // סיום הזמנה. נתוני המבחן נשארים
+  const home = useCallback(() => {
+    base.current = window.history.state?.index ?? 0;
+    recorder.finish();
+    forgetOrder();
+    dispatch({ type: 'reset' });
+  }, []);
+
   const previous = useRef(null);
   useEffect(() => {
     recorder.observe(previous.current, state);
@@ -91,8 +99,8 @@ export function AppProvider({ children }) {
   }, [state]);
 
   const value = useMemo(
-    () => ({ state, dispatch, nav: { push, replace, back, finishEdit, restart } }),
-    [state, push, replace, back, finishEdit, restart],
+    () => ({ state, dispatch, nav: { push, replace, back, finishEdit, restart, home } }),
+    [state, push, replace, back, finishEdit, restart, home],
   );
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }

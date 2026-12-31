@@ -1,5 +1,5 @@
-import { GUESTS } from '../data/menu.js';
-import { dishById, formatDishes, formatGuests, isFull, isLunch, recommendationOf } from './selectors.js';
+import { GUESTS, HOURS } from '../data/menu.js';
+import { dishById, formatDishes, formatGuests, isLunch, isTaken, recommendationOf } from './selectors.js';
 
 let nextId = 1;
 export const entry = (screen, edit = false) => ({ id: nextId++, screen, edit });
@@ -30,7 +30,7 @@ export const currentEntry = (state) => state.stack[state.stack.length - 1];
 const say = (state, text) => ({ ...state, announcement: { id: state.announcement.id + 1, text } });
 
 export const LUNCH_NOTE = 'עסקיות זמינות בשעה הזאת!';
-export const lostTimeText = (time) => `השעה ${time} מלאה בסניף או בתאריך החדש. בחרו שעה אחרת.`;
+export const lostTimeText = (time) => `השעה ${time} לא פנויה בסניף או בתאריך החדש. בחרו שעה אחרת.`;
 
 const setQty = (cart, id, qty) => {
   const next = { ...cart };
@@ -41,18 +41,22 @@ const setQty = (cart, id, qty) => {
 
 const businessIn = (cart) => Object.fromEntries(Object.entries(cart).filter(([id]) => dishById(id).category === 'business'));
 
-function applyTime(state, time) {
-  const next = { ...state, time, lostTime: null };
-  if (isLunch(time)) return state.heldLunch ? say({ ...next, cart: { ...state.cart, ...state.heldLunch.items }, heldLunch: null }, 'העסקיות הוחזרו להזמנה') : isLunch(state.time) ? next : say(next, LUNCH_NOTE);
+// מעבר לתאריך או לשעה חדשים: בלי שעה פנויה חוזרים לבחור, ומחוץ לשעות העסקיות הן יורדות מההזמנה
+function moveTo(state, change) {
+  const next = { ...state, ...change, lostTime: null };
+  if (!next.time) return next;
+  if (isTaken(next.branch, next.day, next.time)) return say({ ...next, time: null, lostTime: next.time }, lostTimeText(next.time));
+  if (next.day === null) return next;
+  if (isLunch(next.day, next.time)) {
+    if (state.heldLunch) return say({ ...next, cart: { ...state.cart, ...state.heldLunch.items }, heldLunch: null }, 'העסקיות הוחזרו להזמנה');
+    return isLunch(state.day, state.time) ? next : say(next, LUNCH_NOTE);
+  }
   const items = businessIn(state.cart);
   if (Object.keys(items).length === 0) return next;
   const cart = Object.fromEntries(Object.entries(state.cart).filter(([id]) => !items[id]));
   const heldLunch = { items, time: state.time, day: state.day };
   return say({ ...next, cart, heldLunch }, heldLunchText(heldLunch));
 }
-
-const dropFullTime = (state) =>
-  state.time && isFull(state.branch, state.day, state.time) ? say({ ...state, time: null, lostTime: state.time }, lostTimeText(state.time)) : { ...state, lostTime: null };
 
 function changeQty(state, id, delta) {
   const dish = dishById(id);
@@ -73,14 +77,14 @@ export function reducer(state, action) {
     case 'pop':
       return { ...state, stack: state.stack.slice(0, Math.max(1, action.depth)), transition: { kind: action.instant ? 'instant' : 'back' } };
     case 'branch':
-      return dropFullTime({ ...state, branch: action.id });
+      return moveTo(state, { branch: action.id });
     case 'day':
-      return dropFullTime({ ...state, day: action.day });
+      return moveTo(state, { day: action.day });
     case 'time':
-      return applyTime(state, action.time);
+      return moveTo(state, { time: action.time });
     case 'undo-lunch': {
-      const { items, time, day } = state.heldLunch;
-      return say(dropFullTime({ ...state, cart: { ...state.cart, ...items }, time, day, heldLunch: null }), 'העסקיות הוחזרו להזמנה');
+      const { time, day } = state.heldLunch;
+      return moveTo(state, { time, day });
     }
     case 'guests': {
       const guests = Math.min(GUESTS.max, Math.max(GUESTS.min, state.guests + action.delta));
@@ -122,4 +126,4 @@ export function reducer(state, action) {
 }
 
 export const heldLunchText = (held) =>
-  `עסקיות מוגשות עד 15:30, ולכן ${Object.values(held.items).reduce((a, b) => a + b, 0) === 1 ? 'מנה אחת הוסרה' : `${formatDishes(Object.values(held.items).reduce((a, b) => a + b, 0))} הוסרו`} מההזמנה.`;
+  `עסקיות מוגשות בימים א'-ה' עד ${HOURS.lunch.to}, ולכן ${Object.values(held.items).reduce((a, b) => a + b, 0) === 1 ? 'מנה אחת הוסרה' : `${formatDishes(Object.values(held.items).reduce((a, b) => a + b, 0))} הוסרו`} מההזמנה.`;

@@ -18,6 +18,7 @@ const empty = () => ({
   sushiAt: null,
   rec: { shownAt: null, firstDecisionAt: null, decision: null },
   backs: 0,
+  finished: false,
 });
 
 function load() {
@@ -87,7 +88,15 @@ export const recorder = {
   },
   // הזמנה ששוחזרה אחרי רענון ממשיכה להירשם עד השליחה למטבח
   resume() {
-    frozen = false;
+    frozen = data.finished;
+  },
+  // יציאה למסך הפתיחה אחרי הזמנה: ההרצה הסתיימה, ורק "משתתף חדש" מתחיל אחרת
+  finish() {
+    if (!recording()) return;
+    closeScreen(Date.now());
+    data.finished = true;
+    save();
+    frozen = true;
   },
   reset() {
     data = empty();

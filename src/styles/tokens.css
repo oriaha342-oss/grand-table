@@ -10,6 +10,15 @@
   --salmon-600: #D4740F;
   --salmon-100: #FFE8CC;
 
+  /* המאקי בסיום ההזמנה, איור בלבד */
+  --maki-nori: #12393A;
+  --maki-rice: #FFFDF8;
+  --maki-grain: #E9E2D3;
+  --maki-salmon: #EE8A4A;
+  --maki-avocado: #A9C77B;
+  --maki-cucumber: #5FA37A;
+  --maki-shadow: rgba(14,74,82,.22);
+
   /* ניטרליים חמים */
   --bg: #FBF8F3;
   --surface: #FFFFFF;

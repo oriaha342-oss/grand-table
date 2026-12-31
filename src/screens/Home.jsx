@@ -43,7 +43,8 @@ export default function Home() {
         <PrimaryButton tone={HOME_PHOTO ? 'brand' : 'light'} onClick={start}>בואו נתחיל</PrimaryButton>
         {CLUB_VISIBLE && <SecondaryButton onClick={() => nav.push('club')}>חברי מועדון: הזמנה מהירה</SecondaryButton>}
       </div>
-      <p className="home__fine">{DISCLAIMER}</p>
+      {/* במבחן המנחה אומר את זה בקול. באתר הפתוח השורה נשארת */}
+      {!TEST_MODE && <p className="home__fine">{DISCLAIMER}</p>}
     </div>
   );
 }

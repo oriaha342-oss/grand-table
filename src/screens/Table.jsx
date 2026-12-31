@@ -11,23 +11,23 @@ import { HOURS } from '../data/menu.js';
 import { CATEGORY_PHOTOS, preload } from '../data/sushiPhotos.js';
 import { useApp } from '../state/AppContext.jsx';
 import { heldLunchText, lostTimeText, LUNCH_NOTE } from '../state/reducer.js';
-import { DAYS, isFull, isLunch, isTableReady, missingForTable, TIMES } from '../state/selectors.js';
+import { DAYS, isFull, isLunch, isLunchDay, isNoon, isTableReady, missingForTable, timesOf } from '../state/selectors.js';
 import './screens.css';
 
 function Notice({ state, onUndo }) {
   if (state.lostTime) return <InfoBanner>{lostTimeText(state.lostTime)}</InfoBanner>;
-  if (state.heldLunch && state.time) return <InfoBanner action={`חזרה ל-${state.heldLunch.time}`} onAction={onUndo}>{heldLunchText(state.heldLunch)}</InfoBanner>;
-  if (isLunch(state.time)) return <InfoBanner tone="good">{LUNCH_NOTE}</InfoBanner>;
+  if (state.heldLunch && state.time) return <InfoBanner action={state.heldLunch.time ? `חזרה ל${state.heldLunch.day === state.day ? `-${state.heldLunch.time}` : `יום הקודם`}` : undefined} onAction={onUndo}>{heldLunchText(state.heldLunch)}</InfoBanner>;
+  if (isLunch(state.day, state.time)) return <InfoBanner tone="good">{LUNCH_NOTE}</InfoBanner>;
   return null;
 }
 
 export default function Table({ edit }) {
   const { state, dispatch, nav } = useApp();
   useEffect(() => preload(Object.values(CATEGORY_PHOTOS)), []);
-  const slots = TIMES.map((time) => ({ time, full: isFull(state.branch, state.day, time) }));
+  const slots = timesOf(state.day).map((time) => ({ time, full: isFull(state.branch, state.day, time) }));
   const groups = [
-    { title: HOURS.groups.lunch, slots: slots.filter((s) => isLunch(s.time)) },
-    { title: HOURS.groups.later, slots: slots.filter((s) => !isLunch(s.time)) },
+    { title: isLunchDay(state.day) ? HOURS.groups.lunch : HOURS.groups.noon, slots: slots.filter((s) => isNoon(s.time)) },
+    { title: HOURS.groups.later, slots: slots.filter((s) => !isNoon(s.time)) },
   ];
   const body = useRef(null);
   const undone = useRef(false);

@@ -15,7 +15,7 @@ const isFeatured = (dish) => dish.tags.includes('house');
 
 export default function Dishes({ edit }) {
   const { state, dispatch, nav } = useApp();
-  const categories = visibleCategories(state.time);
+  const categories = visibleCategories(state.day, state.time);
   const { body, active, onScroll, goTo } = useMenuScroll(categories.map((c) => c.id));
   const count = cartCount(state.cart);
 

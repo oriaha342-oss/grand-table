@@ -8,11 +8,13 @@ export const TABLE_NUMBER = 12;
 export const KITCHEN = { estimate: 'כ-12 דקות', timing: 'ההכנה לוקחת כ-12 דקות.', stageMs: 8000 };
 
 export const HOURS = {
-  open: '12:00',
+  open: '12:30',
   close: '22:00',
   stepMinutes: 30,
-  lunch: { from: '12:00', to: '15:30' },
-  groups: { lunch: 'צהריים · עסקיות', later: 'אחר הצהריים וערב' },
+  // לפי אתר המקום: עסקיות בימים א' עד ה', 12:15 עד 16:00. בסוף השבוע המטבח נפתח ב-13:00
+  lunch: { from: '12:15', to: '16:00', days: [0, 1, 2, 3, 4] },
+  weekend: { open: '13:00', days: [5, 6] },
+  groups: { lunch: 'צהריים · עסקיות', noon: "צהריים · עסקיות בימים א'-ה'", later: 'אחר הצהריים וערב' },
 };
 export const GUESTS = { min: 1, max: 8, initial: 2 };
 export const DAYS_AHEAD = 7;
@@ -40,7 +42,7 @@ export const BRANCHES = [
     full: [
       ['12:30', '18:30', '19:00'],
       ['13:30', '19:30', '20:00'],
-      ['12:00', '13:00', '19:00', '20:30'],
+      ['13:00', '19:00', '20:30'],
       ['19:00', '20:00'],
       ['13:00', '18:30'],
       ['12:30', '20:00'],
@@ -51,7 +53,7 @@ export const BRANCHES = [
 
 export const CATEGORIES = [
   { id: 'sushi', name: 'סושי', icon: 'sushi', recommended: true },
-  { id: 'business', name: 'עסקיות', icon: 'business', lunchOnly: true, lineNote: 'את הראשונה בוחרים בשולחן', note: 'העסקית כוללת מנה ראשונה, שבוחרים בשולחן. עד 15:30.' },
+  { id: 'business', name: 'עסקיות', icon: 'business', lunchOnly: true, lineNote: 'את הראשונה בוחרים בשולחן', note: 'העסקית כוללת מנה ראשונה, שבוחרים בשולחן. עד 16:00.' },
   { id: 'starters', name: 'ראשונות', icon: 'starters' },
   { id: 'mains', name: 'עיקריות', icon: 'mains' },
   { id: 'desserts', name: 'קינוחים', icon: 'desserts' },
