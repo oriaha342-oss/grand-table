@@ -71,10 +71,10 @@ export const CATEGORIES = [
 export const DISHES = [
   { id: 'su-grand', name: 'גרנד רול', desc: 'סלמון אפוי, זוקיני בטמפורה ובצל ירוק במעטפת בטטה סגולה', price: 86, category: 'sushi', tags: ['house'] },
   { id: 'su-maki-salmon', name: 'מאקי סלמון', desc: 'סלמון ואבוקדו, עטוף באצה, 8 יחידות', price: 42, category: 'sushi', tags: [] },
-  { id: 'su-spicy-salmon', name: 'ספייסי סלמון', desc: 'סלמון חריף, מלפפון, אבוקדו ובצל ירוק, 8 יחידות', price: 68, category: 'sushi', tags: [] },
-  { id: 'su-spicy-tuna', name: 'ספייסי טונה', desc: 'טונה חריפה, מלפפון, אבוקדו ובצל ירוק, 8 יחידות', price: 74, category: 'sushi', tags: [] },
+  { id: 'su-spicy-salmon', name: 'ספייסי סלמון', desc: 'סלמון חריף, מלפפון, אבוקדו ובצל ירוק, 8 יחידות', price: 68, category: 'sushi', tags: ['spicy'] },
+  { id: 'su-spicy-tuna', name: 'ספייסי טונה', desc: 'טונה חריפה, מלפפון, אבוקדו ובצל ירוק, 8 יחידות', price: 74, category: 'sushi', tags: ['spicy'] },
   { id: 'su-vegan', name: 'ויגאן רול', desc: 'טופו, אבוקדו, מלפפון, גזר וקמפיו, עם רוטב טריאקי', price: 64, category: 'sushi', tags: [] },
-  { id: 'su-ninja', name: 'נינג׳ה רול', desc: 'שרימפס בטמפורה, ספייסי יוזו ואבוקדו במעטפת שרימפס, סלמון וקוויאר', price: 88, category: 'sushi', tags: [] },
+  { id: 'su-ninja', name: 'נינג׳ה רול', desc: 'שרימפס בטמפורה, ספייסי יוזו ואבוקדו במעטפת שרימפס, סלמון וקוויאר', price: 88, category: 'sushi', tags: ['spicy'] },
 
   { id: 'bz-burger', name: 'עסקית המבורגר 250 גרם', desc: 'בשר בקר טרי, מוגש עם צ׳יפס. כולל ראשונה לבחירה בשולחן', price: 98, category: 'business', tags: [] },
   { id: 'bz-bolognese', name: 'עסקית ספגטי בולונז', desc: 'רוטב עגבניות ופרמז׳ן. כולל ראשונה לבחירה בשולחן', price: 110, category: 'business', tags: [] },

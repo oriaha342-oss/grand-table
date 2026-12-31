@@ -1,6 +1,7 @@
 import { ORDER_NUMBER } from '../data/menu.js';
 import { branchById, cartLines, cartTotal, DAYS, formatGuests } from '../state/selectors.js';
 import { useApproved } from '../state/useApproved.js';
+import DishName from './DishName.jsx';
 import Price from './Price.jsx';
 import './Bon.css';
 
@@ -15,7 +16,7 @@ export default function Bon({ state: live }) {
           {cartLines(state.cart).map(({ dish, qty }) => (
             <li className="bon__dish" key={dish.id}>
               <span className="bon__qty num">{qty}</span>
-              <span className="bon__name">{dish.name}</span>
+              <span className="bon__name"><DishName dish={dish} /></span>
               <Price value={dish.price * qty} className="bon__price" />
             </li>
           ))}

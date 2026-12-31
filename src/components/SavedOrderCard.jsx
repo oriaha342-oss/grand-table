@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { branchById, cartCount, cartLines, cartTotal, DAYS, formatDishes, formatGuests } from '../state/selectors.js';
+import DishName from './DishName.jsx';
 import LinkButton from './LinkButton.jsx';
 import Pressable from './Pressable.jsx';
 import Price from './Price.jsx';
@@ -25,7 +26,7 @@ export default function SavedOrderCard({ order, day, onChoose }) {
       <div className="saved__more" id={id} hidden={!open}>
         <p className="saved__when">{`${branchById(order.branch).name} · ${formatGuests(order.guests)}`}</p>
         <ul>
-          {cartLines(order.cart).map(({ dish, qty }) => <li key={dish.id}>{dish.name}{qty > 1 && ` × ${qty}`}</li>)}
+          {cartLines(order.cart).map(({ dish, qty }) => <li key={dish.id}><DishName dish={dish} />{qty > 1 && ` × ${qty}`}</li>)}
         </ul>
       </div>
     </li>

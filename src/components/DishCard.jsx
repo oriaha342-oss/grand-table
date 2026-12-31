@@ -3,6 +3,7 @@ import { Plus } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { DUR, useMotion } from '../motion/config.js';
 import { photoOf } from '../data/dishPhotos.js';
+import DishName from './DishName.jsx';
 import LinkButton from './LinkButton.jsx';
 import Pressable from './Pressable.jsx';
 import Price from './Price.jsx';
@@ -29,7 +30,7 @@ export default function DishCard({ dish, qty, onChange, onBusiness }) {
       {photo && <img className="dish__photo" src={photo} alt="" loading="lazy" />}
       <div className="dish__body">
         <h3 className="dish__name">
-          {dish.name}
+          <span><DishName dish={dish} /></span>
           {dish.tags.includes('house') && <span className="dish__badge">מומלץ</span>}
         </h3>
         {dish.desc && <p className="dish__desc">{dish.desc}</p>}

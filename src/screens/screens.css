@@ -100,3 +100,4 @@
 .waiting__manage { display: flex; justify-content: center; gap: var(--s-4); inline-size: 100%; }
 .waiting__manage > .card { flex: 1; }
 .menu-allergens { padding: var(--s-6) var(--gutter); }
+.menu-notice { padding: 0 var(--gutter) var(--s-1); font: var(--type-fine); color: var(--muted); }

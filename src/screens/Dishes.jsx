@@ -30,6 +30,7 @@ export default function Dishes({ edit, focus }) {
           <p>{[branchById(state.branch).name, ...when, formatGuests(state.guests)].join(' · ')}</p>
           <LinkButton aria-label="שינוי פרטי השולחן" onClick={() => nav.push('table', true)}>שינוי</LinkButton>
         </div>
+        <p className="menu-notice">{ALLERGENS}</p>
         <CategoryTabs categories={categories} active={active} onSelect={goTo} />
         {categories.map((c) => (
           <section key={c.id} className="menu-section" data-category={c.id} aria-label={c.name}>

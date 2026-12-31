@@ -1458,6 +1458,20 @@ await test('עסקיות: הכרטיס נפתח משעת צהריים, מובי�
   assert.ok(y > 60 && y < 300, String(y));
 });
 
+await test('חריף: הסימן מלווה את המנה, וקורא מסך שומע חריף', async (page) => {
+  const u = ui(page);
+  await u.toDishes();
+  const marks = u.live.getByRole('img', { name: 'חריף' });
+  assert.equal(await marks.count(), 3);
+  await u.live.getByRole('heading', { level: 3, name: 'ספייסי סלמון חריף' }).waitFor();
+  await u.add('ספייסי סלמון');
+  await u.toSummary();
+  assert.equal(await marks.count(), 1);
+  await u.btn('אישור הזמנה').click();
+  await u.title('השולחן שמור');
+  assert.equal(await u.live.locator('.bon').getByRole('img', { name: 'חריף' }).count(), 1);
+});
+
 await test('טוקנים: אין צבע או מידה כתובים ישירות ברכיב', async () => {
   const bad = [];
   for (const dir of ['src/components', 'src/screens']) {

@@ -2,6 +2,7 @@ import { animate, m } from 'framer-motion';
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import AppBar from '../components/AppBar.jsx';
 import InfoBanner from '../components/InfoBanner.jsx';
+import DishName from '../components/DishName.jsx';
 import LinkButton from '../components/LinkButton.jsx';
 import NoteField from '../components/NoteField.jsx';
 import Price from '../components/Price.jsx';
@@ -79,7 +80,7 @@ export default function Summary({ edit }) {
             {lines.map(({ dish, qty }) => (
               <li className="line" key={dish.id} data-dish={dish.id}>
                 <div className="line__text">
-                  <p className="line__name">{dish.name}</p>
+                  <p className="line__name"><DishName dish={dish} /></p>
                   {categoryById(dish.category).lineNote && <p className="line__note">{categoryById(dish.category).lineNote}</p>}
                   <Price value={dish.price * qty} className="line__price" />
                 </div>
