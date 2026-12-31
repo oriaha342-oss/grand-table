@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import AppBar from '../components/AppBar.jsx';
+import InfoBanner from '../components/InfoBanner.jsx';
 import LinkButton from '../components/LinkButton.jsx';
 import PrimaryButton from '../components/PrimaryButton.jsx';
 import SecondaryButton from '../components/SecondaryButton.jsx';
@@ -32,6 +33,7 @@ export default function Results() {
       <AppBar title="תוצאות" onBack={state.stack.length > 1 ? nav.back : undefined} />
       <div className="body body--safe stack">
         <p className="fine">{data.startedAt ? `ההקלטה התחילה ב-${clock.format(data.startedAt)}` : 'אין עדיין הקלטה'}</p>
+        {data.finished && <InfoBanner>ההרצה הזאת הסתיימה. לפני המשתתף הבא לחצו "משתתף חדש", אחרת הוא לא יירשם.</InfoBanner>}
         <div className="card">
           <table className="results" data-testid="scorecard">
             <tbody>

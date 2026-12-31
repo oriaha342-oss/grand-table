@@ -23,8 +23,8 @@ export default function Confirm() {
           <SealCheck />
           <h1 className="hero__title" tabIndex={-1} data-heading>השולחן שמור</h1>
         </div>
-        <Bon state={state} />
         <InfoBanner tone="calm">המנות לא נכנסות להכנה עד שתלחצו "שלחו למטבח". אתם מחליטים מתי.</InfoBanner>
+        <Bon state={state} />
         <p className="timing">{KITCHEN.timing}</p>
         <p className="fine">{DISCLAIMER}</p>
       </div>

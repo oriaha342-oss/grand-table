@@ -12,6 +12,7 @@
 .bon__dish { display: flex; gap: var(--s-2); padding-block: var(--s-1); font: var(--type-body); }
 .bon__qty { flex: none; min-inline-size: var(--s-4); font: var(--type-price); line-height: inherit; }
 .bon__name { flex: 1; }
+.bon__price { font: var(--type-price); line-height: inherit; }
 .bon__foot { display: flex; justify-content: space-between; align-items: baseline; padding-block-start: var(--s-3); font: var(--type-secondary); color: var(--muted); }
 .bon__total { font: var(--type-card); color: var(--ink); }
 .bon__note { padding-block-start: var(--s-3); overflow-wrap: anywhere; font: var(--type-secondary); }

@@ -19,7 +19,7 @@ export default function Bon({ state: live }) {
             <li className="bon__dish" key={dish.id}>
               <span className="bon__qty num">{qty}</span>
               <span className="bon__name">{dish.name}</span>
-              <Price value={dish.price * qty} />
+              <Price value={dish.price * qty} className="bon__price" />
             </li>
           ))}
         </ul>
