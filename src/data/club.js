@@ -5,9 +5,9 @@ export const MEMBERS = [
     name: 'שליו',
     phone: '0500000001',
     orders: [
-      { id: 'calm-lunch', title: 'צהריים ברגוע', branch: 'ramat-aviv', time: '14:00', guests: 1, cart: { 'bz-schnitzel': 1, 'dr-lemonade': 1 } },
-      { id: 'business', title: 'פגישה טובה על עסקית', branch: 'ramat-aviv', time: '14:30', guests: 2, cart: { 'bz-salmon': 1, 'bz-entrecote': 1, 'dr-soda': 1 } },
-      { id: 'landed', title: 'נחתתי, סושי', branch: 'ramat-aviv', time: '21:00', guests: 1, cart: { 'su-tuna': 1, 'su-salmon-avocado': 1, 'dr-lemonade': 1 } },
+      { id: 'calm-lunch', title: 'צהריים ברגוע', branch: 'ramat-aviv', time: '14:00', guests: 1, cart: { 'bz-schnitzel': 1, 'dr-cappuccino': 1 } },
+      { id: 'business', title: 'פגישה טובה על עסקית', branch: 'ramat-aviv', time: '14:30', guests: 2, cart: { 'bz-chicken': 1, 'bz-salmon': 1, 'dr-espresso': 2 } },
+      { id: 'landed', title: 'נחתתי, סושי', branch: 'ramat-aviv', time: '21:00', guests: 1, cart: { 'su-spicy-tuna': 1, 'su-maki-salmon': 1, 'dr-matcha': 1 } },
     ],
   },
   {
@@ -15,9 +15,9 @@ export const MEMBERS = [
     name: 'איריס',
     phone: '0500000002',
     orders: [
-      { id: 'sushi-for-two', title: 'ערב סושי לשניים', branch: 'ramat-aviv', time: '18:30', guests: 2, cart: { 'su-house': 1, 'su-salmon-avocado': 1, 'dr-wine': 2 } },
-      { id: 'friends', title: 'צהריים שלא ממהרים', branch: 'ramat-aviv', time: '13:30', guests: 2, cart: { 'bz-pasta': 1, 'bz-salmon': 1, 'dr-cappuccino': 2 } },
-      { id: 'family', title: 'כל המשפחה סביב השולחן', branch: 'big-glilot', time: '18:00', guests: 5, cart: { 'su-house': 2, 'st-focaccia': 1, 'mn-schnitzel': 2, 'mn-seabass': 1, 'ds-chocolate': 2 } },
+      { id: 'sushi-for-two', title: 'ערב סושי לשניים', branch: 'ramat-aviv', time: '18:30', guests: 2, cart: { 'su-grand': 1, 'su-spicy-salmon': 1, 'dr-pinot': 2 } },
+      { id: 'friends', title: 'צהריים שלא ממהרים', branch: 'ramat-aviv', time: '13:30', guests: 2, cart: { 'bz-bolognese': 1, 'bz-salmon': 1, 'dr-cappuccino': 2 } },
+      { id: 'family', title: 'כל המשפחה סביב השולחן', branch: 'big-glilot', time: '18:00', guests: 5, cart: { 'su-grand': 2, 'st-calamari': 1, 'mn-schnitzel': 2, 'mn-seabass': 1, 'ds-smores': 2 } },
     ],
   },
   {
@@ -25,9 +25,9 @@ export const MEMBERS = [
     name: 'תאיר',
     phone: '0500000003',
     orders: [
-      { id: 'after-class', title: 'קליל אחרי אימון', branch: 'big-glilot', time: '16:30', guests: 1, cart: { 'su-salmon-avocado': 1, 'su-tempura': 1, 'dr-soda': 1 } },
-      { id: 'between', title: 'עסקית בין שיעורים', branch: 'big-glilot', time: '14:00', guests: 1, cart: { 'bz-chicken': 1, 'dr-lemonade': 1 } },
-      { id: 'studio', title: 'ערב עם הסטודיו', branch: 'big-glilot', time: '21:00', guests: 4, cart: { 'su-house': 2, 'su-rainbow': 1, 'st-beet': 1, 'dr-wine': 4 } },
+      { id: 'after-class', title: 'קליל אחרי אימון', branch: 'big-glilot', time: '16:30', guests: 1, cart: { 'su-vegan': 1, 'su-maki-salmon': 1, 'dr-tea': 1 } },
+      { id: 'between', title: 'עסקית בין שיעורים', branch: 'big-glilot', time: '14:00', guests: 1, cart: { 'bz-chicken': 1, 'dr-matcha': 1 } },
+      { id: 'studio', title: 'ערב עם הסטודיו', branch: 'big-glilot', time: '21:00', guests: 4, cart: { 'su-grand': 2, 'su-ninja': 1, 'st-cigars': 1, 'dr-prosecco': 4 } },
     ],
   },
 ];

@@ -1,7 +1,8 @@
-// כל הנתונים מדומים. שמות המנות כלליים ואינם מתפריט העסק.
+// המנות, התיאורים המקוצרים והמחירים לפי אתר המקום, grandcafe.co.il, כפי שנקראו ב-31.12.2026.
+// המחיר במסעדה הוא הקובע. המשבצות, מספר ההזמנה והזמנים מדומים.
 
 export const BRAND = ['גרנד קפה', 'טורקיז'];
-export const DISCLAIMER = 'פרוטוטייפ אקדמי · נתונים מדומים';
+export const DISCLAIMER = 'פרוטוטייפ אקדמי · ההזמנה אינה אמיתית';
 export const ORDER_NUMBER = 'GT-2481';
 export const TABLE_NUMBER = 12;
 export const KITCHEN = { estimate: 'כ-12 דקות', timing: 'ההכנה לוקחת כ-12 דקות. שלחו כשאתם במרחק הזה מהשולחן.', stageMs: 8000 };
@@ -52,7 +53,7 @@ export const BRANCHES = [
 
 export const CATEGORIES = [
   { id: 'sushi', name: 'סושי', icon: 'sushi', recommended: true },
-  { id: 'business', name: 'עסקיות', icon: 'business', lunchOnly: true, note: 'כל עסקית כוללת ראשונה קטנה. עד 15:30.' },
+  { id: 'business', name: 'עסקיות', icon: 'business', lunchOnly: true, note: 'העסקית כוללת מנה ראשונה לבחירה. עד 15:30.' },
   { id: 'starters', name: 'ראשונות', icon: 'starters' },
   { id: 'mains', name: 'עיקריות', icon: 'mains' },
   { id: 'desserts', name: 'קינוחים', icon: 'desserts' },
@@ -60,45 +61,46 @@ export const CATEGORIES = [
 ];
 
 export const DISHES = [
-  { id: 'su-house', name: 'רול הבית', desc: 'סלמון צרוב, טמפורה שרימפס, אבוקדו ורוטב טריאקי', price: 58, category: 'sushi', tags: ['house'] },
-  { id: 'su-salmon-avocado', name: 'רול סלמון אבוקדו', desc: 'סלמון טרי, אבוקדו ומלפפון, 8 יחידות', price: 42, category: 'sushi', tags: [] },
-  { id: 'su-tuna', name: 'רול טונה חריפה', desc: 'טונה, בצל ירוק ומיונז חריף, 8 יחידות', price: 54, category: 'sushi', tags: [] },
-  { id: 'su-tempura', name: 'רול בטטה טמפורה', desc: 'בטטה פריכה, אבוקדו ושומשום קלוי. צמחוני', price: 44, category: 'sushi', tags: ['veg'] },
-  { id: 'su-yellowtail', name: 'רול ילוטייל', desc: 'ילוטייל, צ׳ילי ירוק, כוסברה וליים', price: 62, category: 'sushi', tags: [] },
-  { id: 'su-rainbow', name: 'רול ריינבו', desc: 'סלמון, טונה ואבוקדו מעל רול סרטן', price: 68, category: 'sushi', tags: [] },
+  { id: 'su-grand', name: 'גרנד רול', desc: 'סלמון אפוי, זוקיני בטמפורה ובצל ירוק במעטפת בטטה סגולה', price: 86, category: 'sushi', tags: ['house'] },
+  { id: 'su-maki-salmon', name: 'מאקי סלמון', desc: 'רול סלמון עטוף באצה, 8 יחידות', price: 42, category: 'sushi', tags: [] },
+  { id: 'su-spicy-salmon', name: 'ספייסי סלמון', desc: 'סלמון חריף, מלפפון, אבוקדו ובצל ירוק, 8 יחידות', price: 68, category: 'sushi', tags: [] },
+  { id: 'su-spicy-tuna', name: 'ספייסי טונה', desc: 'טונה חריפה, מלפפון, אבוקדו ובצל ירוק, 8 יחידות', price: 74, category: 'sushi', tags: [] },
+  { id: 'su-vegan', name: 'ויגאן רול', desc: 'טופו, אבוקדו, מלפפון, גזר וקמפיו, עם רוטב טריאקי', price: 64, category: 'sushi', tags: [] },
+  { id: 'su-ninja', name: 'נינג׳ה רול', desc: 'שרימפס בטמפורה, ספייסי יוזו ואבוקדו במעטפת שרימפס, סלמון וקוויאר', price: 88, category: 'sushi', tags: [] },
 
-  { id: 'bz-schnitzel', name: 'עסקית שניצל עוף', desc: 'שניצל פריך עם פירה וסלט ירוק. כולל ראשונה קטנה', price: 72, category: 'business', tags: [] },
-  { id: 'bz-pasta', name: 'עסקית פסטה פטריות', desc: 'פפרדלה, פטריות יער ופרמזן. כולל ראשונה קטנה', price: 74, category: 'business', tags: ['veg'] },
-  { id: 'bz-salmon', name: 'עסקית סלמון בתנור', desc: 'סלמון עם ירקות שורש וקרם לימון. כולל ראשונה קטנה', price: 89, category: 'business', tags: [] },
-  { id: 'bz-chicken', name: 'עסקית פרגית על הגריל', desc: 'פרגית, אורז לבן וטחינה. כולל ראשונה קטנה', price: 78, category: 'business', tags: [] },
-  { id: 'bz-entrecote', name: 'עסקית מינוט סטייק', desc: 'מינוט סטייק, צ׳יפס ורוטב פלפלת. כולל ראשונה קטנה', price: 98, category: 'business', tags: [] },
+  { id: 'bz-burger', name: 'עסקית המבורגר 250 גרם', desc: 'בשר בקר טרי, מוגש עם צ׳יפס. כולל מנה ראשונה לבחירה', price: 98, category: 'business', tags: [] },
+  { id: 'bz-bolognese', name: 'עסקית ספגטי בולונז', desc: 'רוטב עגבניות ופרמז׳ן. כולל מנה ראשונה לבחירה', price: 110, category: 'business', tags: [] },
+  { id: 'bz-schnitzel', name: 'עסקית שניצל עוף קינג סייז', desc: 'מוגש עם צ׳יפס. כולל מנה ראשונה לבחירה', price: 115, category: 'business', tags: [] },
+  { id: 'bz-chicken', name: 'עסקית סטייק פרגית', desc: 'תפוח אדמה דרוס, בצל ועגבנייה צלויים. כולל מנה ראשונה לבחירה', price: 124, category: 'business', tags: [] },
+  { id: 'bz-salmon', name: 'עסקית פילה סלמון בטריאקי', desc: 'מוגש עם פירה. כולל מנה ראשונה לבחירה', price: 142, category: 'business', tags: [] },
 
-  { id: 'st-soup', name: 'מרק היום', desc: 'מוגש עם לחם מחמצת וחמאה', price: 38, category: 'starters', tags: ['veg'] },
-  { id: 'st-focaccia', name: 'פוקצ׳ה מהתנור', desc: 'שמן זית, מלח גס ומטבלים', price: 39, category: 'starters', tags: ['veg'] },
-  { id: 'st-beet', name: 'סלק וגבינת עזים', desc: 'סלק צלוי, אגוזי מלך ורוקט', price: 46, category: 'starters', tags: ['veg'] },
-  { id: 'st-calamari', name: 'קלמרי פריך', desc: 'קלמרי מטוגן עם איולי לימון', price: 54, category: 'starters', tags: [] },
-  { id: 'st-carpaccio', name: 'קרפצ׳יו בקר', desc: 'בקר פרוס דק, פרמזן ושמן זית', price: 56, category: 'starters', tags: [] },
+  { id: 'st-soup', name: 'מרק יומי', desc: 'המרק של היום', price: 45, category: 'starters', tags: [] },
+  { id: 'st-cigars', name: 'סיגרים מרוקאים', desc: 'טחינה ופלפל צ׳ומה', price: 56, category: 'starters', tags: [] },
+  { id: 'st-liver', name: 'כבד קצוץ קלאסי', desc: 'קורנישונים ולחם קסטן קלוי', price: 58, category: 'starters', tags: [] },
+  { id: 'st-calamari', name: 'טבעות קלמרי מטוגן', desc: 'בליווי איולי לימוני', price: 72, category: 'starters', tags: [] },
+  { id: 'st-carpaccio', name: 'קרפצ׳יו פילה בקר', desc: 'ארוגולה ופרמז׳ן', price: 82, category: 'starters', tags: [] },
 
-  { id: 'mn-schnitzel', name: 'שניצל עוף', desc: 'שניצל בציפוי פנקו עם צ׳יפס או פירה', price: 74, category: 'mains', tags: [] },
-  { id: 'mn-gnocchi', name: 'ניוקי ערמונים', desc: 'ניוקי ביתי, קרם ערמונים ומרווה', price: 78, category: 'mains', tags: ['veg'] },
-  { id: 'mn-burger', name: 'המבורגר בראסרי', desc: 'קציצת בקר, צ׳דר ובצל מקורמל בלחמניית בריוש', price: 82, category: 'mains', tags: [] },
-  { id: 'mn-salad', name: 'סלט ניסואז', desc: 'טונה צרובה, תפוחי אדמה, שעועית ירוקה וביצה', price: 76, category: 'mains', tags: [] },
-  { id: 'mn-seabass', name: 'פילה לברק', desc: 'לברק על הפלנצ׳ה, ירקות ירוקים וחמאת לימון', price: 112, category: 'mains', tags: [] },
-  { id: 'mn-steak', name: 'סטייק אנטריקוט', desc: 'אנטריקוט 300 גרם עם תפוחי אדמה צלויים', price: 124, category: 'mains', tags: [] },
+  { id: 'mn-caesar', name: 'סלט קיסר', desc: 'עלי חסה, קרוטונים, פרמז׳ן ורוטב קיסר', price: 74, category: 'mains', tags: [] },
+  { id: 'mn-burger', name: 'המבורגר 250 גרם', desc: 'בשר בקר טרי, חסה, עגבנייה, בצל ומלפפון חמוץ. מוגש עם צ׳יפס', price: 98, category: 'mains', tags: [] },
+  { id: 'mn-gnocchi', name: 'ניוקי פטריות ופרמז׳ן', desc: 'ציר פטריות שיטאקי, חמאה ויין לבן', price: 110, category: 'mains', tags: [] },
+  { id: 'mn-schnitzel', name: 'שניצל עוף קינג סייז', desc: 'מוגש עם צ׳יפס', price: 115, category: 'mains', tags: [] },
+  { id: 'mn-seabass', name: 'לברק שלם בתנור', desc: 'מוגש עם ברוקולי ואורז ירוק', price: 148, category: 'mains', tags: [] },
+  { id: 'mn-steak', name: 'סטייק אנטריקוט של פרה שמנה', desc: '300 גרם, מוגש עם צ׳יפס ועגבנייה צלויה', price: 230, category: 'mains', tags: [] },
 
-  { id: 'ds-chocolate', name: 'פונדנט שוקולד', desc: 'עוגת שוקולד חמה עם גלידת וניל', price: 48, category: 'desserts', tags: ['veg'] },
-  { id: 'ds-brulee', name: 'קרם ברולה', desc: 'קרם וניל עם קרמל שרוף', price: 44, category: 'desserts', tags: ['veg'] },
-  { id: 'ds-cheesecake', name: 'עוגת גבינה', desc: 'עוגת גבינה אפויה עם פירות יער', price: 46, category: 'desserts', tags: ['veg'] },
-  { id: 'ds-pavlova', name: 'פבלובה', desc: 'מרנג, קרם מסקרפונה ופירות העונה', price: 52, category: 'desserts', tags: ['veg'] },
+  { id: 'ds-affogato', name: 'אפוגטו', desc: 'כדור גלידת וניל, אספרסו ועוגיית ביסקוטי', price: 34, category: 'desserts', tags: [] },
+  { id: 'ds-carrot', name: 'עוגת גזר', desc: 'קרם גבינת שמנת, קרמבל אגוזי מלך וקרם אנגלז', price: 52, category: 'desserts', tags: [] },
+  { id: 'ds-basque', name: 'באסקית קרמבל קפה', desc: 'עוגת גבינה קלאסית, קרם אנגלז וניל וגלידת קפה', price: 56, category: 'desserts', tags: [] },
+  { id: 'ds-smores', name: 'סמורס שוקולד', desc: 'גנאש שוקולד חלב אפוי, קרמבל קקאו ומרנג שרוף', price: 56, category: 'desserts', tags: [] },
 
-  { id: 'dr-espresso', name: 'אספרסו כפול', desc: 'תערובת הבית', price: 14, category: 'drinks', tags: ['veg'] },
-  { id: 'dr-cappuccino', name: 'קפוצ׳ינו', desc: 'אפשר גם עם חלב שיבולת שועל', price: 18, category: 'drinks', tags: ['veg'] },
-  { id: 'dr-lemonade', name: 'לימונדה עם נענע', desc: 'לימון סחוט, נענע וקרח', price: 19, category: 'drinks', tags: ['veg'] },
-  { id: 'dr-soda', name: 'מים מוגזים', desc: 'בקבוק 750 מ״ל', price: 24, category: 'drinks', tags: ['veg'] },
-  { id: 'dr-wine', name: 'כוס יין לבן', desc: 'לבן יבש, מוגש קר', price: 38, category: 'drinks', tags: ['veg'] },
+  { id: 'dr-espresso', name: 'אספרסו כפול', desc: '', price: 16, category: 'drinks', tags: [] },
+  { id: 'dr-cappuccino', name: 'הפוך גדול', desc: '', price: 24, category: 'drinks', tags: [] },
+  { id: 'dr-tea', name: 'תה בריאות', desc: '', price: 24, category: 'drinks', tags: [] },
+  { id: 'dr-matcha', name: 'מאצ׳ה', desc: 'תה ירוק יפני מסורתי, קר או חם', price: 28, category: 'drinks', tags: [] },
+  { id: 'dr-prosecco', name: 'כוס פרוסקו', desc: 'פרוסקו מיונטו אקסטרה ברוט', price: 37, category: 'drinks', tags: [] },
+  { id: 'dr-pinot', name: 'כוס יין לבן', desc: 'פינו גרי, ירדן', price: 55, category: 'drinks', tags: [] },
 ];
 
 export const RECOMMENDATIONS = {
-  withBusiness: { title: 'משלים את העסקית', dishId: 'su-salmon-avocado' },
-  standard: { title: 'הכי מוזמן אצלנו', dishId: 'su-house' },
+  withBusiness: { title: 'משלים את העסקית', dishId: 'su-maki-salmon' },
+  standard: { title: 'ההמלצה שלנו לשולחן', dishId: 'su-grand' },
 };
