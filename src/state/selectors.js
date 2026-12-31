@@ -31,7 +31,7 @@ export const DAYS = Array.from({ length: DAYS_AHEAD }, (_, i) => {
   const full = `${d.getDate()} ${MONTHS[d.getMonth()]}`;
   const short = `${d.getDate()}.${d.getMonth() + 1}`;
   // spoken כולל את הטקסט שכתוב על הצ'יפ, כדי שפקודה קולית תמצא אותו
-  return { index: i, label, short, spoken: `${label} ${short}, ${full}`, long: i < 2 ? `${label}, ${full}` : `יום ${weekday}, ${full}`.replace('יום שבת', 'שבת') };
+  return { index: i, date: d.toDateString(), label, short, spoken: `${label} ${short}, ${full}`, long: i < 2 ? `${label}, ${full}` : `יום ${weekday}, ${full}`.replace('יום שבת', 'שבת') };
 });
 
 export const formatGuests = (n) => (n === 1 ? 'סועד אחד' : `${n} סועדים`);

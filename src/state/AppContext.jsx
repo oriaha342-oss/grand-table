@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef } from 'react';
 import { currentEntry, initialState, reducer } from './reducer.js';
+import { forgetOrder, rememberOrder, restoredState } from './savedOrder.js';
 import { recorder, RESULTS_REQUESTED } from '../research/recorder.js';
 
 const AppContext = createContext(null);
@@ -8,8 +9,16 @@ export const useApp = () => useContext(AppContext);
 // אחרי אישור ההזמנה אין חזרה לסיכום
 const LOCKED = new Set(['confirm', 'waiting', 'status']);
 
+function firstState() {
+  if (RESULTS_REQUESTED) return initialState('results');
+  const restored = restoredState();
+  if (!restored) return initialState();
+  recorder.resume();
+  return restored;
+}
+
 export function AppProvider({ children }) {
-  const [state, dispatch] = useReducer(reducer, RESULTS_REQUESTED ? 'results' : 'home', initialState);
+  const [state, dispatch] = useReducer(reducer, null, firstState);
   const stateRef = useRef(state);
   stateRef.current = state;
 
@@ -32,12 +41,12 @@ export function AppProvider({ children }) {
       silentReturn.current = false;
       if (index === here) return;
       if (index > here) return window.history.go(here - index);
+      const { screen } = currentEntry(stateRef.current);
+      if (LOCKED.has(screen)) return window.history.go(here - index);
       if (stack.length === 1) {
         base.current = index;
         return;
       }
-      const { screen } = currentEntry(stateRef.current);
-      if (LOCKED.has(screen)) return window.history.go(here - index);
       if (!silent && screen !== 'results') recorder.back();
       if (index < base.current) base.current = index;
       dispatch({ type: 'pop', depth: index - base.current + 1, instant: event.hasUAVisualTransition });
@@ -70,12 +79,14 @@ export function AppProvider({ children }) {
     base.current = window.history.state?.index ?? 0;
     window.history.replaceState({ index: base.current }, '', url);
     recorder.reset();
+    forgetOrder();
     dispatch({ type: 'reset' });
   }, []);
 
   const previous = useRef(null);
   useEffect(() => {
     recorder.observe(previous.current, state);
+    rememberOrder(currentEntry(state).screen, state);
     previous.current = state;
   }, [state]);
 

@@ -2,7 +2,7 @@ import { GUESTS } from '../data/menu.js';
 import { dishById, formatDishes, formatGuests, isFull, isLunch, recommendationOf } from './selectors.js';
 
 let nextId = 1;
-const entry = (screen, edit = false) => ({ id: nextId++, screen, edit });
+export const entry = (screen, edit = false) => ({ id: nextId++, screen, edit });
 
 export const initialState = (screen = 'home') => ({
   stack: [entry(screen)],

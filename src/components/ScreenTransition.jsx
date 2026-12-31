@@ -43,8 +43,9 @@ function Layer({ children, custom, ...rest }) {
 
 export default function ScreenTransition({ id, kind, children }) {
   const custom = { kind, reduced: useReducedMotion() };
+  // במסך ששוחזר אחרי רענון initial={false} היה מבטל גם את אנימציית השליחה, והשליחה לא הייתה מסתיימת
   return (
-    <AnimatePresence custom={custom} initial={false}>
+    <AnimatePresence custom={custom} initial={kind === 'instant'}>
       <Layer key={id} custom={custom}>{children}</Layer>
     </AnimatePresence>
   );

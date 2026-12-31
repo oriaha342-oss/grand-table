@@ -85,6 +85,10 @@ export const recorder = {
     closeScreen(Date.now());
     save();
   },
+  // הזמנה ששוחזרה אחרי רענון ממשיכה להירשם עד השליחה למטבח
+  resume() {
+    frozen = false;
+  },
   reset() {
     data = empty();
     frozen = false;
