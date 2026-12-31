@@ -18,6 +18,7 @@ const empty = () => ({
   sushiAt: null,
   rec: { shownAt: null, firstDecisionAt: null, decision: null },
   backs: 0,
+  finished: false,
 });
 
 function load() {
@@ -61,9 +62,11 @@ export const recorder = {
       if (screen === 'dishes') data.dishesAt ??= now;
     }
     if (state.branch) data.branchAt ??= now;
-    if (hasCategory(state.cart, 'sushi')) data.sushiAt ??= now;
-    if (screen === 'summary' && recommendationOf(state)) data.rec.shownAt ??= now;
-    if (state.rec.decision !== data.rec.decision && (prev || state.rec.decision)) {
+    // שינוי הזמנה שכבר אושרה לא נוגע במדדים של הבחירה הראשונה
+    const choosing = data.approvedAt === null;
+    if (choosing && hasCategory(state.cart, 'sushi')) data.sushiAt ??= now;
+    if (choosing && screen === 'summary' && recommendationOf(state)) data.rec.shownAt ??= now;
+    if (choosing && state.rec.decision !== data.rec.decision && (prev || state.rec.decision)) {
       data.rec.decision = state.rec.decision;
       if (state.rec.decision) data.rec.firstDecisionAt ??= now;
     }
@@ -87,7 +90,15 @@ export const recorder = {
   },
   // הזמנה ששוחזרה אחרי רענון ממשיכה להירשם עד השליחה למטבח
   resume() {
-    frozen = false;
+    frozen = data.finished;
+  },
+  // יציאה למסך הפתיחה אחרי הזמנה: ההרצה הסתיימה, ורק "משתתף חדש" מתחיל אחרת
+  finish() {
+    if (!recording()) return;
+    closeScreen(Date.now());
+    data.finished = true;
+    save();
+    frozen = true;
   },
   reset() {
     data = empty();

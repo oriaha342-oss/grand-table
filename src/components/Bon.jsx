@@ -1,9 +1,14 @@
+import { useRef } from 'react';
 import { ORDER_NUMBER } from '../data/menu.js';
 import { branchById, cartLines, cartTotal, DAYS, formatGuests } from '../state/selectors.js';
 import Price from './Price.jsx';
 import './Bon.css';
 
-export default function Bon({ state }) {
+export default function Bon({ state: live }) {
+  // בחזרה לפתיחה ההזמנה מתאפסת בזמן שהמסך הזה עוד נמוג: הבון ממשיך להציג את מה שהיה בו
+  const shown = useRef(live);
+  if (live.approved) shown.current = live;
+  const state = shown.current;
   return (
     <section className="bon" aria-label="ההזמנה שלכם">
       <div className="bon__paper">
@@ -18,6 +23,7 @@ export default function Bon({ state }) {
             </li>
           ))}
         </ul>
+        {state.note.trim() && <p className="bon__note">{`הערה: ${state.note.trim()}`}</p>}
         <p className="bon__foot">
           <span>הזמנה <bdi className="num">{ORDER_NUMBER}</bdi></span>
           <Price value={cartTotal(state.cart)} className="bon__total" />

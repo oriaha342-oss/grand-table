@@ -8,12 +8,17 @@ export const TABLE_NUMBER = 12;
 export const KITCHEN = { estimate: 'כ-12 דקות', timing: 'ההכנה לוקחת כ-12 דקות.', stageMs: 8000 };
 
 export const HOURS = {
-  open: '12:00',
+  open: '12:30',
   close: '22:00',
   stepMinutes: 30,
-  lunch: { from: '12:00', to: '15:30' },
-  groups: { lunch: 'צהריים · עסקיות', later: 'אחר הצהריים וערב' },
+  // לפי אתר המקום: עסקיות בימים א' עד ה', 12:15 עד 16:00. בסוף השבוע המטבח נפתח ב-13:00
+  lunch: { from: '12:15', to: '16:00', days: [0, 1, 2, 3, 4] },
+  weekend: { open: '13:00', days: [5, 6] },
+  groups: { lunch: 'צהריים · עסקיות', noon: "צהריים · עסקיות בימים א'-ה'", later: 'אחר הצהריים וערב' },
 };
+// הנוסח מאתר המקום, מילה במילה
+export const ALLERGENS = 'לידיעתכם, כל המוצרים שלנו עלולים להכיל אלרגנים מסוגים שונים.';
+export const NOTE_MAX = 140;
 export const GUESTS = { min: 1, max: 8, initial: 2 };
 export const DAYS_AHEAD = 7;
 
@@ -40,7 +45,7 @@ export const BRANCHES = [
     full: [
       ['12:30', '18:30', '19:00'],
       ['13:30', '19:30', '20:00'],
-      ['12:00', '13:00', '19:00', '20:30'],
+      ['13:00', '19:00', '20:30'],
       ['19:00', '20:00'],
       ['13:00', '18:30'],
       ['12:30', '20:00'],
@@ -51,7 +56,7 @@ export const BRANCHES = [
 
 export const CATEGORIES = [
   { id: 'sushi', name: 'סושי', icon: 'sushi', recommended: true },
-  { id: 'business', name: 'עסקיות', icon: 'business', lunchOnly: true, lineNote: 'את הראשונה בוחרים בשולחן', note: 'העסקית כוללת מנה ראשונה, שבוחרים בשולחן. עד 15:30.' },
+  { id: 'business', name: 'עסקיות', icon: 'business', lunchOnly: true, lineNote: 'את הראשונה בוחרים בשולחן', note: 'העסקית כוללת מנה ראשונה, שבוחרים בשולחן. עד 16:00.' },
   { id: 'starters', name: 'ראשונות', icon: 'starters' },
   { id: 'mains', name: 'עיקריות', icon: 'mains' },
   { id: 'desserts', name: 'קינוחים', icon: 'desserts' },
@@ -79,9 +84,9 @@ export const DISHES = [
   { id: 'st-carpaccio', name: 'קרפצ׳יו פילה בקר', desc: 'ארוגולה ופרמז׳ן', price: 82, category: 'starters', tags: [] },
 
   { id: 'mn-caesar', name: 'סלט קיסר', desc: 'עלי חסה, קרוטונים, פרמז׳ן ורוטב קיסר', price: 74, category: 'mains', tags: [] },
-  { id: 'mn-burger', name: 'המבורגר 250 גרם', desc: 'בשר בקר טרי, חסה, עגבנייה, בצל ומלפפון חמוץ. מוגש עם צ׳יפס', price: 98, category: 'mains', tags: [] },
+  { id: 'mn-burger', name: 'המבורגר 250 גרם', desc: 'בשר בקר טרי, חסה, עגבנייה, בצל ומלפפון חמוץ. מוגש עם צ׳יפס', price: 98, category: 'mains', business: 'bz-burger', tags: [] },
   { id: 'mn-gnocchi', name: 'ניוקי פטריות ופרמז׳ן', desc: 'ציר פטריות שיטאקי, חמאה ויין לבן', price: 110, category: 'mains', tags: [] },
-  { id: 'mn-schnitzel', name: 'שניצל עוף קינג סייז', desc: 'מוגש עם צ׳יפס', price: 115, category: 'mains', tags: [] },
+  { id: 'mn-schnitzel', name: 'שניצל עוף קינג סייז', desc: 'מוגש עם צ׳יפס', price: 115, category: 'mains', business: 'bz-schnitzel', tags: [] },
   { id: 'mn-seabass', name: 'לברק שלם בתנור', desc: 'מוגש עם ברוקולי ואורז ירוק', price: 148, category: 'mains', tags: [] },
   { id: 'mn-steak', name: 'סטייק אנטריקוט של פרה שמנה', desc: '300 גרם, מוגש עם צ׳יפס ועגבנייה צלויה', price: 230, category: 'mains', tags: [] },
 

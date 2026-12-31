@@ -21,12 +21,12 @@ export function forgetOrder() {
 }
 
 // חבר המועדון לא נשמר, רק ההזמנה עצמה
-export function rememberOrder(screen, { branch, day, time, guests, cart, rec }) {
+export function rememberOrder(screen, { branch, day, time, guests, cart, note, rec }) {
   if (screen === 'status') return forgetOrder();
   if (!SCREENS.includes(screen)) return;
   savedAt ??= Date.now();
   try {
-    window.localStorage.setItem(KEY, JSON.stringify({ savedAt, screen, branch, date: DAYS[day].date, time, guests, cart, rec }));
+    window.localStorage.setItem(KEY, JSON.stringify({ savedAt, screen, branch, date: DAYS[day].date, time, guests, cart, note, rec }));
   } catch {
     // אחסון חסום: ההזמנה נשארת בזיכרון עד סגירת הדף
   }
@@ -43,7 +43,7 @@ export function restoredState() {
     const live = TEST_MODE ? recorder.read().approvedAt !== null : Date.now() - o.savedAt < TTL_MS;
     if (!valid || !live) throw new Error('הזמנה לא תקפה');
     savedAt = o.savedAt;
-    return { ...initialState(), stack: [entry(o.screen)], transition: { kind: 'instant' }, branch: o.branch, day, time: o.time, guests: o.guests, cart: o.cart, rec: o.rec, approved: true };
+    return { ...initialState(), stack: [entry(o.screen)], transition: { kind: 'instant' }, branch: o.branch, day, time: o.time, guests: o.guests, cart: o.cart, note: String(o.note ?? ''), rec: o.rec, approved: true };
   } catch {
     forgetOrder();
     return null;

@@ -10,3 +10,4 @@
 .dish__control { display: inline-flex; transform-origin: left center; }
 .dish__add { display: grid; place-items: center; inline-size: var(--tap); block-size: var(--tap); border-radius: var(--r-pill); background: var(--teal-100); color: var(--teal-900); }
 .dish__add:active { background: var(--pressed); color: var(--surface); }
+.dish__same { margin-inline-start: calc(-1 * var(--s-2)); }

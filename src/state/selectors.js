@@ -19,9 +19,15 @@ export const TIMES = (() => {
   return out;
 })();
 
-export const isLunch = (time) => Boolean(time) && time >= HOURS.lunch.from && time <= HOURS.lunch.to;
+export const isNoon = (time) => Boolean(time) && time <= HOURS.lunch.to;
+// עסקיות תלויות גם ביום. בלי תאריך עוד אי אפשר להבטיח אותן
+export const isLunchDay = (day) => day !== null && HOURS.lunch.days.includes(DAYS[day].weekday);
+export const isLunch = (day, time) => isLunchDay(day) && isNoon(time) && time >= HOURS.lunch.from;
+const isWeekend = (day) => day !== null && HOURS.weekend.days.includes(DAYS[day].weekday);
+export const timesOf = (day) => TIMES.filter((t) => !isWeekend(day) || t >= HOURS.weekend.open);
 export const categoryById = (id) => CATEGORIES.find((c) => c.id === id);
 export const isFull = (branchId, day, time) => Boolean(branchById(branchId)?.full[day ?? 0]?.includes(time));
+export const isTaken = (branchId, day, time) => !timesOf(day).includes(time) || isFull(branchId, day, time);
 
 const loadedAt = new Date();
 export const DAYS = Array.from({ length: DAYS_AHEAD }, (_, i) => {
@@ -31,23 +37,30 @@ export const DAYS = Array.from({ length: DAYS_AHEAD }, (_, i) => {
   const full = `${d.getDate()} ${MONTHS[d.getMonth()]}`;
   const short = `${d.getDate()}.${d.getMonth() + 1}`;
   // spoken כולל את הטקסט שכתוב על הצ'יפ, כדי שפקודה קולית תמצא אותו
-  return { index: i, date: d.toDateString(), label, short, spoken: `${label} ${short}, ${full}`, long: i < 2 ? `${label}, ${full}` : `יום ${weekday}, ${full}`.replace('יום שבת', 'שבת') };
+  return { index: i, weekday: d.getDay(), date: d.toDateString(), label, short, spoken: `${label} ${short}, ${full}`, long: i < 2 ? `${label}, ${full}` : `יום ${weekday}, ${full}`.replace('יום שבת', 'שבת') };
 });
 
 export const formatGuests = (n) => (n === 1 ? 'סועד אחד' : `${n} סועדים`);
 export const formatDishes = (n) => (n === 1 ? 'מנה אחת' : `${n} מנות`);
+
+// העסקית שמקבילה לעיקרית, כשהיא זמינה ובאותו מחיר
+export function sameAsBusiness(dish, day, time) {
+  const twin = dish.business && isLunch(day, time) ? dishById(dish.business) : null;
+  return twin?.price === dish.price ? twin : null;
+}
 
 export const cartLines = (cart) => DISHES.filter((d) => cart[d.id]).map((dish) => ({ dish, qty: cart[dish.id] }));
 export const cartCount = (cart) => Object.values(cart).reduce((a, b) => a + b, 0);
 export const cartTotal = (cart) => cartLines(cart).reduce((sum, { dish, qty }) => sum + dish.price * qty, 0);
 export const hasCategory = (cart, category) => Object.keys(cart).some((id) => DISH_BY_ID[id].category === category);
 
-export const visibleCategories = (time) => CATEGORIES.filter((c) => !c.lunchOnly || isLunch(time));
+export const visibleCategories = (day, time) => CATEGORIES.filter((c) => !c.lunchOnly || isLunch(day, time));
 export const dishesOf = (category) => DISHES.filter((d) => d.category === category);
 // ההזדמנות הקרובה להזמנה שמורה: היום אם עוד יש זמן ומקום, אחרת היום הפנוי הבא
-export function nextDayFor({ branch, time }, now = new Date()) {
+export function nextDayFor({ branch, time, cart }, now = new Date()) {
+  const business = hasCategory(cart, 'business');
   const late = now.getHours() * 60 + now.getMinutes() + LEAD_MINUTES > toMinutes(time);
-  return DAYS.find((d) => !(d.index === 0 && late) && !isFull(branch, d.index, time))?.index ?? null;
+  return DAYS.find((d) => !(d.index === 0 && late) && !isTaken(branch, d.index, time) && (!business || isLunch(d.index, time)))?.index ?? null;
 }
 
 // מה חסר כדי להמשיך, כטקסט לכפתור המושבת. null כשהכול נבחר

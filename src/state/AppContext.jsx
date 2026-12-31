@@ -8,6 +8,8 @@ export const useApp = () => useContext(AppContext);
 
 // אחרי אישור ההזמנה אין חזרה לסיכום
 const LOCKED = new Set(['confirm', 'waiting', 'status']);
+// גם עדכון של הזמנה שמורה נסגר רק בשמירה
+const isLocked = ({ screen, edit }) => LOCKED.has(screen) || (screen === 'summary' && edit);
 
 function firstState() {
   if (RESULTS_REQUESTED) return initialState('results');
@@ -42,7 +44,7 @@ export function AppProvider({ children }) {
       if (index === here) return;
       if (index > here) return window.history.go(here - index);
       const { screen } = currentEntry(stateRef.current);
-      if (LOCKED.has(screen)) return window.history.go(here - index);
+      if (isLocked(currentEntry(stateRef.current))) return window.history.go(here - index);
       if (stack.length === 1) {
         base.current = index;
         return;
@@ -83,6 +85,15 @@ export function AppProvider({ children }) {
     dispatch({ type: 'reset' });
   }, []);
 
+  // סיום או ביטול של הזמנה. נתוני המבחן נשארים
+  const home = useCallback((text) => {
+    base.current = window.history.state?.index ?? 0;
+    recorder.finish();
+    forgetOrder();
+    dispatch({ type: 'reset' });
+    if (text) dispatch({ type: 'say', text });
+  }, []);
+
   const previous = useRef(null);
   useEffect(() => {
     recorder.observe(previous.current, state);
@@ -91,8 +102,8 @@ export function AppProvider({ children }) {
   }, [state]);
 
   const value = useMemo(
-    () => ({ state, dispatch, nav: { push, replace, back, finishEdit, restart } }),
-    [state, push, replace, back, finishEdit, restart],
+    () => ({ state, dispatch, nav: { push, replace, back, finishEdit, restart, home } }),
+    [state, push, replace, back, finishEdit, restart, home],
   );
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }

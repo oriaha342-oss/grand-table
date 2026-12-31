@@ -94,3 +94,6 @@
 .menu-section > .section-title { font: var(--type-title); color: var(--teal-900); }
 .menu-list:not(.menu-list--featured) { padding-inline: 0; border-radius: 0; background: none; box-shadow: none; }
 .confirm-actions { display: grid; gap: var(--s-3); }
+.waiting__manage { display: flex; justify-content: center; gap: var(--s-4); inline-size: 100%; }
+.waiting__manage > .card { flex: 1; }
+.menu-allergens { padding: var(--s-6) var(--gutter); }

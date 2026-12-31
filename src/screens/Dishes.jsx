@@ -5,9 +5,10 @@ import CategoryTabs from '../components/CategoryTabs.jsx';
 import DishCard from '../components/DishCard.jsx';
 import LinkButton from '../components/LinkButton.jsx';
 import ProgressSteps from '../components/ProgressSteps.jsx';
+import { ALLERGENS } from '../data/menu.js';
 import { CATEGORY_PHOTOS } from '../data/sushiPhotos.js';
 import { useApp } from '../state/AppContext.jsx';
-import { branchById, cartCount, cartTotal, DAYS, dishesOf, formatGuests, visibleCategories } from '../state/selectors.js';
+import { branchById, cartCount, cartTotal, DAYS, dishesOf, formatGuests, sameAsBusiness, visibleCategories } from '../state/selectors.js';
 import { useMenuScroll } from './useMenuScroll.js';
 import './screens.css';
 
@@ -15,7 +16,7 @@ const isFeatured = (dish) => dish.tags.includes('house');
 
 export default function Dishes({ edit }) {
   const { state, dispatch, nav } = useApp();
-  const categories = visibleCategories(state.time);
+  const categories = visibleCategories(state.day, state.time);
   const { body, active, onScroll, goTo } = useMenuScroll(categories.map((c) => c.id));
   const count = cartCount(state.cart);
 
@@ -37,11 +38,12 @@ export default function Dishes({ edit }) {
             {c.note && <p className="menu-section__note">{c.note}</p>}
             {[dishesOf(c.id).filter(isFeatured), dishesOf(c.id).filter((d) => !isFeatured(d))].map((dishes, i) => dishes.length > 0 && (
               <ul key={i} className={`menu-list ${i === 0 ? 'menu-list--featured' : ''}`}>
-                {dishes.map((d) => <DishCard key={d.id} dish={d} qty={state.cart[d.id] ?? 0} onChange={(delta) => dispatch({ type: 'qty', id: d.id, delta })} />)}
+                {dishes.map((d) => <DishCard key={d.id} dish={d} qty={state.cart[d.id] ?? 0} onChange={(delta) => dispatch({ type: 'qty', id: d.id, delta })} onBusiness={sameAsBusiness(d, state.day, state.time) ? () => goTo('business') : undefined} />)}
               </ul>
             ))}
           </section>
         ))}
+        <p className="fine menu-allergens">{ALLERGENS}</p>
       </div>
       <AnimatePresence initial={false}>
         {count > 0 && <CartBar key="cart" count={count} total={cartTotal(state.cart)} onContinue={() => (edit ? nav.finishEdit() : nav.push('summary'))} />}

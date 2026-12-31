@@ -1,0 +1,12 @@
+.maki { position: relative; display: grid; justify-items: center; }
+.maki__piece { position: relative; z-index: 1; inline-size: var(--seal); block-size: var(--seal); overflow: visible; }
+.maki__shadow { inline-size: var(--seal); block-size: var(--s-2); margin-block-start: calc(-1 * var(--s-1)); border-radius: 50%; background: radial-gradient(closest-side, var(--maki-shadow), transparent); }
+.maki__nori { fill: var(--maki-nori); }
+.maki__rice { fill: var(--maki-rice); }
+.maki__grain { fill: var(--maki-grain); }
+.maki__inner { fill: var(--maki-nori); }
+.maki__salmon { fill: var(--maki-salmon); }
+.maki__stripe { fill: none; stroke: var(--salmon-100); stroke-width: 1.6; stroke-linecap: round; }
+.maki__avocado { fill: var(--maki-avocado); }
+.maki__cucumber { fill: var(--maki-cucumber); }
+.maki__core { fill: none; stroke: var(--surface); stroke-width: 1.6; stroke-linecap: round; opacity: .7; }

@@ -3,12 +3,13 @@ import { Plus } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { DUR, useMotion } from '../motion/config.js';
 import { photoOf } from '../data/dishPhotos.js';
+import LinkButton from './LinkButton.jsx';
 import Pressable from './Pressable.jsx';
 import Price from './Price.jsx';
 import QuantityControl from './QuantityControl.jsx';
 import './DishCard.css';
 
-export default function DishCard({ dish, qty, onChange }) {
+export default function DishCard({ dish, qty, onChange, onBusiness }) {
   const { enter } = useMotion();
   const photo = photoOf(dish.id);
   const item = useRef(null);
@@ -33,9 +34,10 @@ export default function DishCard({ dish, qty, onChange }) {
         </h3>
         {dish.desc && <p className="dish__desc">{dish.desc}</p>}
         <Price value={dish.price} className="dish__price" />
+        {onBusiness && <LinkButton className="dish__same" aria-label={`באותו מחיר, עם ראשונה: עסקית ${dish.name}`} onClick={onBusiness}>באותו מחיר, עם ראשונה</LinkButton>}
       </div>
-        <div className="dish__side">
-          <AnimatePresence mode="popLayout" initial={false}>
+      <div className="dish__side">
+        <AnimatePresence mode="popLayout" initial={false}>
             {qty > 0 ? (
               <m.span key="count" className="dish__control" {...enter({ scale: 0.8 }, DUR.add)}>
                 <QuantityControl value={qty} onChange={change} lessLabel={`להפחית ${dish.name}`} moreLabel={`להוסיף עוד ${dish.name}`} />
