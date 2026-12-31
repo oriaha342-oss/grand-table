@@ -11,7 +11,7 @@ export default function UpcomingCard({ order, sendWindow }) {
   return (
     <section className="card upcoming" aria-labelledby="upcoming-title">
       <div className="upcoming__head">
-        <h2 className="upcoming__title" id="upcoming-title">ההזמנה הקרובה שלך</h2>
+        <h2 className="upcoming__title" id="upcoming-title">ההזמנה הקרובה שלכם</h2>
         <LinkButton aria-label="פרטים ושינוי ההזמנה" onClick={() => nav.open('waiting')}>פרטים ושינוי</LinkButton>
       </div>
       <p className="upcoming__when num">{day.label}, {order.time}</p>
