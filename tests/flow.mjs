@@ -116,6 +116,76 @@ await test('זרימה מלאה עד הסטטוס, עם צילומי מסך', as
   await u.shot('6-ready');
 });
 
+await test('לשוניות: סדר קבוע, תנועה רציפה, והנבחרת גדלה', async (page) => {
+  const u = ui(page);
+  await u.toDishes('14:00');
+  const tab = (n) => u.live.locator('.tabs').getByRole('button', { name: n });
+  const order = () => u.live.locator('.tabs__tab').evaluateAll((els) => els.map((e) => [e.innerText.split('\n')[0].trim(), e.getBoundingClientRect().x]));
+  const names = (await order()).map(([n]) => n);
+  for (const name of ['ראשונות', 'עסקיות', 'קינוחים', 'סושי']) {
+    await tab(name).scrollIntoViewIfNeeded(); // כמו גרירה באצבע לפני הלחיצה
+    const before = (await tab(name).boundingBox()).width;
+    await page.evaluate(() => {
+      window.trace = [];
+      const row = document.querySelector('.tabs');
+      const until = performance.now() + 900;
+      const step = () => {
+        window.trace.push({ at: performance.now(), x: row.scrollLeft, on: row.querySelector('[aria-current]').innerText.split('\n')[0].trim() });
+        if (performance.now() < until) requestAnimationFrame(step);
+      };
+      step();
+    });
+    await tab(name).tap();
+    await page.waitForTimeout(1000);
+    const trace = await page.evaluate(() => window.trace);
+    const range = Math.max(...trace.map((s) => s.x)) - Math.min(...trace.map((s) => s.x));
+    const leap = Math.max(...trace.slice(1).map((s, i) => (s.at - trace[i].at < 25 ? Math.abs(s.x - trace[i].x) : 0)));
+    assert.ok(range < 20 || leap < range * 0.6, `${name}: קפיצה של ${leap} מתוך ${range}`);
+    const seen = trace.map((s) => s.on).filter((n, i, all) => n !== all[i - 1]);
+    assert.ok(seen.length <= 2 && seen.at(-1) === name, `${name}: ${seen}`);
+    const now = await order();
+    assert.deepEqual(now.map(([n]) => n), names);
+    assert.ok(now.every(([, x], i) => i === 0 || x < now[i - 1][1]), 'הסדר על המסך');
+    assert.ok((await tab(name).boundingBox()).width > before + 8, `${name} לא גדלה`);
+    assert.equal(await tab(name).getAttribute('aria-current'), 'true');
+  }
+});
+
+await test('החלקה בין קטגוריות, בלי להוסיף מנה ובלי להיספר כחזרה', async (page, ctx) => {
+  const u = ui(page);
+  u.url = `${URL_}?test=1`;
+  await u.toDishes('14:00');
+  const cdp = await ctx.newCDPSession(page);
+  const swipe = async (x0, x1, y0 = 420, y1 = y0) => {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x0, y: y0 }] });
+    for (let i = 1; i <= 6; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x0 + ((x1 - x0) * i) / 6, y: y0 + ((y1 - y0) * i) / 6 }] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.waitForTimeout(700);
+  };
+  const on = () => u.live.locator('.tabs [aria-current]').evaluate((e) => e.innerText.split('\n')[0].trim());
+  await swipe(280, 100);
+  assert.equal(await on(), 'עסקיות');
+  await swipe(280, 100);
+  assert.equal(await on(), 'ראשונות');
+  await swipe(100, 280);
+  assert.equal(await on(), 'עסקיות', 'ימינה: מראשונות לעסקיות');
+  await swipe(8, 200);
+  assert.equal(await on(), 'עסקיות', 'קצה המסך שמור לחזרה');
+  await swipe(100, 280);
+  await swipe(100, 280);
+  assert.equal(await on(), 'סושי', 'אין לאן להמשיך');
+  const plus = await u.btn('להוסיף גרנד רול').boundingBox();
+  await swipe(plus.x + 22, plus.x + 200, plus.y + 22);
+  assert.equal(await u.live.locator('.cartbar').count(), 0);
+  const top = () => u.live.locator('.body').evaluate((e) => e.scrollTop);
+  const from = await top();
+  await swipe(200, 215, 600, 300);
+  assert.ok((await top()) > from + 100, 'גלילה אנכית עובדת');
+  const data = await page.evaluate(() => JSON.parse(localStorage.getItem('grand-table:research')));
+  assert.equal(data.backs, 0);
+  assert.equal(data.sushiAt, null);
+});
+
 await test('לשונית עסקיות רק בצהריים', async (page) => {
   const u = ui(page);
   const tab = () => u.live.getByRole('navigation').getByRole('button', { name: 'עסקיות' }).count();
