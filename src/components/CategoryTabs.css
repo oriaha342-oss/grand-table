@@ -1,7 +1,10 @@
 .tabs { position: sticky; inset-block-start: 0; z-index: 1; display: flex; gap: var(--s-2); padding: var(--s-2) var(--gutter); background: var(--bg); border-block-end: var(--w-line) solid var(--line); overflow-x: auto; scrollbar-width: none; }
 .tabs::-webkit-scrollbar { display: none; }
 .tabs__tab { flex: none; display: flex; align-items: center; gap: var(--s-2); min-block-size: var(--tap); padding-inline: var(--s-4); border: var(--w-line) solid var(--line); border-radius: var(--r-pill); background: var(--surface); font: var(--type-label); white-space: nowrap; }
+/* הנבחרת גדלה בפריסה עצמה, ולכן דוחפת בעדינות את השכנות. הסדר קבוע */
+.tabs__tab { transition: padding var(--tab-motion), font-size var(--tab-motion), background-color var(--tab-motion), border-color var(--tab-motion); }
 .tabs__tab:active { background: var(--teal-50); }
-.tabs__tab.is-active { background: var(--teal-100); border-color: var(--teal-700); color: var(--teal-900); }
+.tabs__tab.is-active { background: var(--teal-100); border-color: var(--teal-700); color: var(--teal-900); padding-inline: var(--s-6); font: var(--type-tab-active); }
 .tabs__dot { inline-size: var(--dot); block-size: var(--dot); border-radius: var(--r-pill); background: var(--salmon-600); }
 .tabs__badge { padding-inline: var(--s-2); border-radius: var(--r-pill); background: var(--salmon-100); color: var(--ink); font: var(--type-fine); line-height: var(--s-5); }
+@media (prefers-reduced-motion: reduce) { .tabs__tab { transition: none; } }
