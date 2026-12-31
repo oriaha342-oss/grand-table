@@ -3,7 +3,7 @@ import SealCheck from '../components/SealCheck.jsx';
 import SecondaryButton from '../components/SecondaryButton.jsx';
 import SendButton from '../components/SendButton.jsx';
 import TableDetails from '../components/TableDetails.jsx';
-import { DISCLAIMER, ORDER_NUMBER } from '../data/menu.js';
+import { DISCLAIMER, KITCHEN, ORDER_NUMBER } from '../data/menu.js';
 import { useApp } from '../state/AppContext.jsx';
 import './screens.css';
 
@@ -24,6 +24,7 @@ export default function Confirm() {
           : 'המנות לא נכנסות להכנה עד שתלחצו "שלחו למטבח". לחצו כשאתם בדרך או כשהגעתם.'}
       </InfoBanner>
       <SendButton onSent={() => nav.replace('status', { kind: 'fade' })} />
+      <p className="timing">{KITCHEN.timing}</p>
       {!state.waiting && <SecondaryButton onClick={() => dispatch({ type: 'wait' })}>אשלח כשאגיע</SecondaryButton>}
       <p className="fine">{DISCLAIMER}</p>
     </div>

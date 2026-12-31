@@ -6,5 +6,5 @@
 .slots__slot:disabled .slots__time { text-decoration: line-through; }
 .slots__time { font: var(--type-body-strong); }
 .slots__note { font: var(--type-fine); }
-.slots__note--lunch { color: var(--muted); }
-.is-selected .slots__note { color: var(--surface); }
+.slot-groups { display: grid; gap: var(--s-4); }
+.slots__title { margin-block-end: var(--s-2); font: var(--type-label); color: var(--muted); }

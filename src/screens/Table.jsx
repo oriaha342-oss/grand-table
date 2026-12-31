@@ -6,9 +6,10 @@ import InfoBanner from '../components/InfoBanner.jsx';
 import PrimaryButton from '../components/PrimaryButton.jsx';
 import ProgressSteps from '../components/ProgressSteps.jsx';
 import TimeSlotGrid from '../components/TimeSlotGrid.jsx';
+import { HOURS } from '../data/menu.js';
 import { useApp } from '../state/AppContext.jsx';
 import { heldLunchText } from '../state/reducer.js';
-import { DAYS, isFull, isLunch, isTableReady, TIMES } from '../state/selectors.js';
+import { DAYS, isFull, isLunch, isTableReady, missingForTable, TIMES } from '../state/selectors.js';
 import './screens.css';
 
 function Notice({ state, dispatch }) {
@@ -20,20 +21,24 @@ function Notice({ state, dispatch }) {
 
 export default function Table({ edit }) {
   const { state, dispatch, nav } = useApp();
-  const slots = TIMES.map((time) => ({ time, full: isFull(state.branch, state.day, time), lunch: isLunch(time) }));
+  const slots = TIMES.map((time) => ({ time, full: isFull(state.branch, state.day, time) }));
+  const groups = [
+    { title: HOURS.groups.lunch, slots: slots.filter((s) => isLunch(s.time)) },
+    { title: HOURS.groups.later, slots: slots.filter((s) => !isLunch(s.time)) },
+  ];
   const notice = Notice({ state, dispatch });
   return (
     <>
       <AppBar title="מתי מגיעים?" onBack={nav.back} />
       <ProgressSteps current={1} />
-      <div className="body stack stack--loose">
+      <div className="body stack">
         <DateChips days={DAYS} value={state.day} onChange={(day) => dispatch({ type: 'day', day })} />
-        <TimeSlotGrid slots={slots} value={state.time} onChange={(time) => dispatch({ type: 'time', time })} />
+        <TimeSlotGrid groups={groups} value={state.time} onChange={(time) => dispatch({ type: 'time', time })} />
         <GuestStepper value={state.guests} onChange={(delta) => dispatch({ type: 'guests', delta })} />
       </div>
       <BottomBar>
         {notice && <div className="footer-note">{notice}</div>}
-        <PrimaryButton disabled={!isTableReady(state)} onClick={() => (edit ? nav.finishEdit() : nav.push('dishes'))}>להמשך</PrimaryButton>
+        <PrimaryButton disabled={!isTableReady(state)} onClick={() => (edit ? nav.finishEdit() : nav.push('dishes'))}>{missingForTable(state) ?? 'להמשך'}</PrimaryButton>
       </BottomBar>
     </>
   );

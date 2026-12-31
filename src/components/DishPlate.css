@@ -1,4 +1,5 @@
 .plate { flex: none; display: grid; place-items: center; inline-size: var(--plate); block-size: var(--plate); border-radius: var(--r-pill); background: linear-gradient(135deg, var(--from), var(--to)); }
-.plate--small { inline-size: var(--plate-sm); block-size: var(--plate-sm); }
+.plate--sm { inline-size: var(--plate-sm); block-size: var(--plate-sm); }
 .plate__icon { display: grid; place-items: center; inline-size: 56%; block-size: 56%; border-radius: var(--r-pill); background: var(--surface); color: var(--teal-900); }
-.plate--small .plate__icon { inline-size: 64%; block-size: 64%; }
+.plate--sm .plate__icon { inline-size: 64%; block-size: 64%; }
+.plate--lg { inline-size: var(--plate-lg); block-size: var(--plate-lg); }

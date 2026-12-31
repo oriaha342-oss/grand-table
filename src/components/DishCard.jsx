@@ -9,13 +9,14 @@ import './DishCard.css';
 
 export default function DishCard({ dish, qty, onChange }) {
   const { enter } = useMotion();
+  const featured = dish.tags.includes('house');
   return (
-    <li className="dish">
-      <DishPlate dish={dish} />
+    <li className={`dish ${featured ? 'dish--featured' : ''}`}>
+      <DishPlate dish={dish} size={featured ? 'lg' : 'md'} />
       <div className="dish__body">
         <h3 className="dish__name">
           {dish.name}
-          {dish.tags.includes('house') && <span className="dish__badge">מומלץ</span>}
+          {featured && <span className="dish__badge">מומלץ</span>}
         </h3>
         <p className="dish__desc">{dish.desc}</p>
         <div className="dish__foot">

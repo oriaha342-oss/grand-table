@@ -8,3 +8,4 @@
 .dish__control { display: inline-flex; transform-origin: left center; }
 .dish__add { display: grid; place-items: center; inline-size: var(--tap); block-size: var(--tap); border-radius: var(--r-pill); background: var(--teal-700); color: var(--surface); }
 .dish__add:active { background: var(--pressed); }
+.dish--featured { align-items: center; gap: var(--s-4); padding-block: var(--s-5); border: var(--w-strong) solid var(--salmon-600); }

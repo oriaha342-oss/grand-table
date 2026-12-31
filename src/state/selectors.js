@@ -40,6 +40,12 @@ export const hasCategory = (cart, category) => Object.keys(cart).some((id) => DI
 
 export const visibleCategories = (time) => CATEGORIES.filter((c) => !c.lunchOnly || isLunch(time));
 export const dishesOf = (category) => DISHES.filter((d) => d.category === category);
+// מה חסר כדי להמשיך, כטקסט לכפתור המושבת. null כשהכול נבחר
+export function missingForTable(s) {
+  if (s.day === null && !s.time) return 'בחרו תאריך ושעה';
+  if (s.day === null) return 'בחרו תאריך';
+  return s.time ? null : 'בחרו שעה';
+}
 export const isTableReady = (s) => Boolean(s.branch) && s.day !== null && Boolean(s.time) && s.guests >= 1;
 
 // כרטיס שהרול שלו כבר נוסף נשאר מכווץ, למרות שיש עכשיו סושי בסל

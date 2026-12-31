@@ -40,3 +40,6 @@
 .results th, .results td { padding: var(--s-3) var(--s-2); border-block-end: var(--w-line) solid var(--line); text-align: start; font-weight: 400; }
 .results td:last-child { font: var(--type-price); text-align: end; }
 .results .is-empty { color: var(--muted); }
+.line .plate { position: relative; z-index: 1; }
+.total > span { display: inline-block; }
+.timing { text-wrap: balance; margin-block-start: calc(-1 * var(--s-2)); font: var(--type-secondary); color: var(--muted); text-align: center; }

@@ -22,7 +22,7 @@ export default function Branch({ edit }) {
       <div className="body stack" role="radiogroup" aria-label="סניף">
         {BRANCHES.map((b) => <BranchCard key={b.id} branch={b} selected={state.branch === b.id} onSelect={() => dispatch({ type: 'branch', id: b.id })} />)}
       </div>
-      <BottomBar><PrimaryButton disabled={!state.branch} onClick={next}>להמשך</PrimaryButton></BottomBar>
+      <BottomBar><PrimaryButton disabled={!state.branch} onClick={next}>{state.branch ? 'להמשך' : 'בחרו סניף'}</PrimaryButton></BottomBar>
     </>
   );
 }

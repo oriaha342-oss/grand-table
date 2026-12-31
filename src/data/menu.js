@@ -4,13 +4,14 @@ export const BRAND = ['גרנד קפה', 'טורקיז'];
 export const DISCLAIMER = 'פרוטוטייפ אקדמי · נתונים מדומים';
 export const ORDER_NUMBER = 'GT-2481';
 export const TABLE_NUMBER = 12;
-export const KITCHEN = { estimate: 'כ-12 דקות', stageMs: 8000 };
+export const KITCHEN = { estimate: 'כ-12 דקות', timing: 'ההכנה לוקחת כ-12 דקות. שלחו כשאתם במרחק הזה מהשולחן.', stageMs: 8000 };
 
 export const HOURS = {
   open: '12:00',
   close: '22:00',
   stepMinutes: 30,
   lunch: { from: '12:00', to: '15:30' },
+  groups: { lunch: 'צהריים · עסקיות', later: 'אחר הצהריים וערב' },
 };
 export const GUESTS = { min: 1, max: 8, initial: 2 };
 export const DAYS_AHEAD = 7;
@@ -59,8 +60,8 @@ export const CATEGORIES = [
 ];
 
 export const DISHES = [
-  { id: 'su-salmon-avocado', name: 'רול סלמון אבוקדו', desc: 'סלמון טרי, אבוקדו ומלפפון, 8 יחידות', price: 42, category: 'sushi', plate: ['#F6A58A', '#E0704F'], tags: [] },
   { id: 'su-house', name: 'רול הבית', desc: 'סלמון צרוב, טמפורה שרימפס, אבוקדו ורוטב טריאקי', price: 58, category: 'sushi', plate: ['#FBC4A4', '#E58A5F'], tags: ['house'] },
+  { id: 'su-salmon-avocado', name: 'רול סלמון אבוקדו', desc: 'סלמון טרי, אבוקדו ומלפפון, 8 יחידות', price: 42, category: 'sushi', plate: ['#F6A58A', '#E0704F'], tags: [] },
   { id: 'su-tuna', name: 'רול טונה חריפה', desc: 'טונה, בצל ירוק ומיונז חריף, 8 יחידות', price: 54, category: 'sushi', plate: ['#F2A0A0', '#CF5F66'], tags: [] },
   { id: 'su-tempura', name: 'רול בטטה טמפורה', desc: 'בטטה פריכה, אבוקדו ושומשום קלוי. צמחוני', price: 44, category: 'sushi', plate: ['#FBD29B', '#E79A4B'], tags: ['veg'] },
   { id: 'su-yellowtail', name: 'רול ילוטייל', desc: 'ילוטייל, צ׳ילי ירוק, כוסברה וליים', price: 62, category: 'sushi', plate: ['#F9DCC8', '#E3A98B'], tags: [] },

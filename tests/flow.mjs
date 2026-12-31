@@ -4,8 +4,8 @@ import { readdirSync, readFileSync, mkdirSync } from 'node:fs';
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
 
-const server = await preview({ preview: { port: 4179 } });
-const URL_ = 'http://localhost:4179/';
+const server = await preview({ preview: { port: Number(process.env.PORT ?? 4179) } });
+const URL_ = `http://localhost:${process.env.PORT ?? 4179}/`;
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined, channel: process.env.CHROMIUM ? undefined : 'chrome' });
 const SHOTS = 'tests/shots';
 mkdirSync(SHOTS, { recursive: true });
@@ -54,19 +54,23 @@ await test('זרימה מלאה עד הסטטוס, עם צילומי מסך', as
   await u.shot('0-home');
   await u.btn('בואו נתחיל').click();
   await u.title('לאיזה סניף?');
-  assert.equal(await u.btn('להמשך').isDisabled(), true);
+  assert.equal(await u.btn('בחרו סניף').isDisabled(), true);
   await u.pick(/רמת אביב/);
   await u.shot('1-branch');
   await u.btn('להמשך').click();
   await u.title('מתי מגיעים?');
-  assert.equal(await u.btn('להמשך').isDisabled(), true);
+  assert.equal(await u.btn('בחרו תאריך ושעה').isDisabled(), true);
   await u.pick(/^מחר/);
+  assert.equal(await u.btn('בחרו שעה').isDisabled(), true);
+  assert.deepEqual(await u.live.locator('.slots__title').allInnerTexts(), ['צהריים · עסקיות', 'אחר הצהריים וערב']);
   assert.equal(await u.live.getByRole('radio', { name: /^12:30/ }).isDisabled(), true);
   await u.pick(/^14:00/);
   await u.live.getByText('עסקיות זמינות בשעה הזו').waitFor();
   await u.shot('2-table');
   await u.btn('להמשך').click();
   await u.title('מה תרצו להזמין?');
+  assert.equal(await u.live.locator('.tabs [aria-current="true"]').innerText().then((t) => t.startsWith('סושי')), true);
+  assert.match(await u.live.locator('[data-category="sushi"] li').first().innerText(), /רול הבית/);
   await u.shot('3-dishes');
   await u.live.getByRole('navigation').getByRole('button', { name: 'עסקיות' }).click();
   await page.waitForTimeout(900);
@@ -77,11 +81,18 @@ await test('זרימה מלאה עד הסטטוס, עם צילומי מסך', as
   await u.live.getByText('משלים את העסקית').waitFor();
   await u.shot('4-summary');
   await u.btn('להוסיף').click();
+  const shift = await page.evaluate(async () => {
+    let far = 0;
+    for (let i = 0; i < 12; i++) { await new Promise(requestAnimationFrame); const m = new DOMMatrix(getComputedStyle(document.querySelector('[data-dish="su-salmon-avocado"] .plate')).transform); far = Math.max(far, m.m42); }
+    return far;
+  });
+  assert.ok(shift > 40, `הצלחת לא זזה: ${shift}`);
   await u.live.getByText('נוסף: רול סלמון אבוקדו').waitFor();
   assert.match(await u.live.locator('.total').innerText(), /₪114/);
   await u.shot('4-summary-added');
   await u.btn('אישור הזמנה').click();
   await u.title('השולחן שמור');
+  await u.live.getByText(/ההכנה לוקחת כ-12 דקות/).waitFor();
   await u.shot('5-confirm');
   await page.goBack();
   await page.waitForTimeout(400);
@@ -169,7 +180,7 @@ await test('מעבר לערב מסיר עסקיות, וביטול מחזיר', a
   await u.btn('להמשך').click();
   await u.title('בדקו שהכול נכון');
   await u.live.getByText('אין מנות בהזמנה').waitFor();
-  assert.equal(await u.btn('אישור הזמנה').isDisabled(), true);
+  assert.equal(await u.btn('בחרו לפחות מנה אחת').isDisabled(), true);
   await u.shot('4-empty');
 });
 

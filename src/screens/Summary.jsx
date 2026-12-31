@@ -1,3 +1,5 @@
+import { animate, m } from 'framer-motion';
+import { useLayoutEffect, useRef } from 'react';
 import AppBar from '../components/AppBar.jsx';
 import DishPlate from '../components/DishPlate.jsx';
 import Price from '../components/Price.jsx';
@@ -7,14 +9,36 @@ import QuantityControl from '../components/QuantityControl.jsx';
 import RecommendationCard from '../components/RecommendationCard.jsx';
 import SecondaryButton from '../components/SecondaryButton.jsx';
 import TableDetails from '../components/TableDetails.jsx';
+import { BUMP, DUR, t, useMotion } from '../motion/config.js';
 import { useApp } from '../state/AppContext.jsx';
-import { cartLines, cartTotal, isTableReady, recommendationOf } from '../state/selectors.js';
+import { cartLines, cartTotal, missingForTable, recommendationOf } from '../state/selectors.js';
 import './screens.css';
 
 export default function Summary() {
   const { state, dispatch, nav } = useApp();
   const lines = cartLines(state.cart);
   const rec = recommendationOf(state);
+  const missing = lines.length === 0 ? 'בחרו לפחות מנה אחת' : missingForTable(state);
+  const total = cartTotal(state.cart);
+  const { reduced } = useMotion();
+  const list = useRef(null);
+  const flight = useRef(null);
+
+  // הצלחת של הרול המומלץ עוברת מהכרטיס אל השורה החדשה ברשימה
+  useLayoutEffect(() => {
+    if (!flight.current) return;
+    const { id, rect } = flight.current;
+    flight.current = null;
+    const plate = list.current?.querySelector(`[data-dish="${id}"] .plate`);
+    if (!plate || !rect) return;
+    const to = plate.getBoundingClientRect();
+    const zoom = to.width / plate.offsetWidth; // המסגרת במחשב עשויה להיות מוקטנת
+    const middle = (r) => [r.left + r.width / 2, r.top + r.height / 2];
+    const [fromX, fromY] = middle(rect);
+    const [toX, toY] = middle(to);
+    animate(plate, { x: [(fromX - toX) / zoom, 0], y: [(fromY - toY) / zoom, 0], scale: [rect.width / to.width, 1] }, t(DUR.fly));
+  }, [state.cart]);
+
   const approve = () => {
     dispatch({ type: 'approve' });
     nav.push('confirm');
@@ -32,10 +56,10 @@ export default function Summary() {
               <SecondaryButton onClick={nav.back}>חזרה לתפריט</SecondaryButton>
             </div>
           )}
-          <ul>
+          <ul ref={list}>
             {lines.map(({ dish, qty }) => (
-              <li className="line" key={dish.id}>
-                <DishPlate dish={dish} small />
+              <li className="line" key={dish.id} data-dish={dish.id}>
+                <DishPlate dish={dish} size="sm" />
                 <div className="line__text">
                   <p className="line__name">{dish.name}</p>
                   <Price value={dish.price * qty} className="line__price" />
@@ -48,13 +72,18 @@ export default function Summary() {
         {rec && (
           <RecommendationCard
             {...rec}
-            onAdd={() => dispatch({ type: 'recommend', decision: 'added' })}
+            onAdd={(rect) => {
+              flight.current = reduced ? null : { id: rec.dish.id, rect };
+              dispatch({ type: 'recommend', decision: 'added' });
+            }}
             onSkip={() => dispatch({ type: 'recommend', decision: 'skipped' })}
             onUndo={() => dispatch({ type: 'undo-recommend' })}
           />
         )}
-        <p className="total"><span>סה״כ</span><Price value={cartTotal(state.cart)} /></p>
-        <PrimaryButton disabled={lines.length === 0 || !isTableReady(state)} onClick={approve}>אישור הזמנה</PrimaryButton>
+        <p className="total"><span>סה״כ</span>
+          <m.span key={total} initial={false} animate={reduced ? undefined : { scale: BUMP }} transition={t(DUR.add)}><Price value={total} /></m.span>
+        </p>
+        <PrimaryButton disabled={Boolean(missing)} onClick={approve}>{missing ?? 'אישור הזמנה'}</PrimaryButton>
       </div>
     </>
   );
