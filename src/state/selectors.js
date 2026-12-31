@@ -29,7 +29,9 @@ export const DAYS = Array.from({ length: DAYS_AHEAD }, (_, i) => {
   const weekday = DAY_NAMES[d.getDay()];
   const label = i === 0 ? 'היום' : i === 1 ? 'מחר' : weekday;
   const full = `${d.getDate()} ${MONTHS[d.getMonth()]}`;
-  return { index: i, label, short: `${d.getDate()}.${d.getMonth() + 1}`, long: i < 2 ? `${label}, ${full}` : `יום ${weekday}, ${full}`.replace('יום שבת', 'שבת') };
+  const short = `${d.getDate()}.${d.getMonth() + 1}`;
+  // spoken כולל את הטקסט שכתוב על הצ'יפ, כדי שפקודה קולית תמצא אותו
+  return { index: i, label, short, spoken: `${label} ${short}, ${full}`, long: i < 2 ? `${label}, ${full}` : `יום ${weekday}, ${full}`.replace('יום שבת', 'שבת') };
 });
 
 export const formatGuests = (n) => (n === 1 ? 'סועד אחד' : `${n} סועדים`);

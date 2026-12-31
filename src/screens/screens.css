@@ -25,7 +25,8 @@
 .row { display: flex; align-items: center; gap: var(--s-3); min-block-size: var(--tap); }
 .row + .row { border-block-start: var(--w-line) solid var(--line); }
 .row dt { flex: none; inline-size: var(--label-w); font: var(--type-secondary); color: var(--muted); }
-.row dd { flex: 1; font: var(--type-body-strong); }
+.row dd { flex: 1; display: flex; align-items: center; gap: var(--s-3); font: var(--type-body-strong); }
+.row dd > span { flex: 1; }
 .line { display: flex; align-items: center; gap: var(--s-3); padding-block: var(--s-3); }
 .line + .line { border-block-start: var(--w-line) solid var(--line); }
 .line__text { flex: 1; min-inline-size: 0; }
@@ -79,3 +80,4 @@
 .demo__number bdi { color: var(--teal-700); }
 /* אנכי שייך לדפדפן, אופקי להחלקה בין קטגוריות */
 .menu-section { touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none; }
+[data-zoomed] .menu-section { touch-action: auto; }

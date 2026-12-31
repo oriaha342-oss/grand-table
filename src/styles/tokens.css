@@ -25,7 +25,7 @@
 
   /* תפקידים */
   --pressed: var(--teal-900);
-  --focus: var(--teal-500);
+  --focus: var(--teal-700);
   --focus-on-dark: var(--surface);
   --disabled-bg: var(--line);
   --disabled-text: var(--muted);

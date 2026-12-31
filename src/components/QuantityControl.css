@@ -1,5 +1,5 @@
 .quantity { display: inline-flex; align-items: center; border-radius: var(--r-pill); background: var(--teal-50); }
 .quantity__button { display: grid; place-items: center; inline-size: var(--tap); block-size: var(--tap); border-radius: var(--r-pill); color: var(--teal-700); }
-.quantity__button:active:enabled { background: var(--teal-100); color: var(--pressed); }
-.quantity__button:disabled { color: var(--disabled); }
+.quantity__button:active:not([aria-disabled="true"]) { background: var(--teal-100); color: var(--pressed); }
+.quantity__button[aria-disabled="true"] { color: var(--disabled); cursor: default; }
 .quantity__value { min-inline-size: var(--counter-min); text-align: center; font: var(--type-price); }

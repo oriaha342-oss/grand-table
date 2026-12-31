@@ -9,6 +9,8 @@ import { formatPhone, memberByPhone, MEMBERS, PHONE_DIGITS } from '../data/club.
 import { useApp } from '../state/AppContext.jsx';
 import './screens.css';
 
+const UNKNOWN = 'המספר הזה עוד לא במועדון. אפשר להזמין גם בלעדיו.';
+
 // המספר חי רק בזיכרון של המסך הזה: לא נשמר, לא נרשם במחקר ולא נשלח
 export default function Club() {
   const { dispatch, nav } = useApp();
@@ -24,7 +26,10 @@ export default function Club() {
     event.preventDefault();
     if (!ready) return;
     const member = memberByPhone(digits);
-    if (!member) return setUnknown(true);
+    if (!member) {
+      setUnknown(true);
+      return dispatch({ type: 'say', text: UNKNOWN });
+    }
     document.activeElement?.blur();
     dispatch({ type: 'member', id: member.id });
     nav.push('member');
@@ -39,12 +44,12 @@ export default function Club() {
       <AppBar title="כניסה למועדון" onBack={nav.back} />
       <div className="body body--safe stack">
         <form className="stack" onSubmit={submit} noValidate>
-          <PhoneField label="מספר הטלפון שלך במועדון" value={digits} onChange={change} />
+          <PhoneField label="מספר הטלפון שלך במועדון" value={digits} onChange={change} errorId={unknown ? 'phone-error' : undefined} />
           <PrimaryButton type="submit" disabled={!ready}>{ready ? 'כניסה' : 'הזינו 10 ספרות'}</PrimaryButton>
         </form>
         {unknown && (
           <>
-            <InfoBanner>המספר הזה עוד לא במועדון. אפשר להזמין גם בלעדיו.</InfoBanner>
+            <InfoBanner id="phone-error">{UNKNOWN}</InfoBanner>
             <SecondaryButton onClick={regular}>להזמנה רגילה</SecondaryButton>
           </>
         )}

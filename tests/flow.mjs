@@ -233,6 +233,16 @@ await test('החלקה בין קטגוריות, בלי להוסיף מנה וב�
   assert.equal(data.sushiAt, null);
 });
 
+await test('נגישות: בתצוגה מוגדלת האצבע מזיזה את המסך ולא מחליפה קטגוריה', async (page, ctx) => {
+  const u = ui(page);
+  await u.toDishes('14:00');
+  const cdp = await ctx.newCDPSession(page);
+  await cdp.send('Emulation.setPageScaleFactor', { pageScaleFactor: 2 });
+  await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(() => visualViewport.scale), 2);
+  assert.equal(await u.live.locator('.menu-section').first().evaluate((e) => getComputedStyle(e).touchAction), 'auto');
+}, {});
+
 await test('לשונית עסקיות רק בצהריים', async (page) => {
   const u = ui(page);
   const tab = () => u.live.getByRole('navigation').getByRole('button', { name: 'עסקיות' }).count();
@@ -514,6 +524,83 @@ await test('מועדון: מספר לא מוכר, בלי שמירה, ומעבר 
   await u.btn('להזמנה רגילה').click();
   await u.title('לאיזה סניף?');
 });
+
+const focused = (page) => page.evaluate(() => document.activeElement.getAttribute('aria-label') ?? document.activeElement.innerText);
+const announced = (page) => page.locator('[aria-live]').innerText();
+
+await test('נגישות: הזמנה במקלדת, הפוקוס לא הולך לאיבוד', async (page) => {
+  const u = ui(page);
+  const key = async (k) => { await page.keyboard.press(k); await page.waitForTimeout(350); };
+  await page.goto(URL_);
+  await u.btn('בואו נתחיל').click();
+  await u.title('לאיזה סניף?');
+  await key('Tab');
+  await key('Space');
+  await key('ArrowDown');
+  assert.equal(await u.live.getByRole('radio', { name: /ביג גלילות/ }).getAttribute('aria-checked'), 'true');
+  await key('ArrowUp');
+  await key('Tab'); await key('Enter');
+  await u.title('מתי מגיעים?');
+  await key('Tab');
+  assert.equal(await focused(page), 'סועד אחד פחות', 'הסועדים ראשונים, כמו על המסך');
+  await key('Tab');
+  await key('Tab');
+  assert.match(await focused(page), /^היום/);
+  await key('ArrowLeft');
+  assert.equal(await u.live.getByRole('radio', { name: /^מחר/ }).getAttribute('aria-checked'), 'true');
+  await key('Tab');
+  assert.match(await focused(page), /^12:00/);
+  await key('Space');
+  assert.equal(await announced(page), 'עסקיות זמינות בשעה הזו');
+  await key('ArrowLeft'); // 12:30 מלאה, מדלגים עליה
+  assert.match(await focused(page), /^13:00/);
+  const more = u.live.getByRole('button', { name: 'סועד אחד יותר' });
+  await more.focus();
+  for (let i = 0; i < 8; i++) await page.keyboard.press('Enter');
+  assert.equal(await focused(page), 'סועד אחד יותר');
+  assert.equal(await announced(page), '8 סועדים');
+  await u.btn('להמשך').press('Enter');
+  await u.title('מה תרצו להזמין?');
+  await u.live.getByRole('navigation').getByRole('button', { name: 'קינוחים' }).press('Enter');
+  await page.waitForTimeout(700);
+  assert.equal(await focused(page), 'קינוחים');
+  assert.equal(await page.evaluate(() => document.activeElement.tagName), 'H2');
+  assert.equal(await u.live.locator('.tabs [aria-current]').innerText(), 'קינוחים');
+  await key('Tab');
+  assert.equal(await page.evaluate(() => document.activeElement.closest('[data-category]').dataset.category), 'desserts');
+  await u.btn('להוסיף עסקית שניצל עוף קינג סייז').press('Enter');
+  await page.waitForTimeout(350);
+  assert.equal(await focused(page), 'להוסיף עוד עסקית שניצל עוף קינג סייז');
+  await u.btn('להפחית עסקית שניצל עוף קינג סייז').press('Enter');
+  await page.waitForTimeout(350);
+  assert.equal(await focused(page), 'להוסיף עסקית שניצל עוף קינג סייז');
+  await key('Enter');
+  await u.toSummary();
+  await u.btn('להוסיף').press('Enter');
+  await page.waitForTimeout(600);
+  assert.equal(await focused(page), 'ביטול');
+  await key('Enter'); await page.waitForTimeout(300);
+  assert.equal(await focused(page), 'להוסיף');
+  await u.btn('להפחית עסקית שניצל עוף קינג סייז').press('Enter');
+  await page.waitForTimeout(350);
+  assert.equal(await focused(page), 'המנות בהזמנה');
+  assert.equal(await u.live.locator('dl > div > button').count(), 0);
+  assert.match(await page.title(), /^סיכום/);
+});
+
+for (const [w, h] of [[1366, 650], [960, 540], [720, 450]]) {
+  await test(`נגישות: טקסט לא מוקטן בחלון מחשב ${w} על ${h}`, async (page) => {
+    const u = ui(page);
+    await u.toTable();
+    const r = await page.evaluate(() => {
+      const t = document.querySelector('.guests__label');
+      const f = document.querySelector('.frame').getBoundingClientRect();
+      return { zoom: t.getBoundingClientRect().width / t.offsetWidth, inside: f.top >= 0 && f.bottom <= innerHeight + 1 };
+    });
+    assert.ok(r.zoom > 0.98 && r.inside, JSON.stringify(r));
+    await u.shot(`frame-${w}`);
+  }, { viewport: { width: w, height: h }, isMobile: false, hasTouch: false });
+}
 
 await test('מועדון: כל ההזמנות השמורות תקינות', async () => {
   const { MEMBERS } = await import('../src/data/club.js');

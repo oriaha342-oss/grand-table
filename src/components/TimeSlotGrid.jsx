@@ -1,15 +1,17 @@
 import Pressable from './Pressable.jsx';
+import RadioGroup from './RadioGroup.jsx';
 import './TimeSlotGrid.css';
 
 export default function TimeSlotGrid({ groups, value, onChange }) {
+  const entry = value ?? groups.flatMap((g) => g.slots).find((s) => !s.full)?.time;
   return (
-    <div className="slot-groups" role="radiogroup" aria-label="שעה">
+    <RadioGroup className="slot-groups" label="שעה">
       {groups.map(({ title, slots }) => (
         <div key={title} role="group" aria-label={title}>
           <h2 className="slots__title">{title}</h2>
           <div className="slots">
             {slots.map(({ time, full }) => (
-              <Pressable key={time} className={`slots__slot ${value === time ? 'is-selected' : ''}`} role="radio" aria-checked={value === time} disabled={full} onClick={() => onChange(time)}>
+              <Pressable key={time} className={`slots__slot ${value === time ? 'is-selected' : ''}`} role="radio" aria-checked={value === time} tabIndex={time === entry ? 0 : -1} disabled={full} onClick={() => onChange(time)}>
                 <span className="slots__time num">{time}</span>
                 {full && <span className="slots__note">מלא</span>}
               </Pressable>
@@ -17,6 +19,6 @@ export default function TimeSlotGrid({ groups, value, onChange }) {
           </div>
         </div>
       ))}
-    </div>
+    </RadioGroup>
   );
 }

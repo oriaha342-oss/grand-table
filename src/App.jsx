@@ -1,7 +1,9 @@
+import { useEffect } from 'react';
 import { LazyMotion, domAnimation } from 'framer-motion';
 import { AppProvider, useApp } from './state/AppContext.jsx';
 import { currentEntry } from './state/reducer.js';
 import { recorder } from './research/recorder.js';
+import { SCREEN_NAMES } from './data/screenNames.js';
 import PhoneFrame from './components/PhoneFrame.jsx';
 import ScreenTransition from './components/ScreenTransition.jsx';
 import LiveRegion from './components/LiveRegion.jsx';
@@ -23,6 +25,9 @@ function Stage() {
   const { state } = useApp();
   const entry = currentEntry(state);
   const Screen = SCREENS[entry.screen];
+  useEffect(() => {
+    document.title = `${SCREEN_NAMES[entry.screen] ?? 'תוצאות'} · גרנד טייבל · פרוטוטייפ אקדמי`;
+  }, [entry.screen]);
   return (
     <PhoneFrame onClickCapture={() => recorder.click(entry.screen)}>
       <ScreenTransition id={entry.id} kind={state.transition.kind}>
