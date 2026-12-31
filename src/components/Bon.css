@@ -1,0 +1,16 @@
+/* הבון: אותה הזמנה, אותו חפץ, מהאישור ועד ההגשה. הקצה התחתון קרוע כמו נייר מדפסת המטבח */
+.bon { filter: var(--shadow-paper); }
+.bon__paper {
+  padding: var(--s-5) var(--s-5) calc(var(--s-5) + var(--tooth));
+  background: var(--surface);
+  -webkit-mask: var(--torn-edge);
+  mask: var(--torn-edge);
+}
+.bon__when { font: var(--type-title); color: var(--teal-900); }
+.bon__where { font: var(--type-secondary); color: var(--muted); }
+.bon__dishes { margin-block-start: var(--s-3); padding-block: var(--s-3); border-block: var(--w-line) dashed var(--disabled); }
+.bon__dish { display: flex; gap: var(--s-2); padding-block: var(--s-1); font: var(--type-body); }
+.bon__qty { flex: none; min-inline-size: var(--s-4); font: var(--type-price); line-height: inherit; }
+.bon__name { flex: 1; }
+.bon__foot { display: flex; justify-content: space-between; align-items: baseline; padding-block-start: var(--s-3); font: var(--type-secondary); color: var(--muted); }
+.bon__total { font: var(--type-card); color: var(--ink); }

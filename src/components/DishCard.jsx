@@ -32,8 +32,9 @@ export default function DishCard({ dish, qty, onChange }) {
           {dish.tags.includes('house') && <span className="dish__badge">מומלץ</span>}
         </h3>
         {dish.desc && <p className="dish__desc">{dish.desc}</p>}
-        <div className="dish__foot">
-          <Price value={dish.price} className="dish__price" />
+        <Price value={dish.price} className="dish__price" />
+      </div>
+        <div className="dish__side">
           <AnimatePresence mode="popLayout" initial={false}>
             {qty > 0 ? (
               <m.span key="count" className="dish__control" {...enter({ scale: 0.8 }, DUR.add)}>
@@ -46,7 +47,6 @@ export default function DishCard({ dish, qty, onChange }) {
             )}
           </AnimatePresence>
         </div>
-      </div>
     </li>
   );
 }

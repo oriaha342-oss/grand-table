@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import Bon from '../components/Bon.jsx';
 import StatusTracker from '../components/StatusTracker.jsx';
 import { KITCHEN, TABLE_NUMBER } from '../data/menu.js';
 import { useApp } from '../state/AppContext.jsx';
@@ -11,7 +12,7 @@ const STAGES = [
 ];
 
 export default function Status() {
-  const { dispatch } = useApp();
+  const { state, dispatch } = useApp();
   const [stage, setStage] = useState(0);
   const last = stage === STAGES.length - 1;
   useEffect(() => {
@@ -27,6 +28,7 @@ export default function Status() {
         <p className="hero__note">{last ? STAGES[stage].note : `זמן הכנה: ${KITCHEN.estimate}`}</p>
       </div>
       <StatusTracker stages={STAGES.map((s) => (s.title === STAGES[2].title ? { title: s.title } : s))} current={stage} />
+      <Bon state={state} />
     </div>
   );
 }
