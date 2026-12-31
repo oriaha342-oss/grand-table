@@ -3,6 +3,7 @@ import AppBar from '../components/AppBar.jsx';
 import LinkButton from '../components/LinkButton.jsx';
 import PrimaryButton from '../components/PrimaryButton.jsx';
 import SecondaryButton from '../components/SecondaryButton.jsx';
+import { SCREEN_NAMES } from '../data/screenNames.js';
 import { SCORECARD } from '../data/scorecard.js';
 import { computeMetrics, copyText, scorecardValues, toClipboardText } from '../research/metrics.js';
 import { recorder } from '../research/recorder.js';
@@ -10,7 +11,6 @@ import { useApp } from '../state/AppContext.jsx';
 import './screens.css';
 
 const clock = new Intl.DateTimeFormat('he-IL', { dateStyle: 'short', timeStyle: 'short' });
-const SCREEN_NAMES = { home: 'פתיחה', club: 'כניסה למועדון', member: 'הזמנות שמורות', branch: 'סניף', table: 'שולחן', dishes: 'מנות', summary: 'סיכום', confirm: 'אישור', waiting: 'המתנה', status: 'סטטוס' };
 
 export default function Results() {
   const { state, dispatch, nav } = useApp();

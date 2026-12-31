@@ -1,0 +1,1 @@
+export const SCREEN_NAMES = { home: 'פתיחה', club: 'כניסה למועדון', member: 'הזמנות שמורות', branch: 'סניף', table: 'שולחן', dishes: 'מנות', summary: 'סיכום', confirm: 'אישור', waiting: 'המתנה', status: 'סטטוס' };

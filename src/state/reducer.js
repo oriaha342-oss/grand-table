@@ -1,5 +1,5 @@
 import { GUESTS } from '../data/menu.js';
-import { dishById, formatDishes, isFull, isLunch, recommendationOf } from './selectors.js';
+import { dishById, formatDishes, formatGuests, isFull, isLunch, recommendationOf } from './selectors.js';
 
 let nextId = 1;
 const entry = (screen, edit = false) => ({ id: nextId++, screen, edit });
@@ -25,6 +25,9 @@ export const currentEntry = (state) => state.stack[state.stack.length - 1];
 
 const say = (state, text) => ({ ...state, announcement: { id: state.announcement.id + 1, text } });
 
+export const LUNCH_NOTE = 'עסקיות זמינות בשעה הזו';
+export const lostTimeText = (time) => `${time} כבר מלא. בחרו שעה אחרת.`;
+
 const setQty = (cart, id, qty) => {
   const next = { ...cart };
   if (qty > 0) next[id] = qty;
@@ -36,15 +39,16 @@ const businessIn = (cart) => Object.fromEntries(Object.entries(cart).filter(([id
 
 function applyTime(state, time) {
   const next = { ...state, time, lostTime: null };
-  if (isLunch(time)) return state.heldLunch ? { ...next, cart: { ...state.cart, ...state.heldLunch.items }, heldLunch: null } : next;
+  if (isLunch(time)) return state.heldLunch ? say({ ...next, cart: { ...state.cart, ...state.heldLunch.items }, heldLunch: null }, 'העסקיות הוחזרו לסל') : isLunch(state.time) ? next : say(next, LUNCH_NOTE);
   const items = businessIn(state.cart);
   if (Object.keys(items).length === 0) return next;
   const cart = Object.fromEntries(Object.entries(state.cart).filter(([id]) => !items[id]));
-  return { ...next, cart, heldLunch: { items, time: state.time, day: state.day } };
+  const heldLunch = { items, time: state.time, day: state.day };
+  return say({ ...next, cart, heldLunch }, heldLunchText(heldLunch));
 }
 
 const dropFullTime = (state) =>
-  state.time && isFull(state.branch, state.day, state.time) ? { ...state, time: null, lostTime: state.time } : { ...state, lostTime: null };
+  state.time && isFull(state.branch, state.day, state.time) ? say({ ...state, time: null, lostTime: state.time }, lostTimeText(state.time)) : { ...state, lostTime: null };
 
 function changeQty(state, id, delta) {
   const dish = dishById(id);
@@ -74,8 +78,10 @@ export function reducer(state, action) {
       const { items, time, day } = state.heldLunch;
       return say(dropFullTime({ ...state, cart: { ...state.cart, ...items }, time, day, heldLunch: null }), 'העסקיות הוחזרו לסל');
     }
-    case 'guests':
-      return { ...state, guests: Math.min(GUESTS.max, Math.max(GUESTS.min, state.guests + action.delta)) };
+    case 'guests': {
+      const guests = Math.min(GUESTS.max, Math.max(GUESTS.min, state.guests + action.delta));
+      return say({ ...state, guests }, formatGuests(guests));
+    }
     case 'qty':
       return changeQty(state, action.id, action.delta);
     case 'recommend': {

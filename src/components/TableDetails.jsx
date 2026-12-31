@@ -13,8 +13,10 @@ export default function TableDetails({ state, onChange, children }) {
       {rows.map(([label, value, screen]) => (
         <div className="row" key={label}>
           <dt>{label}</dt>
-          <dd className="num">{value}</dd>
-          {onChange && <LinkButton aria-label={`שינוי ${label}`} onClick={() => onChange(screen)}>שינוי</LinkButton>}
+          <dd className="num">
+            <span>{value}</span>
+            {onChange && <LinkButton aria-label={`שינוי ${label}`} onClick={() => onChange(screen)}>שינוי</LinkButton>}
+          </dd>
         </div>
       ))}
       {children}

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import AppBar from '../components/AppBar.jsx';
 import BottomBar from '../components/BottomBar.jsx';
 import DateChips from '../components/DateChips.jsx';
@@ -8,14 +9,14 @@ import ProgressSteps from '../components/ProgressSteps.jsx';
 import TimeSlotGrid from '../components/TimeSlotGrid.jsx';
 import { HOURS } from '../data/menu.js';
 import { useApp } from '../state/AppContext.jsx';
-import { heldLunchText } from '../state/reducer.js';
+import { heldLunchText, lostTimeText, LUNCH_NOTE } from '../state/reducer.js';
 import { DAYS, isFull, isLunch, isTableReady, missingForTable, TIMES } from '../state/selectors.js';
 import './screens.css';
 
-function Notice({ state, dispatch }) {
-  if (state.lostTime) return <InfoBanner><bdi>{state.lostTime}</bdi> כבר מלא. בחרו שעה אחרת.</InfoBanner>;
-  if (state.heldLunch && state.time) return <InfoBanner action="ביטול" onAction={() => dispatch({ type: 'undo-lunch' })}>{heldLunchText(state.heldLunch)}</InfoBanner>;
-  if (isLunch(state.time)) return <InfoBanner>עסקיות זמינות בשעה הזו</InfoBanner>;
+function Notice({ state, onUndo }) {
+  if (state.lostTime) return <InfoBanner>{lostTimeText(state.lostTime)}</InfoBanner>;
+  if (state.heldLunch && state.time) return <InfoBanner action="ביטול" onAction={onUndo}>{heldLunchText(state.heldLunch)}</InfoBanner>;
+  if (isLunch(state.time)) return <InfoBanner>{LUNCH_NOTE}</InfoBanner>;
   return null;
 }
 
@@ -26,12 +27,24 @@ export default function Table({ edit }) {
     { title: HOURS.groups.lunch, slots: slots.filter((s) => isLunch(s.time)) },
     { title: HOURS.groups.later, slots: slots.filter((s) => !isLunch(s.time)) },
   ];
-  const notice = Notice({ state, dispatch });
+  const body = useRef(null);
+  const undone = useRef(false);
+  // כפתור הביטול נעלם עם ההודעה: הפוקוס עובר לשעה שחזרה
+  useEffect(() => {
+    if (!undone.current) return;
+    undone.current = false;
+    body.current.querySelector('.slots [tabindex="0"]')?.focus();
+  }, [state.heldLunch]);
+  const onUndo = () => {
+    undone.current = true;
+    dispatch({ type: 'undo-lunch' });
+  };
+  const notice = Notice({ state, onUndo });
   return (
     <>
       <AppBar title="מתי מגיעים?" onBack={nav.back} />
       <ProgressSteps current={1} />
-      <div className="body stack">
+      <div className="body stack" ref={body}>
         <DateChips days={DAYS} value={state.day} onChange={(day) => dispatch({ type: 'day', day })} />
         <TimeSlotGrid groups={groups} value={state.time} onChange={(time) => dispatch({ type: 'time', time })} />
         <GuestStepper value={state.guests} onChange={(delta) => dispatch({ type: 'guests', delta })} />

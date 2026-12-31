@@ -1,5 +1,5 @@
 import { animate, m } from 'framer-motion';
-import { useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import AppBar from '../components/AppBar.jsx';
 import LinkButton from '../components/LinkButton.jsx';
 import Price from '../components/Price.jsx';
@@ -25,6 +25,8 @@ export default function Summary() {
   const cameFromDishes = state.stack.at(-2)?.screen === 'dishes' || state.approved;
   const openMenu = () => (cameFromDishes ? nav.back() : nav.push('dishes', true));
   const list = useRef(null);
+  const dishes = useRef(null);
+  const removed = useRef(false);
   const flight = useRef(null);
 
   // שורת הרול המומלץ עוברת מהכרטיס אל מקומה ברשימה
@@ -35,9 +37,19 @@ export default function Summary() {
     const row = list.current?.querySelector(`[data-dish="${id}"]`);
     if (!row || !rect) return;
     const to = row.getBoundingClientRect();
-    const zoom = to.width / row.offsetWidth; // המסגרת במחשב עשויה להיות מוקטנת
-    animate(row, { y: [(rect.top - to.top) / zoom, 0], opacity: [0.4, 1] }, t(DUR.fly));
+    animate(row, { y: [rect.top - to.top, 0], opacity: [0.4, 1] }, t(DUR.fly));
   }, [state.cart]);
+
+  // שורה שנמחקה לוקחת איתה את הכפתור: הפוקוס עובר לרשימה
+  useEffect(() => {
+    if (!removed.current) return;
+    removed.current = false;
+    dishes.current.focus({ preventScroll: true });
+  }, [state.cart]);
+  const changeQty = (id, qty, delta) => {
+    removed.current = qty + delta === 0;
+    dispatch({ type: 'qty', id, delta });
+  };
 
   const approve = () => {
     dispatch({ type: 'approve' });
@@ -49,7 +61,7 @@ export default function Summary() {
       <ProgressSteps current={3} />
       <div className="body body--safe stack">
         <TableDetails state={state} onChange={(screen) => nav.push(screen, true)} />
-        <div className="card">
+        <div className="card" ref={dishes} role="group" aria-label="המנות בהזמנה" tabIndex={-1} data-landing>
           {lines.length === 0 && (
             <div className="empty">
               <p>אין מנות בהזמנה</p>
@@ -63,7 +75,7 @@ export default function Summary() {
                   <p className="line__name">{dish.name}</p>
                   <Price value={dish.price * qty} className="line__price" />
                 </div>
-                <QuantityControl value={qty} onChange={(delta) => dispatch({ type: 'qty', id: dish.id, delta })} lessLabel={`להפחית ${dish.name}`} moreLabel={`להוסיף עוד ${dish.name}`} />
+                <QuantityControl value={qty} onChange={(delta) => changeQty(dish.id, qty, delta)} lessLabel={`להפחית ${dish.name}`} moreLabel={`להוסיף עוד ${dish.name}`} />
               </li>
             ))}
           </ul>

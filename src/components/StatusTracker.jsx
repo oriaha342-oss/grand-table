@@ -19,7 +19,7 @@ export default function StatusTracker({ stages, current }) {
                 <m.span
                   className="tracker__pulse"
                   animate={reduced ? undefined : { scale: [1, 1.5, 1], opacity: [1, 0.6, 1] }}
-                  transition={{ duration: DUR.pulse, repeat: Infinity, ease: 'easeInOut' }}
+                  transition={{ duration: DUR.pulse, repeat: 2, ease: 'easeInOut' }}
                 />
               )}
             </span>
