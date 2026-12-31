@@ -1,0 +1,7 @@
+.sheet { position: absolute; z-index: 3; inset: 0; display: flex; align-items: flex-end; overflow: hidden; }
+.sheet__shade { position: absolute; inset: 0; background: var(--shade); }
+.sheet__panel { position: relative; display: grid; gap: var(--s-4); inline-size: 100%; max-block-size: 100%; overflow-y: auto; padding: var(--s-6) var(--gutter) calc(var(--s-3) + env(safe-area-inset-bottom)); border-radius: var(--r-card) var(--r-card) 0 0; background: var(--surface); }
+.sheet__title { font: var(--type-title); color: var(--teal-900); }
+.sheet__card { display: flex; align-items: center; gap: var(--s-2); padding: var(--s-3) var(--s-4); border: var(--w-line) dashed var(--muted); border-radius: var(--r-field); font: var(--type-secondary); }
+.sheet__card svg { color: var(--teal-700); }
+.sheet__demo { margin-inline-start: auto; color: var(--muted); }

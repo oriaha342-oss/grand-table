@@ -4,7 +4,7 @@ import InfoBanner from '../components/InfoBanner.jsx';
 import PrimaryButton from '../components/PrimaryButton.jsx';
 import SealCheck from '../components/SealCheck.jsx';
 import SecondaryButton from '../components/SecondaryButton.jsx';
-import SendButton from '../components/SendButton.jsx';
+import SendOrder from '../components/SendOrder.jsx';
 import { DISCLAIMER, KITCHEN } from '../data/menu.js';
 import { useApp } from '../state/AppContext.jsx';
 import './screens.css';
@@ -15,7 +15,7 @@ export default function Confirm() {
   const today = state.day === 0;
   const Later = today ? SecondaryButton : PrimaryButton;
   const later = <Later onClick={() => nav.replace('waiting')}>אשלח אחר כך</Later>;
-  const send = <SendButton secondary={!today} onSent={() => nav.replace('status', { kind: 'fade' })} />;
+  const send = <SendOrder secondary={!today} />;
   return (
     <>
       <div className="body stack">

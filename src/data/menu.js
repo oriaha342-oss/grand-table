@@ -5,7 +5,7 @@ export const BRAND = ['גרנד קפה', 'טורקיז'];
 export const DISCLAIMER = 'פרוטוטייפ אקדמי · ההזמנה אינה אמיתית';
 export const ORDER_NUMBER = 'GT-2481';
 export const TABLE_NUMBER = 12;
-export const KITCHEN = { estimate: 'כ-12 דקות', timing: 'ההכנה לוקחת כ-12 דקות.', stageMs: 8000 };
+export const KITCHEN = { estimate: 'כ-12 דקות', timing: 'ההכנה לוקחת כ-12 דקות.', graceMinutes: 30, stageMs: 8000 };
 
 export const HOURS = {
   open: '12:30',
@@ -19,6 +19,8 @@ export const HOURS = {
 // הנוסח מאתר המקום, מילה במילה
 export const ALLERGENS = 'לידיעתכם, כל המוצרים שלנו עלולים להכיל אלרגנים מסוגים שונים.';
 export const NOTE_MAX = 140;
+// כמה מנות לסועד אפשר להזמין מראש, בלי לספור שתייה. את השאר מזמינים בשולחן
+export const DISHES_PER_GUEST = 4;
 export const GUESTS = { min: 1, max: 8, initial: 2 };
 export const DAYS_AHEAD = 7;
 

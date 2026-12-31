@@ -2,7 +2,7 @@ import { GUESTS, HOURS } from '../data/menu.js';
 import { dishById, formatDishes, formatGuests, isLunch, isTaken, recommendationOf } from './selectors.js';
 
 let nextId = 1;
-export const entry = (screen, edit = false) => ({ id: nextId++, screen, edit });
+export const entry = (screen, edit = false, focus = null) => ({ id: nextId++, screen, edit, focus });
 
 export const initialState = (screen = 'home') => ({
   stack: [entry(screen)],
@@ -20,6 +20,7 @@ export const initialState = (screen = 'home') => ({
   fromClub: false,
   memberDraft: false, // הזמנה שחבר מועדון מרכיב מהתפריט
   approved: false,
+  atTable: false, // נכנסו מהקוד שעל השולחן
   announcement: { id: 0, text: '' },
 });
 
@@ -72,7 +73,7 @@ function changeQty(state, id, delta) {
 export function reducer(state, action) {
   switch (action.type) {
     case 'push':
-      return { ...state, stack: [...state.stack, entry(action.screen, action.edit)], transition: { kind: 'forward' } };
+      return { ...state, stack: [...state.stack, entry(action.screen, action.edit, action.focus)], transition: { kind: 'forward' } };
     case 'replace':
       return { ...state, stack: [...state.stack.slice(0, -1), entry(action.screen, action.edit)], transition: { kind: action.kind ?? 'forward' } };
     case 'pop':

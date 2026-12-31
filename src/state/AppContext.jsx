@@ -57,10 +57,10 @@ export function AppProvider({ children }) {
     return () => window.removeEventListener('popstate', onPop);
   }, []);
 
-  const push = useCallback((screen, edit = false) => {
+  const push = useCallback((screen, edit = false, focus = null) => {
     if (popping.current) return;
     window.history.pushState({ index: base.current + stateRef.current.stack.length }, '');
-    dispatch({ type: 'push', screen, edit });
+    dispatch({ type: 'push', screen, edit, focus });
   }, []);
 
   const replace = useCallback((screen, options = {}) => dispatch({ type: 'replace', screen, ...options }), []);

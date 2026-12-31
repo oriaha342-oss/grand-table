@@ -1,6 +1,7 @@
 import { animate, m } from 'framer-motion';
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import AppBar from '../components/AppBar.jsx';
+import InfoBanner from '../components/InfoBanner.jsx';
 import LinkButton from '../components/LinkButton.jsx';
 import NoteField from '../components/NoteField.jsx';
 import Price from '../components/Price.jsx';
@@ -10,17 +11,18 @@ import QuantityControl from '../components/QuantityControl.jsx';
 import RecommendationCard from '../components/RecommendationCard.jsx';
 import SecondaryButton from '../components/SecondaryButton.jsx';
 import TableDetails from '../components/TableDetails.jsx';
-import { ALLERGENS } from '../data/menu.js';
+import { ALLERGENS, DISHES_PER_GUEST } from '../data/menu.js';
 import { BUMP, DUR, t, useMotion } from '../motion/config.js';
 import { useApp } from '../state/AppContext.jsx';
-import { cartLines, cartTotal, categoryById, missingForTable, recommendationOf } from '../state/selectors.js';
+import { cartLines, cartTotal, categoryById, formatDishes, formatGuests, missingForTable, overLimit, recommendationOf } from '../state/selectors.js';
 import './screens.css';
 
 export default function Summary({ edit }) {
   const { state, dispatch, nav } = useApp();
   const lines = cartLines(state.cart);
   const rec = recommendationOf(state);
-  const missing = lines.length === 0 ? 'בחרו לפחות מנה אחת' : missingForTable(state);
+  const over = overLimit(state);
+  const missing = lines.length === 0 ? 'בחרו לפחות מנה אחת' : missingForTable(state) ?? (over && `עד ${over.limit} מנות מראש`);
   const total = cartTotal(state.cart);
   const { reduced } = useMotion();
   // בהזמנה מהירה לא עברו במסך המנות, ולכן פותחים אותו כעריכה
@@ -85,6 +87,7 @@ export default function Summary({ edit }) {
           </ul>
           {lines.length > 0 && !cameFromDishes && <LinkButton onClick={openMenu}>הוספת מנות</LinkButton>}
         </div>
+        {over && <InfoBanner tone="calm">{`בחרתם ${formatDishes(over.dishes)} ל${over.limit === DISHES_PER_GUEST ? '' : '-'}${formatGuests(state.guests)}. מראש אפשר להזמין עד ${over.limit}, בלי לספור שתייה. את השאר מזמינים בשולחן.`}</InfoBanner>}
         {rec && (
           <RecommendationCard
             {...rec}

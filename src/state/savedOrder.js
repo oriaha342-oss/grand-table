@@ -1,4 +1,5 @@
 import { recorder, TEST_MODE } from '../research/recorder.js';
+import { TABLE_NUMBER } from '../data/menu.js';
 import { entry, initialState } from './reducer.js';
 import { branchById, DAYS, dishById, TIMES } from './selectors.js';
 
@@ -8,6 +9,9 @@ const KEY = TEST_MODE ? 'grand-table:order:test' : 'grand-table:order';
 const SCREENS = ['confirm', 'waiting'];
 // מחוץ למבחן ההזמנה פגה, כדי שמבקר לא ייתקע בה. במבחן רק "משתתף חדש" או שליחה מוחקים אותה
 const TTL_MS = 30 * 60 * 1000;
+
+// הקוד שעל השולחן הוא קישור לאתר עם מספר השולחן, והוא פותח את ההזמנה שמחכה בטלפון
+const AT_TABLE = new URLSearchParams(window.location.search).get('table') === String(TABLE_NUMBER);
 
 let savedAt = null;
 
@@ -43,7 +47,7 @@ export function restoredState() {
     const live = TEST_MODE ? recorder.read().approvedAt !== null : Date.now() - o.savedAt < TTL_MS;
     if (!valid || !live) throw new Error('הזמנה לא תקפה');
     savedAt = o.savedAt;
-    return { ...initialState(), stack: [entry(o.screen)], transition: { kind: 'instant' }, branch: o.branch, day, time: o.time, guests: o.guests, cart: o.cart, note: String(o.note ?? ''), rec: o.rec, approved: true };
+    return { ...initialState(), stack: [entry(AT_TABLE ? 'waiting' : o.screen)], transition: { kind: 'instant' }, branch: o.branch, day, time: o.time, guests: o.guests, cart: o.cart, note: String(o.note ?? ''), rec: o.rec, approved: true, atTable: AT_TABLE };
   } catch {
     forgetOrder();
     return null;

@@ -31,7 +31,7 @@ function Stage() {
   return (
     <PhoneFrame onClickCapture={() => recorder.click(entry.screen)}>
       <ScreenTransition id={entry.id} kind={state.transition.kind}>
-        <Screen edit={entry.edit} />
+        <Screen edit={entry.edit} focus={entry.focus} />
       </ScreenTransition>
       <LiveRegion announcement={state.announcement} />
     </PhoneFrame>

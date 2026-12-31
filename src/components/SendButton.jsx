@@ -8,15 +8,16 @@ import './SendButton.css';
 
 const GUARD_MS = 600;
 
+// direct: עובר ישר למסך הבא, בלי האנימציה, כי ההזמנה עוד לא נשלחה
 // הכפתור מתכווץ לעיגול, ואז מסך הסטטוס מחליף אותו
-export default function SendButton({ onSent, secondary = false }) {
+export default function SendButton({ onSent, secondary = false, direct = false, label = 'שלחו למטבח' }) {
   const { reduced } = useMotion();
   const Button = secondary ? SecondaryButton : PrimaryButton;
   const [sending, setSending] = useState(false);
   // לחיצה כפולה מהמסך הקודם לא תשלח בטעות
   const shownAt = useRef(0);
   useEffect(() => void (shownAt.current = performance.now()), []);
-  const send = () => performance.now() - shownAt.current > GUARD_MS && (reduced ? onSent() : setSending(true));
+  const send = () => performance.now() - shownAt.current > GUARD_MS && (reduced || direct ? onSent() : setSending(true));
   return (
     <div className="send">
       {sending ? (
@@ -24,7 +25,7 @@ export default function SendButton({ onSent, secondary = false }) {
           <ChefHat size={24} strokeWidth={1.75} aria-hidden="true" />
         </m.div>
       ) : (
-        <Button onClick={send}>שלחו למטבח</Button>
+        <Button onClick={send}>{label}</Button>
       )}
     </div>
   );

@@ -53,6 +53,8 @@ const ui = (page) => {
     async toTable() { await page.goto(this.url ?? URL_); await btn('בואו נתחיל').click(); await this.title('לאיזה סניף?'); await this.pick(/רמת אביב/); await btn('להמשך').click(); await this.title('מתי מגיעים?'); },
     async toDishes(time = '14:00') { await this.toTable(); await this.pick(/^מחר/); await this.pick(new RegExp(`^${time}`)); await btn('להמשך').click(); await this.title('מה תרצו להזמין?'); },
     add: (dish) => btn(`להוסיף ${dish}`).click(),
+    // שליחה מרחוק עוברת בחלונית הערבות. במצב מבחן ובשולחן אין ערבות
+    async send() { await btn('שלחו למטבח').click(); if (!page.url().includes('test=1')) { await live.getByRole('dialog').waitFor(); await page.waitForTimeout(700); await btn('אישור ושליחה').click(); } },
     async toSummary() { await btn('לסיכום').click(); await this.title('בדקו שהכול נכון'); },
   };
 };
@@ -125,7 +127,7 @@ await test('זרימה מלאה עד הסטטוס, עם צילומי מסך', as
   await u.shot('5-waiting');
   await page.goBack();
   await page.waitForTimeout(300);
-  await u.btn('שלחו למטבח').click();
+  await u.send();
   await u.title('המטבח קיבל את ההזמנה');
   await page.waitForTimeout(8200);
   await u.title('המטבח מכין');
@@ -152,7 +154,7 @@ await test('הזמנה להיום: אפשר לשלוח מיד למטבח', async
   assert.match(await u.btn('שלחו למטבח').getAttribute('class'), /button--primary/, 'להיום השליחה ראשית');
   await u.btn('אשלח אחר כך').waitFor();
   await page.waitForTimeout(700);
-  await u.btn('שלחו למטבח').click();
+  await u.send();
   await u.title('המטבח קיבל את ההזמנה');
 });
 
@@ -164,7 +166,7 @@ await test('הזמנה למחר: גם שליחה מיידית זמינה', async
   await u.btn('אישור הזמנה').click();
   await u.title('השולחן שמור');
   await page.waitForTimeout(700);
-  await u.btn('שלחו למטבח').click();
+  await u.send();
   await u.title('המטבח קיבל את ההזמנה');
 });
 
@@ -385,7 +387,7 @@ await test('מצב מחקר: רישום, תוצאות, העתקה ואיפוס',
   await u.title('השולחן שמור');
   // המנחה: אחרי שליחה, רענון ולחיצה ארוכה על שם המקום
   await page.waitForTimeout(700);
-  await u.btn('שלחו למטבח').click();
+  await u.send();
   await u.title('המטבח קיבל את ההזמנה');
   await page.goto(`${URL_}?test=1`);
   const brand = await u.live.getByRole('heading', { level: 1 }).boundingBox();
@@ -449,7 +451,7 @@ for (const club of [false, true]) {
     await page.waitForTimeout(400);
     await u.title('ההזמנה שמורה');
     await page.waitForTimeout(700);
-    await u.btn('שלחו למטבח').click();
+    await u.send();
     await u.title('המטבח קיבל את ההזמנה');
     await page.reload();
     await u.btn('בואו נתחיל').waitFor();
@@ -500,7 +502,7 @@ await test('רענון: מדידות המבחן נשמרות, ומשתתף חד�
   await page.goto(u.url);
   await u.title('ההזמנה שמורה');
   await page.waitForTimeout(700);
-  await u.btn('שלחו למטבח').click();
+  await u.send();
   await u.title('המטבח קיבל את ההזמנה');
   const c = await data();
   assert.equal(c.screens.at(-1).screen, 'status', 'רגע השליחה נרשם גם אחרי רענון');
@@ -884,7 +886,7 @@ await test('תנועה מופחתת', async (page) => {
   await u.btn('אשלח אחר כך').click();
   await u.title('ההזמנה שמורה');
   await page.waitForTimeout(700);
-  await u.btn('שלחו למטבח').click();
+  await u.send();
   await u.title('המטבח קיבל את ההזמנה');
 }, { reducedMotion: 'reduce' });
 
@@ -993,7 +995,7 @@ await test('הזמנה שמורה: הערה, שינוי, ביטול שליחה, 
   await u.live.getByText('הערה: בלי שרימפס').waitFor();
   // שליחה שהתחרטו עליה לפני שהמטבח התחיל
   await page.waitForTimeout(700);
-  await u.btn('שלחו למטבח').click();
+  await u.send();
   await u.title('המטבח קיבל את ההזמנה');
   await u.btn('ביטול השליחה').click();
   await u.title('ההזמנה שמורה');
@@ -1062,7 +1064,7 @@ for (const height of [932, 739]) {
     await u.btn('אשלח אחר כך').click();
     await u.title('ההזמנה שמורה');
     await page.waitForTimeout(700);
-    await u.btn('שלחו למטבח').click();
+    await u.send();
     await u.title('המטבח קיבל את ההזמנה');
     await page.waitForTimeout(14500);
     await u.title('מוכן להגשה');
@@ -1161,6 +1163,62 @@ for (const [reducedMotion, height, query, wait] of [['no-preference', 932, '?tes
     await u.btn('בחרו סניף').waitFor();
   }, { reducedMotion, viewport: { width: 430, height } });
 }
+
+await test('ערבות: אישור אחד מרחוק, ובשולחן לחיצה אחת', async (page) => {
+  const u = ui(page);
+  await u.toDishes();
+  await u.add('גרנד רול');
+  await u.toSummary();
+  await u.btn('אישור הזמנה').click();
+  await u.title('השולחן שמור');
+  await page.waitForTimeout(700);
+  await u.btn('שלחו למטבח').click();
+  const sheet = u.live.getByRole('dialog', { name: 'שהאוכל יהיה מוכן כשתגיעו?' });
+  await sheet.getByText('רק אם המטבח הכין ולא הגעתם עד 14:30').waitFor();
+  assert.match(await sheet.innerText(), /₪86/);
+  assert.match(await sheet.innerText(), /הדמיה/);
+  assert.equal(await sheet.locator('input, textarea, select').count(), 0, 'אין שדה לפרטי כרטיס');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'sheet-title');
+  for (let i = 0; i < 4; i++) { await page.keyboard.press('Tab'); assert.notEqual(await page.evaluate(() => document.activeElement.textContent), 'אשלח אחר כך', 'הפוקוס לא יוצא אל מה שמתחת'); }
+  await page.waitForTimeout(400);
+  await u.btn('לא עכשיו').click();
+  await sheet.waitFor({ state: 'detached' });
+  assert.equal(await page.evaluate(() => document.activeElement.textContent), 'שלחו למטבח');
+  await u.title('השולחן שמור');
+  await page.goto(`${URL_}?table=12`);
+  await u.title('הגעתם לשולחן 12');
+  await page.waitForTimeout(700);
+  await u.btn('שלחו למטבח').click();
+  await u.title('המטבח קיבל את ההזמנה');
+});
+
+await test('הזמנה גדולה: עד ארבע מנות לסועד, בלי שתייה', async (page) => {
+  const u = ui(page);
+  await u.toDishes();
+  await u.add('גרנד רול');
+  await u.toSummary();
+  for (let i = 0; i < 8; i++) await u.btn('להוסיף עוד גרנד רול').click();
+  await u.live.getByText('בחרתם 9 מנות ל-2 סועדים').waitFor();
+  assert.equal(await u.btn('עד 8 מנות מראש').isDisabled(), true);
+  await u.btn('להפחית גרנד רול').click();
+  assert.equal(await u.btn('אישור הזמנה').isEnabled(), true);
+});
+
+await test('עסקיות: הכרטיס נפתח משעת צהריים, מוביל ישר לעסקיות ונסגר בערב', async (page) => {
+  const u = ui(page);
+  await u.toTable();
+  await u.live.getByRole('radio', { name: /^ראשון|^שני|^שלישי|^רביעי|^חמישי/ }).first().click();
+  await u.live.locator('.slots__slot:enabled').first().click();
+  await u.live.locator('.lunch').waitFor();
+  await u.pick(/^21:30/);
+  await u.live.locator('.lunch').waitFor({ state: 'detached' });
+  await u.live.locator('.slots__slot:enabled').first().click();
+  await u.btn('לכל 5 העסקיות').click();
+  await u.title('מה תרצו להזמין?');
+  assert.equal(await u.live.locator('.tabs [aria-current="true"]').innerText(), 'עסקיות');
+  const y = await u.live.locator('[data-category="business"] h2').evaluate((e) => e.getBoundingClientRect().top);
+  assert.ok(y > 60 && y < 300, String(y));
+});
 
 await test('טוקנים: אין צבע או מידה כתובים ישירות ברכיב', async () => {
   const bad = [];

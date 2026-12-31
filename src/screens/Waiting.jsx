@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import Bon from '../components/Bon.jsx';
 import LinkButton from '../components/LinkButton.jsx';
 import SecondaryButton from '../components/SecondaryButton.jsx';
-import SendButton from '../components/SendButton.jsx';
+import SendOrder from '../components/SendOrder.jsx';
+import { TABLE_NUMBER } from '../data/menu.js';
 import { useApp } from '../state/AppContext.jsx';
 import { cartCount, formatDishes } from '../state/selectors.js';
 import './screens.css';
@@ -27,12 +28,12 @@ export default function Waiting() {
   };
   return (
     <div className="body body--safe stack waiting">
-      <h1 className="hero__title" tabIndex={-1} data-heading>ההזמנה שמורה</h1>
-      <p className="hero__note">בחרתם לשלוח אחר כך. ההזמנה תחכה לכם כאן.</p>
+      <h1 className="hero__title" tabIndex={-1} data-heading>{state.atTable ? `הגעתם לשולחן ${TABLE_NUMBER}` : 'ההזמנה שמורה'}</h1>
+      <p className="hero__note">{state.atTable ? 'ההזמנה שלכם כאן. לחיצה אחת, והמטבח מתחיל.' : 'בחרתם לשלוח אחר כך. ההזמנה תחכה לכם כאן.'}</p>
       <div className="waiting__card">
         <Bon state={state} />
         <p className="waiting__kitchen">{`${formatDishes(cartCount(state.cart))} בהמתנה. המטבח עוד לא התחיל.`}</p>
-        <SendButton secondary onSent={() => nav.replace('status', { kind: 'fade' })} />
+        <SendOrder secondary={!state.atTable} />
       </div>
       <div className="waiting__manage" ref={manage}>
         {asking ? (

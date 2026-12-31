@@ -1,5 +1,5 @@
 import { LEAD_MINUTES } from '../data/club.js';
-import { BRANCHES, CATEGORIES, DAYS_AHEAD, DISHES, HOURS, RECOMMENDATIONS } from '../data/menu.js';
+import { BRANCHES, CATEGORIES, DAYS_AHEAD, DISHES, DISHES_PER_GUEST, HOURS, KITCHEN, RECOMMENDATIONS } from '../data/menu.js';
 
 const DISH_BY_ID = Object.fromEntries(DISHES.map((d) => [d.id, d]));
 const DAY_NAMES = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
@@ -19,6 +19,8 @@ export const TIMES = (() => {
   return out;
 })();
 
+// עד מתי מחכים לאורחים לפני שהערבות מחויבת
+export const arriveBy = (time) => toTime(toMinutes(time) + KITCHEN.graceMinutes);
 export const isNoon = (time) => Boolean(time) && time <= HOURS.lunch.to;
 // עסקיות תלויות גם ביום. בלי תאריך עוד אי אפשר להבטיח אותן
 export const isLunchDay = (day) => day !== null && HOURS.lunch.days.includes(DAYS[day].weekday);
@@ -51,6 +53,12 @@ export function sameAsBusiness(dish, day, time) {
 
 export const cartLines = (cart) => DISHES.filter((d) => cart[d.id]).map((dish) => ({ dish, qty: cart[dish.id] }));
 export const cartCount = (cart) => Object.values(cart).reduce((a, b) => a + b, 0);
+// הזמנה גדולה מדי למספר הסועדים: null כשהיא סבירה
+export function overLimit({ cart, guests }) {
+  const limit = guests * DISHES_PER_GUEST;
+  const dishes = cartLines(cart).reduce((n, { dish, qty }) => n + (dish.category === 'drinks' ? 0 : qty), 0);
+  return dishes > limit ? { dishes, limit } : null;
+}
 export const cartTotal = (cart) => cartLines(cart).reduce((sum, { dish, qty }) => sum + dish.price * qty, 0);
 export const hasCategory = (cart, category) => Object.keys(cart).some((id) => DISH_BY_ID[id].category === category);
 

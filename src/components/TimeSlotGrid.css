@@ -1,5 +1,5 @@
 .slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-2); }
-.slots__slot { display: flex; flex-direction: column; align-items: center; justify-content: center; min-block-size: var(--slot-h); border: var(--w-line) solid var(--line); border-radius: var(--r-field); background: var(--surface); }
+.slots__slot { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; min-block-size: var(--slot-h); border: var(--w-line) solid var(--line); border-radius: var(--r-field); background: var(--surface); }
 .slots__slot:active:enabled { background: var(--teal-50); }
 .slots__slot.is-selected { background: var(--teal-700); border-color: var(--teal-700); color: var(--surface); }
 .slots__slot:disabled { background: var(--disabled-bg); color: var(--disabled-text); }
@@ -8,3 +8,6 @@
 .slots__note { font: var(--type-fine); }
 .slot-groups { display: grid; gap: var(--s-4); }
 .slots__title { margin-block-end: var(--s-2); font: var(--type-label); color: var(--muted); }
+/* סימן העסקית. הכותרת של הקבוצה אומרת את זה במילים */
+.slots__mark { position: absolute; inset-block-start: var(--s-2); inset-inline-end: var(--s-2); inline-size: var(--dot); block-size: var(--dot); border-radius: var(--r-pill); background: var(--success); }
+.is-selected .slots__mark { background: var(--success-100); }

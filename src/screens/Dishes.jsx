@@ -14,10 +14,10 @@ import './screens.css';
 
 const isFeatured = (dish) => dish.tags.includes('house');
 
-export default function Dishes({ edit }) {
+export default function Dishes({ edit, focus }) {
   const { state, dispatch, nav } = useApp();
   const categories = visibleCategories(state.day, state.time);
-  const { body, active, onScroll, goTo } = useMenuScroll(categories.map((c) => c.id));
+  const { body, active, onScroll, goTo } = useMenuScroll(categories.map((c) => c.id), focus);
   const count = cartCount(state.cart);
 
   const when = state.time ? [DAYS[state.day].label, state.time] : ['לא נבחרה שעה'];
