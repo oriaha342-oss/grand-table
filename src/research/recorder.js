@@ -7,9 +7,13 @@ export const TEST_MODE = params.get('test') === '1';
 export const CLUB_VISIBLE = !TEST_MODE || params.get('club') === '1';
 export const RESULTS_REQUESTED = TEST_MODE && params.get('results') === '1';
 
-const KEY = 'grand-table:research';
+const KEY = 'grand-table:research'; // ההרצה הנוכחית
+const RUNS_KEY = 'grand-table:research:runs'; // הרצות קודמות
+// מי שעזב באמצע ולא נגע במסך זמן כזה כבר לא ימשיך: התחלה מהפתיחה היא של אדם אחר
+const ABANDONED_MS = 5 * 60 * 1000;
 const empty = () => ({
   startedAt: null,
+  lastAt: null, // הפעולה האחרונה של המשתתף
   screens: [], // { screen, enter, exit }
   clicks: {},
   branchAt: null,
@@ -31,16 +35,52 @@ function load() {
   }
 }
 
+// פתיחה וסגירה של מסך הבית בלבד אינן הרצה
+const isRun = (run) => run.branchAt !== null || run.approvedAt !== null || run.screens.some((s) => s.screen !== 'home');
+
+let memoryRuns = [];
+function loadRuns() {
+  try {
+    const raw = window.localStorage.getItem(RUNS_KEY);
+    return raw ? JSON.parse(raw).map((run) => ({ ...empty(), ...run })) : memoryRuns;
+  } catch {
+    return memoryRuns;
+  }
+}
+
 let data = load();
 // הרצה שהושלמה ננעלת בטעינה מחדש, כדי שכניסה לצפייה בתוצאות לא תשנה אותה
 let frozen = data.approvedAt !== null;
 
 function save() {
+  // לשונית ישנה שנסגרת לא תדרוס הרצה חדשה יותר
+  const stored = load();
+  if (isRun(stored) && stored.startedAt !== data.startedAt) archive([stored]);
   try {
     window.localStorage.setItem(KEY, JSON.stringify(data));
   } catch {
     // אחסון חסום: הנתונים נשארים בזיכרון עד סגירת הדף
   }
+}
+
+// שום הרצה לא נדרסת: גם זו שבזיכרון וגם זו שנשמרה, אולי מלשונית אחרת, עוברות לרשימה. אותה הרצה מזוהה לפי רגע ההתחלה
+function archive(list = [data, load()]) {
+  const runs = new Map(loadRuns().map((run) => [run.startedAt, run]));
+  for (const run of list) if (isRun(run)) runs.set(run.startedAt, run);
+  memoryRuns = [...runs.values()].sort((a, b) => a.startedAt - b.startedAt);
+  try {
+    window.localStorage.setItem(RUNS_KEY, JSON.stringify(memoryRuns));
+  } catch {
+    // אחסון חסום: הרשימה נשארת בזיכרון עד סגירת הדף
+  }
+}
+
+// יציאה ממסך הפתיחה אחרי הזמנה שהסתיימה או ננטשה היא משתתף חדש, גם בלי לחיצה על "משתתף חדש".
+// לפני אישור, חזרה לפתיחה או רענון הם עדיין אותו משתתף
+function startsNewRun(prev, screen) {
+  if (!TEST_MODE || screen === 'results' || !prev || currentEntry(prev).screen !== 'home') return false;
+  if (frozen) return true;
+  return isRun(data) && Date.now() - (data.lastAt ?? data.screens.at(-1).enter) > ABANDONED_MS;
 }
 
 const recording = () => TEST_MODE && !frozen;
@@ -51,9 +91,15 @@ const closeScreen = (now) => {
 
 export const recorder = {
   observe(prev, state) {
-    if (!recording()) return;
     const now = Date.now();
     const { id, screen } = currentEntry(state);
+    if (startsNewRun(prev, screen) && currentEntry(prev).id !== id) {
+      archive();
+      data = empty();
+      frozen = false;
+    }
+    if (!recording()) return;
+    if (screen !== 'results' && screen !== 'home') data.lastAt = now;
     if (!prev || currentEntry(prev).id !== id) {
       closeScreen(now);
       if (screen !== 'results') {
@@ -80,6 +126,8 @@ export const recorder = {
   click(screen) {
     if (!recording() || screen === 'results') return;
     data.clicks[screen] = (data.clicks[screen] ?? 0) + 1;
+    // לחיצה בפתיחה עוד לא אומרת מי התחיל
+    if (screen !== 'home') data.lastAt = Date.now();
     save();
   },
   back() {
@@ -96,7 +144,7 @@ export const recorder = {
   resume() {
     frozen = data.finished;
   },
-  // יציאה למסך הפתיחה אחרי הזמנה: ההרצה הסתיימה, ורק "משתתף חדש" מתחיל אחרת
+  // יציאה למסך הפתיחה אחרי הזמנה: ההרצה הסתיימה, וההזמנה הבאה תפתח אחרת
   finish() {
     if (!recording()) return;
     closeScreen(Date.now());
@@ -104,7 +152,9 @@ export const recorder = {
     save();
     frozen = true;
   },
+  // משתתף חדש: ההרצה הנוכחית עוברת לרשימה
   reset() {
+    archive();
     data = empty();
     frozen = false;
     try {
@@ -113,7 +163,24 @@ export const recorder = {
       // אין מה לנקות
     }
   },
+  clear() {
+    data = empty();
+    memoryRuns = [];
+    frozen = false;
+    try {
+      window.localStorage.removeItem(KEY);
+      window.localStorage.removeItem(RUNS_KEY);
+    } catch {
+      // אין מה לנקות
+    }
+  },
   read: () => data,
+  // כל ההרצות לפי הסדר, כולל הנוכחית
+  runs() {
+    const runs = new Map(loadRuns().map((run) => [run.startedAt, run]));
+    for (const run of [data, load()]) if (isRun(run)) runs.set(run.startedAt, run);
+    return [...runs.values()].sort((a, b) => a.startedAt - b.startedAt);
+  },
 };
 
 if (TEST_MODE) window.addEventListener('pagehide', () => recorder.leave());

@@ -92,3 +92,7 @@
 .menu-photo { justify-self: stretch; inline-size: calc(100% + 2 * var(--gutter)); block-size: var(--banner-h); margin-inline: calc(-1 * var(--gutter)); margin-block: calc(-1 * var(--s-5)) var(--s-4); object-fit: cover; object-position: 30% 50%; background: var(--line); }
 .order-record { padding-block: var(--s-4) var(--s-2); }
 .order-record__text { font: var(--type-secondary); }
+.run { border-block-start: var(--w-line) solid var(--line); }
+.run__title { display: flex; align-items: center; justify-content: space-between; min-block-size: var(--button-h); font: var(--type-card); cursor: pointer; }
+.run__when { font: var(--type-secondary); color: var(--muted); }
+.run__body { padding-block: var(--s-2) var(--s-4); }

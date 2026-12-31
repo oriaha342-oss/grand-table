@@ -73,12 +73,13 @@ export function AppProvider({ children }) {
   // חזרה למסך שממנו הגיעו לעריכה, אחרי שמירה. לא נספרת כלחיצה על חזרה
   const finishEdit = useCallback(() => pop(true), [pop]);
 
-  const restart = useCallback(() => {
+  const restart = useCallback((clear) => {
     const url = new URL(window.location.href);
     url.searchParams.delete('results');
     base.current = window.history.state?.index ?? 0;
     window.history.replaceState({ index: base.current }, '', url);
-    recorder.reset();
+    if (clear) recorder.clear();
+    else recorder.reset();
     forgetOrder();
     dispatch({ type: 'reset' });
   }, []);
