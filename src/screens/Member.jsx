@@ -13,7 +13,7 @@ export default function Member() {
     <>
       <AppBar title={`שלום, ${member.name}`} onBack={nav.back} />
       <div className="body body--safe stack">
-        <p className="fine">מה בא לך היום? · פרופיל מדומה</p>
+        <p className="fine">מה בא לכם היום? · פרופיל מדומה</p>
         {member.orders.map((order) => {
           const day = nextDayFor(order);
           const choose = () => {
