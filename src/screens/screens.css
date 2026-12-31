@@ -9,6 +9,9 @@
 .card { padding: var(--s-2) var(--s-4); border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-card); }
 
 .home { flex: 1; display: flex; flex-direction: column; align-items: center; padding: calc(var(--s-10) * 3 + env(safe-area-inset-top)) var(--gutter) calc(var(--s-5) + env(safe-area-inset-bottom)); background: var(--teal-900); color: var(--surface); text-align: center; }
+/* הכרטיס של ההזמנה השמורה צריך מקום מתחת ללוגו */
+.home--order { padding-block-start: calc(var(--s-10) + var(--s-4) + env(safe-area-inset-top)); }
+.home--order .home__actions { margin-block-start: var(--s-4); }
 .home__brand { font: var(--type-brand); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .home__brand span { display: block; }
 .home__tagline { margin-block: var(--s-5) auto; max-inline-size: 30ch; font: var(--type-body); text-wrap: balance; }

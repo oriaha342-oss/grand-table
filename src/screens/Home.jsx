@@ -1,17 +1,21 @@
 import { useEffect, useRef } from 'react';
 import PrimaryButton from '../components/PrimaryButton.jsx';
 import SecondaryButton from '../components/SecondaryButton.jsx';
+import UpcomingCard from '../components/UpcomingCard.jsx';
 import { BRAND, DISCLAIMER } from '../data/menu.js';
 import { HOME_LOGO, HOME_PHOTO } from '../data/homeMedia.js';
 import { CLUB_VISIBLE, TEST_MODE } from '../research/recorder.js';
 import { BRANCH_BACKDROP, preload } from '../data/sushiPhotos.js';
 import { useApp } from '../state/AppContext.jsx';
+import { useUpcoming } from '../state/useUpcoming.js';
 import './screens.css';
 
 const HOLD_MS = 2000;
 
 export default function Home() {
   const { state, dispatch, nav } = useApp();
+  const upcoming = useUpcoming();
+  const sendFirst = upcoming.order && upcoming.sendWindow === 'open';
   const timer = useRef(null);
   const cancel = () => clearTimeout(timer.current);
   useEffect(() => cancel, []);
@@ -33,14 +37,15 @@ export default function Home() {
     nav.push('branch');
   };
   return (
-    <div className={`home ${HOME_PHOTO ? 'home--photo' : 'on-dark'}`}>
+    <div className={`home ${HOME_PHOTO ? 'home--photo' : 'on-dark'} ${upcoming.order ? 'home--order' : ''}`}>
       {HOME_PHOTO && <div className="home__photo" aria-hidden="true"><img src={HOME_PHOTO} alt="" draggable="false" /></div>}
       <h1 className="home__brand" tabIndex={-1} data-heading {...longPress}>
         {HOME_PHOTO && HOME_LOGO ? <img className="home__logo" src={HOME_LOGO} alt={BRAND.join(' ')} draggable="false" /> : BRAND.map((line) => <span key={line}>{line}</span>)}
       </h1>
       <p className="home__tagline">שמרו שולחן, בחרו מראש, והמטבח מתחיל כשתגידו.</p>
       <div className="home__actions">
-        <PrimaryButton tone={HOME_PHOTO ? 'brand' : 'light'} onClick={start}>בואו נתחיל</PrimaryButton>
+        {upcoming.order && <UpcomingCard {...upcoming} />}
+        {sendFirst ? <SecondaryButton onClick={start}>להזמנה חדשה</SecondaryButton> : <PrimaryButton tone={HOME_PHOTO ? 'brand' : 'light'} onClick={start}>{upcoming.order ? 'להזמנה חדשה' : 'בואו נתחיל'}</PrimaryButton>}
         {CLUB_VISIBLE && <SecondaryButton onClick={() => nav.push('club')}>חברי מועדון: הזמנה מהירה</SecondaryButton>}
       </div>
       {/* במבחן המנחה אומר את זה בקול. באתר הפתוח השורה נשארת */}

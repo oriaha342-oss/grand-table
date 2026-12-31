@@ -1,5 +1,5 @@
 import { GUESTS, HOURS } from '../data/menu.js';
-import { dishById, formatDishes, formatGuests, isLunch, isTaken, recommendationOf } from './selectors.js';
+import { DAYS, dishById, formatDishes, formatGuests, isLunch, isTaken, recommendationOf } from './selectors.js';
 
 let nextId = 1;
 export const entry = (screen, edit = false, focus = null) => ({ id: nextId++, screen, edit, focus });
@@ -21,11 +21,25 @@ export const initialState = (screen = 'home') => ({
   memberDraft: false, // הזמנה שחבר מועדון מרכיב מהתפריט
   approved: false,
   atTable: false, // נכנסו מהקוד שעל השולחן
+  approvedAt: null,
+  upcoming: null, // ההזמנה שאושרה ומחכה לשליחה
+  draft: null, // הזמנה שהתחילו להרכיב לפני שפתחו את השמורה
   announcement: { id: 0, text: '' },
 });
 
-// הזמנה ריקה, בלי לזוז מהמסך הנוכחי
-const cleared = (state) => ({ ...initialState(), stack: state.stack, transition: state.transition, announcement: state.announcement });
+// הזמנה ריקה, בלי לזוז מהמסך הנוכחי ובלי לגעת בהזמנה השמורה
+const cleared = (state) => ({ ...initialState(), stack: state.stack, transition: state.transition, announcement: state.announcement, upcoming: state.upcoming });
+
+const upcomingOf = ({ branch, day, time, guests, cart, note, rec, approvedAt }, screen) => ({ screen, branch, date: DAYS[day].date, time, guests, cart, note, rec, approvedAt });
+export const orderFields = ({ branch, date, time, guests, cart, note, rec, approvedAt }) =>
+  ({ branch, day: DAYS.find((d) => d.date === date).index, time, guests, cart, note, rec, approvedAt, approved: true });
+
+// ההזמנה השמורה מתעדכנת עם המסך: שליחה מוציאה אותה מהמתנה, וביטול השליחה מחזיר אותה
+function track(state, screen) {
+  if (!state.approved) return state;
+  if (screen === 'status') return { ...state, upcoming: null };
+  return screen === 'waiting' ? { ...state, upcoming: upcomingOf(state, screen) } : state;
+}
 
 export const currentEntry = (state) => state.stack[state.stack.length - 1];
 
@@ -75,9 +89,15 @@ export function reducer(state, action) {
     case 'push':
       return { ...state, stack: [...state.stack, entry(action.screen, action.edit, action.focus)], transition: { kind: 'forward' } };
     case 'replace':
-      return { ...state, stack: [...state.stack.slice(0, -1), entry(action.screen, action.edit)], transition: { kind: action.kind ?? 'forward' } };
+      return track({ ...state, stack: [...state.stack.slice(0, -1), { ...entry(action.screen, action.edit), opened: currentEntry(state).opened }], transition: { kind: action.kind ?? 'forward' } }, action.screen);
+    case 'open': {
+      const { stack, transition, announcement, upcoming, draft, ...rest } = state;
+      const next = { ...cleared(state), ...orderFields(upcoming), member: state.member, draft: rest, stack: [...stack, { ...entry(action.screen), opened: true }], transition: { kind: action.kind ?? 'forward' } };
+      return track(next, action.screen);
+    }
     case 'pop':
-      return { ...state, stack: state.stack.slice(0, Math.max(1, action.depth)), transition: { kind: action.instant ? 'instant' : 'back' } };
+      // סגירת ההזמנה השמורה מחזירה את מה שהתחילו להרכיב
+      return { ...state, ...state.draft, draft: null, stack: state.stack.slice(0, Math.max(1, action.depth)), transition: { kind: action.instant ? 'instant' : 'back' } };
     case 'branch':
       return moveTo(state, { branch: action.id });
     case 'day':
@@ -119,11 +139,11 @@ export function reducer(state, action) {
     case 'clear-order':
       return cleared(state);
     case 'approve':
-      return say({ ...state, approved: true }, 'השולחן שמור');
+      return say({ ...state, approved: true, approvedAt: action.at, upcoming: upcomingOf({ ...state, approvedAt: action.at }, 'confirm') }, 'השולחן שמור');
     case 'say':
       return say(state, action.text);
     case 'reset':
-      return { ...initialState('home'), transition: { kind: 'fade' } };
+      return { ...initialState('home'), transition: { kind: 'fade' }, upcoming: action.keep ? state.upcoming : null };
     default:
       throw new Error(`פעולה לא מוכרת: ${action.type}`);
   }
