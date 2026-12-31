@@ -5,6 +5,7 @@ import PrimaryButton from '../components/PrimaryButton.jsx';
 import ProgressSteps from '../components/ProgressSteps.jsx';
 import RadioGroup from '../components/RadioGroup.jsx';
 import { BRANCHES } from '../data/menu.js';
+import { BRANCH_BACKDROP } from '../data/sushiPhotos.js';
 import { useApp } from '../state/AppContext.jsx';
 import './screens.css';
 
@@ -18,6 +19,7 @@ export default function Branch({ edit }) {
   };
   return (
     <>
+      <div className="backdrop" aria-hidden="true"><img src={BRANCH_BACKDROP} alt="" draggable="false" /></div>
       <AppBar title="לאיזה סניף?" onBack={nav.back} />
       <ProgressSteps current={0} />
       <RadioGroup className="body stack" label="סניף">

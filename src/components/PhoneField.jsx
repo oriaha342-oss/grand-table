@@ -2,7 +2,7 @@ import { useId } from 'react';
 import { formatPhone, PHONE_DIGITS } from '../data/club.js';
 import './PhoneField.css';
 
-export default function PhoneField({ label, value, onChange, errorId }) {
+export default function PhoneField({ label, hint, value, onChange, errorId }) {
   const id = useId();
   return (
     <div className="phone">
@@ -14,12 +14,12 @@ export default function PhoneField({ label, value, onChange, errorId }) {
         inputMode="numeric"
         autoComplete="off"
         dir="ltr"
-        placeholder="050-0000000"
         aria-invalid={errorId ? true : undefined}
-        aria-describedby={errorId}
+        aria-describedby={[`${id}-hint`, errorId].filter(Boolean).join(' ')}
         value={formatPhone(value)}
         onChange={(e) => onChange(e.target.value.replace(/\D/g, '').slice(0, PHONE_DIGITS))}
       />
+      <p className="phone__hint" id={`${id}-hint`}>{hint}</p>
     </div>
   );
 }

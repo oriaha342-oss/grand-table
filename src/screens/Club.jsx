@@ -2,10 +2,9 @@ import { useState } from 'react';
 import AppBar from '../components/AppBar.jsx';
 import InfoBanner from '../components/InfoBanner.jsx';
 import PhoneField from '../components/PhoneField.jsx';
-import Pressable from '../components/Pressable.jsx';
 import PrimaryButton from '../components/PrimaryButton.jsx';
 import SecondaryButton from '../components/SecondaryButton.jsx';
-import { formatPhone, memberByPhone, MEMBERS, PHONE_DIGITS } from '../data/club.js';
+import { memberByPhone, PHONE_DIGITS } from '../data/club.js';
 import { useApp } from '../state/AppContext.jsx';
 import './screens.css';
 
@@ -44,7 +43,7 @@ export default function Club() {
       <AppBar title="כניסה למועדון" onBack={nav.back} />
       <div className="body body--safe stack">
         <form className="stack" onSubmit={submit} noValidate>
-          <PhoneField label="מספר הטלפון במועדון" value={digits} onChange={change} errorId={unknown ? 'phone-error' : undefined} />
+          <PhoneField label="מספר הטלפון במועדון" hint="זו הדגמה. אל תזינו מספר אמיתי." value={digits} onChange={change} errorId={unknown ? 'phone-error' : undefined} />
           <PrimaryButton type="submit" disabled={!ready}>{ready ? 'כניסה' : 'הזינו 10 ספרות'}</PrimaryButton>
         </form>
         {unknown && (
@@ -53,19 +52,6 @@ export default function Club() {
             <SecondaryButton onClick={regular}>להזמנה רגילה</SecondaryButton>
           </>
         )}
-        <section className="card demo" aria-labelledby="demo-title">
-          <h2 className="section-title" id="demo-title">מספרים להדגמה</h2>
-          <p className="demo__note">בחרו מספר לדוגמה. אל תזינו מספר אמיתי.</p>
-          <ul>
-            {MEMBERS.map((m) => (
-              <li key={m.id}>
-                <Pressable className="demo__number" onClick={() => change(m.phone)}>
-                  <span>{m.name}</span><bdi dir="ltr" className="num">{formatPhone(m.phone)}</bdi>
-                </Pressable>
-              </li>
-            ))}
-          </ul>
-        </section>
       </div>
     </>
   );

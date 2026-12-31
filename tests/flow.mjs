@@ -102,9 +102,17 @@ await test('זרימה מלאה עד הסטטוס, עם צילומי מסך', as
   await u.title('השולחן שמור');
   await u.btn('אשלח אחר כך').click();
   await u.btn('שלחו למטבח').click(); // לחיצה מיידית נחסמת
-  await u.title('השולחן שמור לכם');
+  await u.title('ההזמנה שמורה');
   assert.doesNotMatch(await u.live.innerText(), /כשתגיעו|הגעתי|כשאגיע|בדרך/, 'הנוסח לא מגלה מתי לשלוח');
   assert.equal(await u.live.getByRole('button').count(), 1);
+  await u.live.getByText('בחרתם לשלוח אחר כך').waitFor();
+  // הבחירה נקלטה: השליחה רגועה, בתוך כרטיס ההזמנה, ונראית בלי גלילה גם בחלון נמוך
+  assert.match(await u.live.locator('.waiting__card').getByRole('button').getAttribute('class'), /button--secondary/);
+  await page.setViewportSize({ width: 360, height: 480 });
+  const sendBox = await u.btn('שלחו למטבח').boundingBox();
+  assert.ok(sendBox.height >= 44 && sendBox.y + sendBox.height <= 480, JSON.stringify(sendBox));
+  await page.screenshot({ path: `${SHOTS}/waiting-low.png` });
+  await page.setViewportSize({ width: 390, height: 844 });
   await u.shot('5-waiting');
   await page.goBack();
   await page.waitForTimeout(300);
@@ -484,6 +492,10 @@ await test('מועדון: כניסה בטלפון ועד הזמנה מאושרת
   await u.title('כניסה למועדון');
   assert.equal(await u.btn('הזינו 10 ספרות').isDisabled(), true);
   await u.shot('8-login');
+  // מסך נקי: המספרים והשמות להדגמה לא מופיעים בשום מקום
+  assert.doesNotMatch(await u.live.evaluate((l) => l.innerHTML), /0500000|050-|שליו|איריס|תאיר/);
+  await u.live.getByText('אל תזינו מספר אמיתי').waitFor();
+  assert.equal(await u.live.getByRole('textbox').getAttribute('inputmode'), 'numeric');
   await u.live.getByLabel('מספר הטלפון במועדון').pressSequentially('0500000001');
   assert.equal(await u.live.getByRole('textbox').inputValue(), '050-0000001');
   await page.keyboard.press('Enter');
@@ -509,7 +521,7 @@ await test('מועדון: הזמנה שנזנחה לא זולגת להזמנה �
   await page.goto(URL_);
   await u.btn('חברי מועדון: הזמנה מהירה').click();
   await u.title('כניסה למועדון');
-  await u.btn(/^איריס/).click();
+  await u.live.getByRole('textbox').pressSequentially('050-0000002'); // עם מקף
   await u.btn('כניסה').click();
   await u.title('שלום, איריס');
   await u.shot('8-iris');
@@ -534,6 +546,7 @@ await test('מועדון: מספר לא מוכר, בלי שמירה, ומעבר 
   await u.live.getByRole('textbox').fill('0509999999');
   await u.btn('כניסה').click();
   await u.live.getByText(/עוד לא במועדון/).waitFor();
+  assert.doesNotMatch(await u.live.innerText(), /050|שליו|איריס|תאיר/);
   await u.shot('8-unknown');
   assert.equal(await page.evaluate(() => /509999999/.test(JSON.stringify(localStorage) + JSON.stringify(sessionStorage) + location.href)), false);
   await u.btn('להזמנה רגילה').click();
@@ -617,6 +630,19 @@ for (const [w, h] of [[1366, 650], [960, 540], [720, 450]]) {
   }, { viewport: { width: w, height: h }, isMobile: false, hasTouch: false });
 }
 
+await test('מועדון: כל מספר פותח מסך משלו', async (page) => {
+  const u = ui(page);
+  await page.goto(URL_);
+  await u.btn('חברי מועדון: הזמנה מהירה').click();
+  for (const [phone, name] of [['0500000001', 'שליו'], ['0500000002', 'איריס'], ['0500000003', 'תאיר']]) {
+    await u.title('כניסה למועדון');
+    await u.live.getByRole('textbox').fill(phone);
+    await u.btn('כניסה').click();
+    await u.title(`שלום, ${name}`);
+    await u.btn('חזרה').click();
+  }
+});
+
 await test('מועדון: כל ההזמנות השמורות תקינות', async () => {
   const { MEMBERS } = await import('../src/data/club.js');
   const { DISHES } = await import('../src/data/menu.js');
@@ -654,15 +680,19 @@ for (const [w, h] of [[390, 844], [390, 664], [360, 560], [430, 932]]) {
   }, { viewport: { width: w, height: h } });
 }
 
-await test('צילומי סושי: שווים בשני הסניפים, ולא מזיזים את הלשוניות', async (page) => {
+await test('צילומי סושי: ברקע מסך הסניף, וכרטיסים שווים', async (page) => {
   const u = ui(page);
   await page.goto(URL_);
   await u.btn('בואו נתחיל').click();
   await u.title('לאיזה סניף?');
   const loaded = (sel) => page.waitForFunction((q) => { const a = [...document.querySelectorAll(q)]; return a.length > 0 && a.every((i) => i.complete && i.naturalWidth > 0); }, sel);
-  await loaded('.branch__photo');
-  const size = await u.live.locator('.branch').evaluateAll((els) => els.map((e) => [e.offsetHeight, e.querySelector('img').offsetWidth, e.querySelector('img').offsetHeight]));
+  await loaded('.backdrop img');
+  assert.equal(await u.live.locator('.branch img').count(), 0);
+  const size = await u.live.locator('.branch').evaluateAll((els) => els.map((e) => [e.offsetHeight, e.offsetWidth]));
   assert.deepEqual(size[0], size[1]);
+  // הכותרת והשלבים נגמרים לפני שהצילום מתחיל
+  const y = await u.live.evaluate((l) => [l.querySelector('.steps__dot').getBoundingClientRect().bottom, l.querySelector('.backdrop').getBoundingClientRect().top]);
+  assert.ok(y[0] <= y[1], String(y));
   await u.shot('photos-branch');
   await u.toDishes('14:00');
   await loaded('.menu-photo');
@@ -687,7 +717,7 @@ await test('תנועה מופחתת', async (page) => {
   await u.toSummary();
   await u.btn('אישור הזמנה').click();
   await u.btn('אשלח אחר כך').click();
-  await u.title('השולחן שמור לכם');
+  await u.title('ההזמנה שמורה');
   await page.waitForTimeout(700);
   await u.btn('שלחו למטבח').click();
   await u.title('המטבח קיבל את ההזמנה');

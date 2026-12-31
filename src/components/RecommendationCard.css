@@ -1,7 +1,9 @@
-.rec { border: var(--w-line) solid var(--salmon-600); border-radius: var(--r-card); background: var(--salmon-100); }
+/* הצעה ולא הודעה: תכלת בלי קו מתאר נגדי, עם צל של כרטיס מנה */
+.rec { border-radius: var(--r-card); background: var(--teal-100); box-shadow: var(--shadow-card); }
 .rec__open { display: grid; gap: var(--s-4); padding: var(--s-4); }
 .rec__title { font: var(--type-card); }
-.rec__dish { display: flex; justify-content: space-between; font: var(--type-body); }
+.rec__dish { display: flex; justify-content: space-between; font: var(--type-body-strong); }
 .rec__price { font: var(--type-price); }
 .rec__actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); }
+.rec__actions .button:not(:active) { background: var(--surface); }
 .rec__done { display: flex; align-items: center; justify-content: space-between; padding: var(--s-1) var(--s-2) var(--s-1) var(--s-2); padding-inline-start: var(--s-4); font: var(--type-body-strong); }
