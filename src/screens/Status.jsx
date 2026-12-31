@@ -20,6 +20,16 @@ export default function Status() {
   // מי שחזר מהכרטיס כבר ראה את המאקי מתגלגל
   const [justSent] = useState(() => Date.now() - sentAt < JUST_SENT_MS);
   const stage = useStage(sentAt);
+  const heading = useRef(null);
+  const cancel = useRef(null);
+  // כפתור הביטול נעלם כשהמטבח מתחיל. מי שהפוקוס שלו היה עליו עובר לכותרת
+  const held = useRef(false);
+  if (stage > 0 && cancel.current?.contains(document.activeElement)) held.current = true;
+  useEffect(() => {
+    if (!held.current) return;
+    held.current = false;
+    heading.current.focus({ preventScroll: true });
+  }, [stage]);
   const last = stage === STAGES.length - 1;
   useEffect(() => {
     dispatch({ type: 'say', text: last ? STAGES[stage].note : STAGES[stage].title });
@@ -37,13 +47,13 @@ export default function Status() {
     <div className="body body--safe stack">
       <div className="hero top-safe">
         <RollingMaki still={!justSent} />
-        <h1 className="hero__title" tabIndex={-1} data-heading>{STAGES[stage].title}</h1>
+        <h1 className="hero__title" ref={heading} tabIndex={-1} data-heading>{STAGES[stage].title}</h1>
         <p className="hero__note">{last ? STAGES[stage].note : `זמן הכנה: ${KITCHEN.estimate}`}</p>
       </div>
       <StatusTracker stages={STAGES.map(({ title }) => ({ title }))} current={stage} />
       <PrimaryButton onClick={leave}>חזרה למסך הראשי</PrimaryButton>
       {/* לפני שהמטבח מתחיל עוד אפשר להתחרט */}
-      {stage === 0 && <SecondaryButton onClick={() => nav.replace('waiting', { kind: 'back' })}>ביטול השליחה</SecondaryButton>}
+      {stage === 0 && <div ref={cancel}><SecondaryButton onClick={() => nav.replace('waiting', { kind: 'back' })}>ביטול השליחה</SecondaryButton></div>}
       <Bon state={state} />
     </div>
   );

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import AppBar from '../components/AppBar.jsx';
 import LinkButton from '../components/LinkButton.jsx';
 import RunResults from '../components/RunResults.jsx';
@@ -12,6 +12,18 @@ const clock = new Intl.DateTimeFormat('he-IL', { dateStyle: 'short', timeStyle: 
 export default function Results() {
   const { state, nav } = useApp();
   const [asking, setAsking] = useState(false);
+  const manage = useRef(null);
+  const moved = useRef(false);
+  // הכפתור שנלחץ מתחלף: הפוקוס עובר לשאלה, ובחזרה
+  useEffect(() => {
+    if (!moved.current) return;
+    moved.current = false;
+    manage.current.querySelector(asking ? 'p' : 'button').focus();
+  }, [asking]);
+  const ask = (value) => {
+    moved.current = true;
+    setAsking(value);
+  };
   const [runs] = useState(() => recorder.runs());
 
   return (
@@ -28,15 +40,15 @@ export default function Results() {
         ))}
         <SecondaryButton onClick={() => nav.restart()}>משתתף חדש</SecondaryButton>
         {runs.length > 0 && <p className="fine">ההרצות נשמרות גם אחרי "משתתף חדש".</p>}
-        {runs.length > 0 && (asking ? (
-          <div className="card empty">
-            <p>{runs.length === 1 ? 'ההרצה תימחק מהטלפון, ואי אפשר לשחזר אותה.' : `כל ${runs.length} ההרצות יימחקו מהטלפון, ואי אפשר לשחזר אותן.`}</p>
+        {runs.length > 0 && <div className="stack" ref={manage}>{asking ? (
+          <div className="card empty" role="group" aria-label="מחיקת כל ההרצות">
+            <p tabIndex={-1} data-landing>{runs.length === 1 ? 'ההרצה תימחק מהטלפון, ואי אפשר לשחזר אותה.' : `כל ${runs.length} ההרצות יימחקו מהטלפון, ואי אפשר לשחזר אותן.`}</p>
             <SecondaryButton onClick={() => nav.restart(true)}>כן, למחוק הכול</SecondaryButton>
-            <LinkButton onClick={() => setAsking(false)}>ביטול</LinkButton>
+            <LinkButton onClick={() => ask(false)}>ביטול</LinkButton>
           </div>
         ) : (
-          <LinkButton onClick={() => setAsking(true)}>מחיקת כל ההרצות</LinkButton>
-        ))}
+          <LinkButton onClick={() => ask(true)}>מחיקת כל ההרצות</LinkButton>
+        )}</div>}
       </div>
     </>
   );

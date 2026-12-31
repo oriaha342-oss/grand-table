@@ -1270,6 +1270,90 @@ await test('נגישות: הזמנה במקלדת, הפוקוס לא הולך ל
   assert.match(await page.title(), /^סיכום/);
 });
 
+await test('נגישות: פוקוס והכרזה במעקב, במגבלת המנות ובקיצור לעסקיות', async (page) => {
+  const u = ui(page);
+  u.url = `${URL_}?test=1`;
+  await u.toTable();
+  await u.pick(/^מחר/);
+  await u.pick(/^14:00/);
+  // הקיצור מכרטיס הצהריים נוחת בכותרת העסקיות
+  await u.live.getByRole('button', { name: /^לכל \d+ העסקיות/ }).press('Enter');
+  await u.title('מה תרצו להזמין?');
+  assert.equal(await focused(page), 'עסקיות');
+  await page.keyboard.press('Tab');
+  assert.equal(await page.evaluate(() => document.activeElement.closest('[data-category]').dataset.category), 'business');
+  // אותו מחיר, עם ראשונה: במקלדת הפוקוס עובר, במגע לא
+  const same = u.live.getByRole('button', { name: /^באותו מחיר, עם ראשונה/ }).first();
+  await same.press('Enter');
+  await page.waitForTimeout(700);
+  assert.equal(await focused(page), 'עסקיות');
+  await same.click();
+  await page.waitForTimeout(700);
+  assert.notEqual(await focused(page), 'עסקיות');
+  await u.add('מאקי סלמון');
+  await u.toSummary();
+  const more = u.btn('להוסיף עוד מאקי סלמון');
+  await more.focus();
+  for (let i = 0; i < 7; i++) await page.keyboard.press('Enter');
+  assert.match(await announced(page), /כמות 8/);
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(100);
+  assert.match(await announced(page), /^בחרתם 9 מנות ל/);
+  assert.match(await announced(page), /עד 8/);
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(100);
+  assert.match(await announced(page), /כמות 10/);
+  for (let i = 0; i < 9; i++) await u.btn('להפחית מאקי סלמון').click();
+  await u.btn('אישור הזמנה').click();
+  await u.title('השולחן שמור');
+  // האזור שלפני הכותרת
+  await page.keyboard.press('Shift+Tab');
+  assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-label')), 'אישור ההזמנה');
+  await page.waitForTimeout(700);
+  await u.btn('שלחו למטבח').click();
+  await u.title('המטבח קיבל את ההזמנה');
+  await u.btn('ביטול השליחה').focus();
+  await u.live.getByRole('heading', { level: 1, name: 'המטבח מכין' }).waitFor({ timeout: 9000 });
+  await page.waitForTimeout(100);
+  assert.equal(await page.evaluate(() => document.activeElement.tagName), 'H1');
+  // מי שעל כפתור אחר נשאר בו
+  await u.btn('חזרה למסך הראשי').focus();
+  await u.live.getByRole('heading', { level: 1, name: 'מוכן להגשה' }).waitFor({ timeout: 9000 });
+  await page.waitForTimeout(100);
+  assert.equal(await focused(page), 'חזרה למסך הראשי');
+  await page.goto(`${URL_}?test=1&results=1`);
+  await u.title('תוצאות');
+  await u.btn('מחיקת כל ההרצות').press('Enter');
+  assert.match(await focused(page), /ההרצה תימחק/);
+  await u.btn('ביטול').press('Enter');
+  assert.equal(await focused(page), 'מחיקת כל ההרצות');
+});
+
+await test('נגישות: בהגדלה של 400% כפתורי האישור נגללים עם ההזמנה', async (page) => {
+  const u = ui(page);
+  u.url = `${URL_}?demo=1`;
+  await u.toDishes();
+  await u.add('מאקי סלמון');
+  await u.toSummary();
+  await u.btn('אישור הזמנה').click();
+  await u.title('השולחן שמור');
+  assert.equal(await u.live.locator('.body .confirm-actions').count(), 0);
+  await page.setViewportSize({ width: 320, height: 256 });
+  await u.live.locator('.body .confirm-actions').waitFor();
+  assert.equal(await u.live.locator('.body').evaluate((e) => e.clientHeight), 256);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+  await page.waitForTimeout(700);
+  await u.btn('שלחו למטבח').scrollIntoViewIfNeeded();
+  await u.shot('11-zoom');
+  await u.btn('שלחו למטבח').click();
+  await page.getByRole('dialog').waitFor();
+  await page.waitForTimeout(700);
+  const box = await page.getByRole('dialog').boundingBox();
+  assert.ok(box.y >= -1 && box.y + box.height <= 257, JSON.stringify(box));
+  await page.getByRole('dialog').getByRole('button', { name: 'אישור ושליחה' }).click();
+  await u.title('המטבח קיבל את ההזמנה');
+});
+
 for (const [w, h] of [[1366, 650], [960, 540], [720, 450]]) {
   await test(`נגישות: טקסט לא מוקטן בחלון מחשב ${w} על ${h}`, async (page) => {
     const u = ui(page);

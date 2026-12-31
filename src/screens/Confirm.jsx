@@ -9,6 +9,7 @@ import { DISCLAIMER, KITCHEN } from '../data/menu.js';
 import { TEST_MODE } from '../research/recorder.js';
 import { useApp } from '../state/AppContext.jsx';
 import { DAYS } from '../state/selectors.js';
+import { useLowScreen } from '../state/useLowScreen.js';
 import { useSendWindow } from '../state/sendWindow.js';
 import { useApproved } from '../state/useApproved.js';
 import './screens.css';
@@ -23,9 +24,16 @@ export default function Confirm() {
   const [sendOnTop] = useState(sendFirst);
   const later = <Pressable className={`button ${sendFirst ? 'button--secondary' : 'button--primary'}`} onClick={() => nav.replace('waiting')}>אשלח אחר כך</Pressable>;
   const send = <SendOrder order={state} sendWindow={sendWindow} secondary={!sendFirst} onSent={() => nav.replace('status', { kind: 'fade' })} />;
+  const low = useLowScreen();
+  const actions = (
+    <BottomBar>
+      <div className="confirm-actions">{sendOnTop ? <>{send}{later}</> : <>{later}{send}</>}</div>
+    </BottomBar>
+  );
   return (
     <>
-      <div className="body stack">
+      {/* אזור נגלל בלי כפתורים: צריך פוקוס משלו כדי שאפשר יהיה לגלול במקלדת */}
+      <div className="body stack" role="region" aria-label="אישור ההזמנה" tabIndex={0}>
         <div className="hero top-safe">
           <SealCheck />
           <h1 className="hero__title" tabIndex={-1} data-heading>השולחן שמור</h1>
@@ -34,11 +42,10 @@ export default function Confirm() {
         <Bon state={state} />
         <p className="timing">{KITCHEN.timing}</p>
         <p className="fine">{DISCLAIMER}</p>
+        {low && actions}
       </div>
       {/* שתי הבחירות תמיד על המסך, גם בהזמנה ארוכה ובטלפון קטן */}
-      <BottomBar>
-        <div className="confirm-actions">{sendOnTop ? <>{send}{later}</> : <>{later}{send}</>}</div>
-      </BottomBar>
+      {!low && actions}
     </>
   );
 }

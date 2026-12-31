@@ -35,7 +35,7 @@ export default function DishCard({ dish, qty, onChange, onBusiness }) {
         </h3>
         {dish.desc && <p className="dish__desc">{dish.desc}</p>}
         <Price value={dish.price} className="dish__price" />
-        {onBusiness && <LinkButton className="dish__same" aria-label={`באותו מחיר, עם ראשונה: עסקית ${dish.name}`} onClick={onBusiness}>באותו מחיר, עם ראשונה</LinkButton>}
+        {onBusiness && <LinkButton className="dish__same" aria-label={`באותו מחיר, עם ראשונה: עסקית ${dish.name}`} onClick={(e) => onBusiness(e.detail === 0)}>באותו מחיר, עם ראשונה</LinkButton>}
       </div>
       <div className="dish__side">
         <AnimatePresence mode="popLayout" initial={false}>

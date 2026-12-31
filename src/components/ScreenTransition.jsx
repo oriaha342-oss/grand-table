@@ -31,7 +31,9 @@ function Layer({ children, custom, ...rest }) {
   useEffect(() => {
     if (first.current) {
       first.current = false;
-      ref.current?.querySelector('[data-heading]')?.focus({ preventScroll: true });
+      // מסך שנפתח באמצע מתחיל שם גם במקלדת
+      const start = ref.current?.querySelector('[data-start]') ?? ref.current?.querySelector('[data-heading]');
+      start?.focus({ preventScroll: true });
     }
   }, []);
   return (

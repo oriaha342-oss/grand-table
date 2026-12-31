@@ -38,11 +38,11 @@ export default function Dishes({ edit, focus }) {
         {categories.map((c) => (
           <section key={c.id} className="menu-section" data-category={c.id} aria-label={c.name}>
             {CATEGORY_PHOTOS[c.id] && <img className="menu-photo" src={CATEGORY_PHOTOS[c.id]} alt="" draggable="false" />}
-            <h2 className="section-title" tabIndex={-1} data-landing>{c.name}</h2>
+            <h2 className="section-title" tabIndex={-1} data-landing data-start={c.id === focus || undefined}>{c.name}</h2>
             {c.note && <p className="menu-section__note">{c.note}</p>}
             {[dishesOf(c.id).filter(isFeatured), withLeadFirst(dishesOf(c.id).filter((d) => !isFeatured(d)))].map((dishes, i) => dishes.length > 0 && (
               <ul key={i} className={`menu-list ${i === 0 ? 'menu-list--featured' : ''}`}>
-                {dishes.map((d) => <DishCard key={d.id} dish={d} qty={state.cart[d.id] ?? 0} onChange={(delta) => dispatch({ type: 'qty', id: d.id, delta })} onBusiness={sameAsBusiness(d, state.day, state.time) ? () => goTo('business') : undefined} />)}
+                {dishes.map((d) => <DishCard key={d.id} dish={d} qty={state.cart[d.id] ?? 0} onChange={(delta) => dispatch({ type: 'qty', id: d.id, delta })} onBusiness={sameAsBusiness(d, state.day, state.time) ? (moveFocus) => goTo('business', moveFocus) : undefined} />)}
               </ul>
             ))}
           </section>
