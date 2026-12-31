@@ -19,8 +19,6 @@ export const TIMES = (() => {
   return out;
 })();
 
-// עד מתי מחכים לאורחים לפני שהערבות מחויבת
-export const arriveBy = (time) => toTime(toMinutes(time) + KITCHEN.graceMinutes);
 export const isNoon = (time) => Boolean(time) && time <= HOURS.lunch.to;
 // עסקיות תלויות גם ביום. בלי תאריך עוד אי אפשר להבטיח אותן
 export const isLunchDay = (day) => day !== null && HOURS.lunch.days.includes(DAYS[day].weekday);
@@ -41,6 +39,12 @@ export const DAYS = Array.from({ length: DAYS_AHEAD }, (_, i) => {
   // spoken כולל את הטקסט שכתוב על הצ'יפ, כדי שפקודה קולית תמצא אותו
   return { index: i, weekday: d.getDay(), date: d.toDateString(), label, short, spoken: `${label} ${short}, ${full}`, long: i < 2 ? `${label}, ${full}` : `יום ${weekday}, ${full}`.replace('יום שבת', 'שבת') };
 });
+
+// עד מתי מחכים לאורחים לפני שהערבות מחויבת. מי ששולח באיחור מקבל את אותו זמן מרגע השליחה, ולא שעה שכבר עברה
+export function arriveBy({ date, day, time }, now = new Date()) {
+  const late = (date ?? DAYS[day].date) === now.toDateString() ? Math.ceil((now.getHours() * 60 + now.getMinutes()) / 5) * 5 : 0;
+  return toTime((Math.max(toMinutes(time), late) + KITCHEN.graceMinutes) % (24 * 60));
+}
 
 export const formatGuests = (n) => (n === 1 ? 'סועד אחד' : `${n} סועדים`);
 export const formatDishes = (n) => (n === 1 ? 'מנה אחת' : `${n} מנות`);

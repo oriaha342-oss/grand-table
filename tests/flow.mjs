@@ -659,6 +659,30 @@ await test('הזמנה קרובה: הזמנה חדשה לא נתקעת בישנ�
   assert.equal(await orderKey(page), null);
 }, { at: '10:00' });
 
+await test('שליחה מרחוק באיחור: זמן ההגעה שמבטיחים עוד לא עבר', async (page) => {
+  const u = ui(page);
+  await u.toTable();
+  await u.pick(/^היום/);
+  await u.pick(/^14:00/);
+  await u.btn('להמשך').click();
+  await u.title('מה תרצו להזמין?');
+  await u.add('מאקי סלמון');
+  await u.toSummary();
+  await u.btn('אישור הזמנה').click();
+  await u.title('השולחן שמור');
+  const until = async (text) => {
+    await page.waitForTimeout(700);
+    await u.btn('שלחו למטבח').click();
+    await page.getByRole('dialog').getByText(`לא הגעתם עד ${text}`).waitFor();
+    await page.waitForTimeout(700);
+    await page.getByRole('dialog').getByRole('button', { name: 'לא עכשיו' }).click();
+    await page.getByRole('dialog').waitFor({ state: 'detached' });
+  };
+  await until('14:30');
+  await page.evaluate(() => { const d = new Date(); d.setHours(14, 42, 0, 0); window.jump(d.getTime() - Date.now()); });
+  await until('15:15');
+}, { at: '13:20' });
+
 await test('הדגמה: השליחה פתוחה בכל שעה, והזמנה לא עוברת בין המצבים', async (page) => {
   const u = ui(page);
   u.url = `${URL_}?demo=1`;
