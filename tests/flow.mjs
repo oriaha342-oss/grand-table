@@ -1011,34 +1011,72 @@ for (const height of [932, 739]) {
   }, { weekday: 4, viewport: { width: 430, height } });
 }
 
-for (const reducedMotion of ['no-preference', 'reduce']) {
-  await test(`סיום: מאקי מתגלגל פעם אחת, וכפתור חזרה (${reducedMotion})`, async (page) => {
+for (const [reducedMotion, height, query, wait] of [['no-preference', 932, '?test=1', false], ['no-preference', 739, '', true], ['reduce', 739, '?test=1', true], ['reduce', 932, '', false]]) {
+  await test(`אחרי השליחה: מאקי מתגלגל פעם אחת, וכפתור חזרה מיד (${reducedMotion}, ${height}${query}, ${wait ? 'המתנה' : 'מיד'})`, async (page) => {
     const u = ui(page);
+    u.url = URL_ + query;
+    const data = () => page.evaluate(() => JSON.parse(localStorage.getItem('grand-table:research')));
     await u.toDishes();
     await u.add('מאקי סלמון');
     await u.toSummary();
     await u.btn('אישור הזמנה').click();
     await u.title('השולחן שמור');
+    if (wait) {
+      await u.btn('אשלח אחר כך').click();
+      await u.title('ההזמנה שמורה');
+    }
     assert.equal(await u.live.locator('.maki').count(), 0);
+    assert.equal(await u.btn('חזרה למסך הראשי').count(), 0);
     await page.waitForTimeout(700);
-    await u.btn('שלחו למטבח').click();
-    await u.title('המטבח קיבל את ההזמנה');
-    await page.waitForTimeout(14500);
-    await u.live.getByRole('heading', { level: 1, name: 'מוכן להגשה' }).waitFor();
+    // לחיצות חוזרות באותה נקודה לא מסיימות את ההזמנה
+    const send = await u.btn('שלחו למטבח').boundingBox();
+    const sent = await page.evaluate(() => Date.now());
+    for (let i = 0; i < 3; i++) await page.mouse.click(send.x + send.width / 2, send.y + send.height / 2);
+    await u.live.locator('.maki__piece').waitFor();
     const box = () => u.live.locator('.maki__piece').boundingBox();
     const a = await box();
+    await u.title('המטבח קיבל את ההזמנה');
+    await u.live.locator('.maki__piece').evaluate((e) => { e.mark = true; });
     await page.waitForTimeout(2300);
     const b = await box();
-    if (reducedMotion === 'reduce') assert.equal(a.x, b.x); else assert.ok(a.x - b.x > 20, `${a.x} ${b.x}`);
-    assert.ok(Math.abs(b.x + b.width / 2 - 195) < 2, 'נעצר במרכז');
+    if (reducedMotion === 'reduce') assert.ok(Math.abs(a.x - b.x) < 1); else assert.ok(a.x - b.x > 20, `${a.x} ${b.x}`);
+    assert.ok(Math.abs(b.x + b.width / 2 - 215) < 2, 'נעצר במרכז');
+    const home = await u.btn('חזרה למסך הראשי').boundingBox();
+    assert.ok(b.y >= 0 && home.y + home.height <= height, JSON.stringify([b, home]));
     assert.equal(await u.live.locator('.maki').getAttribute('aria-hidden'), 'true');
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
-    await u.shot(`6-maki-${reducedMotion}`);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 430);
+    await u.shot(`6-maki-${reducedMotion}-${height}`);
+    if (wait) {
+      // נשאר במקום בכל השלבים, בלי להתגלגל שוב
+      for (const name of ['המטבח מכין', 'מוכן להגשה']) {
+        await u.live.getByRole('heading', { level: 1, name }).waitFor({ timeout: 9000 });
+        for (let i = 0; i < 4; i++) { assert.ok(Math.abs((await box()).x - b.x) < 1); await page.waitForTimeout(100); }
+        assert.equal(await u.live.locator('.maki__piece').evaluate((e) => e.mark), true);
+      }
+    }
+    const before = query && await data();
     await u.btn('חזרה למסך הראשי').click();
+    await u.btn('בואו נתחיל').waitFor();
+    if (query) {
+      const after = await data();
+      for (const k of ['startedAt', 'branchAt', 'approvedAt', 'dishesAt', 'sushiAt', 'rec', 'backs']) assert.deepEqual(after[k], before[k], k);
+      assert.deepEqual(after.screens.map((s) => s.screen), before.screens.map((s) => s.screen));
+      const status = after.screens.at(-1);
+      assert.equal(status.screen, 'status');
+      assert.ok(status.enter - sent < 1200 && status.exit > status.enter, 'רגע השליחה נרשם');
+      assert.equal(after.finished, true);
+      assert.ok(after.approvedAt && after.sushiAt);
+    }
+    if (!wait) {
+      // יציאה מוקדמת: שום שלב לא ממשיך ברקע
+      await page.waitForTimeout(8500);
+      assert.doesNotMatch(await page.locator('body').innerText(), /המטבח מכין|מוכן להגשה/);
+      if (query) assert.equal((await data()).screens.at(-1).screen, 'status');
+    }
     await u.btn('בואו נתחיל').click();
     await u.title('לאיזה סניף?');
     await u.btn('בחרו סניף').waitFor();
-  }, { reducedMotion });
+  }, { reducedMotion, viewport: { width: 430, height } });
 }
 
 await test('טוקנים: אין צבע או מידה כתובים ישירות ברכיב', async () => {

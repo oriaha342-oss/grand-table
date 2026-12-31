@@ -6,7 +6,7 @@ import './RollingMaki.css';
 // גרגירי האורז: טבעת קבועה, כדי שהסיבוב ייראה
 const GRAINS = Array.from({ length: 14 }, (_, i) => (i * 360) / 14);
 
-// סיום ההזמנה: מאקי אחד מתגלגל פעם אחת, נעצר מעל הכותרת ונשאר שם. קישוט בלבד, ולכן מוסתר מקורא מסך
+// ההזמנה נשלחה למטבח: מאקי אחד מתגלגל פעם אחת, נעצר מעל הכותרת ונשאר שם. קישוט בלבד, ולכן מוסתר מקורא מסך
 export default function RollingMaki() {
   const { reduced } = useMotion();
   const [from] = useState(() => ROLL.start(window.innerWidth));
