@@ -186,6 +186,16 @@ await test('החלקה בין קטגוריות, בלי להוסיף מנה וב�
   assert.equal(data.sushiAt, null);
 });
 
+await test('נגישות: בתצוגה מוגדלת האצבע מזיזה את המסך ולא מחליפה קטגוריה', async (page, ctx) => {
+  const u = ui(page);
+  await u.toDishes('14:00');
+  const cdp = await ctx.newCDPSession(page);
+  await cdp.send('Emulation.setPageScaleFactor', { pageScaleFactor: 2 });
+  await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(() => visualViewport.scale), 2);
+  assert.equal(await u.live.locator('.menu-section').first().evaluate((e) => getComputedStyle(e).touchAction), 'auto');
+}, {});
+
 await test('לשונית עסקיות רק בצהריים', async (page) => {
   const u = ui(page);
   const tab = () => u.live.getByRole('navigation').getByRole('button', { name: 'עסקיות' }).count();
@@ -501,6 +511,13 @@ await test('נגישות: הזמנה במקלדת, הפוקוס לא הולך ל
   assert.equal(await announced(page), '8 סועדים');
   await u.btn('להמשך').press('Enter');
   await u.title('מה תרצו להזמין?');
+  await u.live.getByRole('navigation').getByRole('button', { name: 'קינוחים' }).press('Enter');
+  await page.waitForTimeout(700);
+  assert.equal(await focused(page), 'קינוחים');
+  assert.equal(await page.evaluate(() => document.activeElement.tagName), 'H2');
+  assert.equal(await u.live.locator('.tabs [aria-current]').innerText(), 'קינוחים');
+  await key('Tab');
+  assert.equal(await page.evaluate(() => document.activeElement.closest('[data-category]').dataset.category), 'desserts');
   await u.btn('להוסיף עסקית שניצל עוף קינג סייז').press('Enter');
   await page.waitForTimeout(350);
   assert.equal(await focused(page), 'להוסיף עוד עסקית שניצל עוף קינג סייז');

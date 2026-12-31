@@ -31,7 +31,7 @@ export default function Dishes({ edit }) {
         <CategoryTabs categories={categories} active={active} onSelect={goTo} />
         {categories.map((c) => (
           <section key={c.id} className="menu-section" data-category={c.id} aria-label={c.name}>
-            <h2 className="section-title">{c.name}</h2>
+            <h2 className="section-title" tabIndex={-1} data-landing>{c.name}</h2>
             {c.note && <p className="menu-section__note">{c.note}</p>}
             {[dishesOf(c.id).filter(isFeatured), dishesOf(c.id).filter((d) => !isFeatured(d))].map((dishes, i) => dishes.length > 0 && (
               <ul key={i} className={`menu-list ${i === 0 ? 'menu-list--featured' : ''}`}>

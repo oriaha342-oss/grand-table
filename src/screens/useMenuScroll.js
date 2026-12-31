@@ -30,12 +30,14 @@ export function useMenuScroll(ids) {
     setActive(hit.dataset.category);
   };
 
-  const goTo = (id) => {
+  // במקלדת או בקורא מסך הפוקוס עובר לקטגוריה, כדי לא לעבור בדרך על כל המנות שלפניה
+  const goTo = (id, moveFocus = false) => {
     const el = body.current;
     const target = sections().find((s) => s.dataset.category === id);
     if (!target) return;
     release();
     setActive(id);
+    if (moveFocus) target.querySelector('h2').focus({ preventScroll: true });
     const top = Math.min(target.offsetTop - tabsHeight(), el.scrollHeight - el.clientHeight);
     jump.current = animate(el.scrollTop, top, {
       ...t(reduced ? 0 : DUR.jump),
@@ -51,6 +53,9 @@ export function useMenuScroll(ids) {
     const el = body.current;
     let start = null;
     let swiped = false;
+    // בתצוגה מוגדלת האצבע מזיזה את המסך, ולכן אין החלקה בין קטגוריות
+    const zoomed = () => (window.visualViewport?.scale ?? 1) > 1.01;
+    const onZoom = () => el.toggleAttribute('data-zoomed', zoomed());
     const down = (e) => {
       release();
       swiped = false;
@@ -58,7 +63,7 @@ export function useMenuScroll(ids) {
       const box = el.getBoundingClientRect();
       const fromEdge = Math.min(e.clientX - box.left, box.right - e.clientX);
       // קצה המסך שמור למחוות החזרה של הטלפון, והלשוניות נגררות בעצמן
-      if (e.isPrimary && fromEdge > SWIPE.edge && !e.target.closest('.tabs')) start = { x: e.clientX, y: e.clientY, at: e.timeStamp };
+      if (e.isPrimary && !zoomed() && fromEdge > SWIPE.edge && !e.target.closest('.tabs')) start = { x: e.clientX, y: e.clientY, at: e.timeStamp };
     };
     const up = (e) => {
       if (!start) return;
@@ -80,6 +85,7 @@ export function useMenuScroll(ids) {
       e.preventDefault();
       e.stopPropagation();
     };
+    window.visualViewport?.addEventListener('resize', onZoom);
     el.addEventListener('pointerdown', down);
     window.addEventListener('pointerup', up);
     window.addEventListener('pointercancel', cancel);
@@ -87,6 +93,7 @@ export function useMenuScroll(ids) {
     el.addEventListener('click', click, true);
     return () => {
       release();
+      window.visualViewport?.removeEventListener('resize', onZoom);
       el.removeEventListener('pointerdown', down);
       window.removeEventListener('pointerup', up);
       window.removeEventListener('pointercancel', cancel);
