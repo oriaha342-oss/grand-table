@@ -10,6 +10,7 @@ import { useApp } from '../state/AppContext.jsx';
 import { branchById, cartCount, cartTotal, DAYS, dishesOf, formatGuests, visibleCategories } from '../state/selectors.js';
 import './screens.css';
 
+const isFeatured = (dish) => dish.tags.includes('house');
 const SPY_OFFSET = 24;
 const SETTLE_MS = 120;
 
@@ -64,9 +65,11 @@ export default function Dishes({ edit }) {
           <section key={c.id} className="menu-section" data-category={c.id} aria-label={c.name}>
             <h2 className="section-title">{c.name}</h2>
             {c.note && <p className="menu-section__note">{c.note}</p>}
-            <ul>
-              {dishesOf(c.id).map((d) => <DishCard key={d.id} dish={d} qty={state.cart[d.id] ?? 0} onChange={(delta) => dispatch({ type: 'qty', id: d.id, delta })} />)}
-            </ul>
+            {[dishesOf(c.id).filter(isFeatured), dishesOf(c.id).filter((d) => !isFeatured(d))].map((dishes, i) => dishes.length > 0 && (
+              <ul key={i} className={`menu-list ${i === 0 ? 'menu-list--featured' : ''}`}>
+                {dishes.map((d) => <DishCard key={d.id} dish={d} qty={state.cart[d.id] ?? 0} onChange={(delta) => dispatch({ type: 'qty', id: d.id, delta })} />)}
+              </ul>
+            ))}
           </section>
         ))}
       </div>

@@ -1,5 +1,4 @@
 import { branchById, cartLines, cartTotal, DAYS, formatGuests } from '../state/selectors.js';
-import DishPlate from './DishPlate.jsx';
 import Price from './Price.jsx';
 import PrimaryButton from './PrimaryButton.jsx';
 import './SavedOrderCard.css';
@@ -15,7 +14,7 @@ export default function SavedOrderCard({ order, day, onChoose }) {
       <p className="saved__when">{[branchById(order.branch).name, DAYS[day].label, order.time, formatGuests(order.guests)].join(' · ')}</p>
       <ul className="saved__dishes">
         {lines.map(({ dish, qty }) => (
-          <li key={dish.id} className="saved__dish"><DishPlate dish={dish} size="sm" /><span>{dish.name}{qty > 1 && ` × ${qty}`}</span></li>
+          <li key={dish.id}>{dish.name}{qty > 1 && ` × ${qty}`}</li>
         ))}
       </ul>
       <PrimaryButton aria-label={`להזמין שוב: ${order.title}`} onClick={onChoose}>להזמין שוב</PrimaryButton>

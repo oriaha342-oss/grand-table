@@ -8,7 +8,7 @@ import { useApp } from '../state/AppContext.jsx';
 import './screens.css';
 
 export default function Confirm() {
-  const { state, dispatch, nav } = useApp();
+  const { state, nav } = useApp();
   return (
     <div className="body body--safe stack">
       <div className="hero top-safe">
@@ -18,14 +18,10 @@ export default function Confirm() {
       <TableDetails state={state}>
         <div className="row"><dt>הזמנה</dt><dd><bdi className="num">{ORDER_NUMBER}</bdi></dd></div>
       </TableDetails>
-      <InfoBanner>
-        {state.waiting
-          ? 'המנות ממתינות לכם. כשתגיעו, לחצו "שלחו למטבח".'
-          : 'המנות לא נכנסות להכנה עד שתלחצו "שלחו למטבח". לחצו כשאתם בדרך או כשהגעתם.'}
-      </InfoBanner>
+      <InfoBanner>המנות לא נכנסות להכנה עד שתלחצו "שלחו למטבח". לחצו כשאתם בדרך או כשהגעתם.</InfoBanner>
       <SendButton onSent={() => nav.replace('status', { kind: 'fade' })} />
       <p className="timing">{KITCHEN.timing}</p>
-      {!state.waiting && <SecondaryButton onClick={() => dispatch({ type: 'wait' })}>אשלח כשאגיע</SecondaryButton>}
+      <SecondaryButton onClick={() => nav.replace('waiting')}>אשלח כשאגיע</SecondaryButton>
       <p className="fine">{DISCLAIMER}</p>
     </div>
   );

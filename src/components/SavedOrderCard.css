@@ -3,5 +3,4 @@
 .saved__title { font: var(--type-card); }
 .saved__price { font: var(--type-price); }
 .saved__when { font: var(--type-secondary); color: var(--muted); }
-.saved__dishes { display: grid; gap: var(--s-2); margin-block-end: var(--s-2); }
-.saved__dish { display: flex; align-items: center; gap: var(--s-3); }
+.saved__dishes { display: grid; gap: var(--s-1); margin-block-end: var(--s-2); }

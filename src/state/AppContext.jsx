@@ -6,7 +6,7 @@ const AppContext = createContext(null);
 export const useApp = () => useContext(AppContext);
 
 // אחרי אישור ההזמנה אין חזרה לסיכום
-const LOCKED = new Set(['confirm', 'status']);
+const LOCKED = new Set(['confirm', 'waiting', 'status']);
 
 export function AppProvider({ children }) {
   const [state, dispatch] = useReducer(reducer, RESULTS_REQUESTED ? 'results' : 'home', initialState);

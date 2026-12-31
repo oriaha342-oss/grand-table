@@ -1,15 +1,20 @@
 import { m } from 'framer-motion';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ChefHat } from 'lucide-react';
 import { DUR, t, useMotion } from '../motion/config.js';
 import PrimaryButton from './PrimaryButton.jsx';
 import './SendButton.css';
 
+const GUARD_MS = 600;
+
 // הכפתור מתכווץ לעיגול, ואז מסך הסטטוס מחליף אותו
-export default function SendButton({ onSent }) {
+export default function SendButton({ onSent, label = 'שלחו למטבח' }) {
   const { reduced } = useMotion();
   const [sending, setSending] = useState(false);
-  const send = () => (reduced ? onSent() : setSending(true));
+  // לחיצה כפולה מהמסך הקודם לא תשלח בטעות
+  const shownAt = useRef(0);
+  useEffect(() => void (shownAt.current = performance.now()), []);
+  const send = () => performance.now() - shownAt.current > GUARD_MS && (reduced ? onSent() : setSending(true));
   return (
     <div className="send">
       {sending ? (
@@ -17,7 +22,7 @@ export default function SendButton({ onSent }) {
           <ChefHat size={24} strokeWidth={1.75} aria-hidden="true" />
         </m.div>
       ) : (
-        <PrimaryButton onClick={send}>שלחו למטבח</PrimaryButton>
+        <PrimaryButton onClick={send}>{label}</PrimaryButton>
       )}
     </div>
   );

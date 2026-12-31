@@ -1,7 +1,6 @@
 import { animate, m } from 'framer-motion';
 import { useLayoutEffect, useRef } from 'react';
 import AppBar from '../components/AppBar.jsx';
-import DishPlate from '../components/DishPlate.jsx';
 import LinkButton from '../components/LinkButton.jsx';
 import Price from '../components/Price.jsx';
 import PrimaryButton from '../components/PrimaryButton.jsx';
@@ -28,19 +27,16 @@ export default function Summary() {
   const list = useRef(null);
   const flight = useRef(null);
 
-  // הצלחת של הרול המומלץ עוברת מהכרטיס אל השורה החדשה ברשימה
+  // שורת הרול המומלץ עוברת מהכרטיס אל מקומה ברשימה
   useLayoutEffect(() => {
     if (!flight.current) return;
     const { id, rect } = flight.current;
     flight.current = null;
-    const plate = list.current?.querySelector(`[data-dish="${id}"] .plate`);
-    if (!plate || !rect) return;
-    const to = plate.getBoundingClientRect();
-    const zoom = to.width / plate.offsetWidth; // המסגרת במחשב עשויה להיות מוקטנת
-    const middle = (r) => [r.left + r.width / 2, r.top + r.height / 2];
-    const [fromX, fromY] = middle(rect);
-    const [toX, toY] = middle(to);
-    animate(plate, { x: [(fromX - toX) / zoom, 0], y: [(fromY - toY) / zoom, 0], scale: [rect.width / to.width, 1] }, t(DUR.fly));
+    const row = list.current?.querySelector(`[data-dish="${id}"]`);
+    if (!row || !rect) return;
+    const to = row.getBoundingClientRect();
+    const zoom = to.width / row.offsetWidth; // המסגרת במחשב עשויה להיות מוקטנת
+    animate(row, { y: [(rect.top - to.top) / zoom, 0], opacity: [0.4, 1] }, t(DUR.fly));
   }, [state.cart]);
 
   const approve = () => {
@@ -63,7 +59,6 @@ export default function Summary() {
           <ul ref={list}>
             {lines.map(({ dish, qty }) => (
               <li className="line" key={dish.id} data-dish={dish.id}>
-                <DishPlate dish={dish} size="sm" />
                 <div className="line__text">
                   <p className="line__name">{dish.name}</p>
                   <Price value={dish.price * qty} className="line__price" />

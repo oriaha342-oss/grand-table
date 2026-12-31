@@ -83,10 +83,10 @@ await test('זרימה מלאה עד הסטטוס, עם צילומי מסך', as
   await u.btn('להוסיף').click();
   const shift = await page.evaluate(async () => {
     let far = 0;
-    for (let i = 0; i < 12; i++) { await new Promise(requestAnimationFrame); const m = new DOMMatrix(getComputedStyle(document.querySelector('[data-dish="su-salmon-avocado"] .plate')).transform); far = Math.max(far, m.m42); }
+    for (let i = 0; i < 12; i++) { await new Promise(requestAnimationFrame); const m = new DOMMatrix(getComputedStyle(document.querySelector('[data-dish="su-salmon-avocado"]')).transform); far = Math.max(far, m.m42); }
     return far;
   });
-  assert.ok(shift > 40, `הצלחת לא זזה: ${shift}`);
+  assert.ok(shift > 40, `השורה לא זזה: ${shift}`);
   await u.live.getByText('נוסף: רול סלמון אבוקדו').waitFor();
   assert.match(await u.live.locator('.total').innerText(), /₪114/);
   await u.shot('4-summary-added');
@@ -98,8 +98,14 @@ await test('זרימה מלאה עד הסטטוס, עם צילומי מסך', as
   await page.waitForTimeout(400);
   await u.title('השולחן שמור');
   await u.btn('אשלח כשאגיע').click();
-  await u.live.getByText(/המנות ממתינות/).waitFor();
-  await u.btn('שלחו למטבח').click();
+  await u.btn('הגעתי, שלחו למטבח').click(); // לחיצה מיידית נחסמת
+  await u.title('השולחן מחכה לכם');
+  assert.equal(await u.btn('שלחו למטבח').count(), 0);
+  assert.equal(await u.live.getByRole('button').count(), 1);
+  await u.shot('5-waiting');
+  await page.goBack();
+  await page.waitForTimeout(300);
+  await u.btn('הגעתי, שלחו למטבח').click();
   await u.title('ההזמנה התקבלה');
   await page.waitForTimeout(8200);
   await u.title('המטבח מכין');
@@ -402,6 +408,7 @@ await test('תנועה מופחתת', async (page) => {
   await u.add('רול הבית');
   await u.toSummary();
   await u.btn('אישור הזמנה').click();
+  await page.waitForTimeout(700);
   await u.btn('שלחו למטבח').click();
   await u.title('ההזמנה התקבלה');
 }, { reducedMotion: 'reduce' });

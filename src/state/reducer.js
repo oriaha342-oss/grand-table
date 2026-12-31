@@ -17,7 +17,6 @@ export const initialState = (screen = 'home') => ({
   lostTime: null, // שעה שהתבטלה כי היא מלאה בסניף או בתאריך החדש
   fromClub: false,
   approved: false,
-  waiting: false,
   announcement: { id: 0, text: '' },
 });
 
@@ -98,8 +97,6 @@ export function reducer(state, action) {
       return { ...initialState(), stack: state.stack, transition: state.transition, announcement: state.announcement };
     case 'approve':
       return say({ ...state, approved: true }, 'השולחן שמור');
-    case 'wait':
-      return say({ ...state, waiting: true }, 'המנות ממתינות. שלחו למטבח כשתגיעו');
     case 'say':
       return say(state, action.text);
     case 'reset':

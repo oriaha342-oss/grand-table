@@ -23,4 +23,6 @@ npm test      # בונה ומריץ בדיקות זרימה ב-Chrome מותקן
 
 ## מבנה
 
+צילומי מנות אמיתיים: קובץ webp בשם המזהה של המנה בתיקייה `src/assets/dishes`, למשל `su-house.webp`.
+
 `src/data` נתונים, `src/state` מצב וניווט, `src/components` רכיבים, `src/screens` מסכים, `src/research` מדידה, `src/motion` תנועה, `src/styles/tokens.css` משתני עיצוב.

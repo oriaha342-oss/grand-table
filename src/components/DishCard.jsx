@@ -1,7 +1,7 @@
 import { AnimatePresence, m } from 'framer-motion';
 import { Plus } from 'lucide-react';
 import { DUR, useMotion } from '../motion/config.js';
-import DishPlate from './DishPlate.jsx';
+import { photoOf } from '../data/dishPhotos.js';
 import Pressable from './Pressable.jsx';
 import Price from './Price.jsx';
 import QuantityControl from './QuantityControl.jsx';
@@ -9,14 +9,14 @@ import './DishCard.css';
 
 export default function DishCard({ dish, qty, onChange }) {
   const { enter } = useMotion();
-  const featured = dish.tags.includes('house');
+  const photo = photoOf(dish.id);
   return (
-    <li className={`dish ${featured ? 'dish--featured' : ''}`}>
-      <DishPlate dish={dish} size={featured ? 'lg' : 'md'} />
+    <li className="dish">
+      {photo && <img className="dish__photo" src={photo} alt="" loading="lazy" />}
       <div className="dish__body">
         <h3 className="dish__name">
           {dish.name}
-          {featured && <span className="dish__badge">מומלץ</span>}
+          {dish.tags.includes('house') && <span className="dish__badge">מומלץ</span>}
         </h3>
         <p className="dish__desc">{dish.desc}</p>
         <div className="dish__foot">

@@ -1,5 +1,5 @@
 .tracker { padding: var(--s-5); border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-card); }
-.tracker__stage { position: relative; display: flex; gap: var(--s-4); min-block-size: var(--plate); color: var(--muted); }
+.tracker__stage { position: relative; display: flex; gap: var(--s-4); min-block-size: var(--stage-h); color: var(--muted); }
 .tracker__stage:last-child { min-block-size: 0; }
 .tracker__stage:not(:last-child)::after { content: ''; position: absolute; inset-block: var(--marker) 0; inset-inline-start: calc(var(--marker) / 2 - var(--w-line)); inline-size: var(--w-strong); background: var(--line); }
 .tracker__stage.is-done:not(:last-child)::after { background: var(--teal-700); }
