@@ -2,7 +2,7 @@
 .dates::-webkit-scrollbar { display: none; }
 .dates__chip { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; min-inline-size: var(--chip-day); min-block-size: var(--button-h); padding-inline: var(--s-4); border: var(--w-line) solid var(--line); border-radius: var(--r-pill); background: var(--surface); }
 .dates__chip:active { background: var(--teal-50); }
-.dates__chip.is-selected { background: var(--teal-700); border-color: var(--teal-700); color: var(--surface); }
+.dates__chip.is-selected { background: var(--teal-100); border-color: var(--teal-700); color: var(--teal-900); }
 .dates__label { font: var(--type-label); }
 .dates__date { font: var(--type-fine); color: var(--muted); }
-.is-selected .dates__date { color: var(--surface); }
+.is-selected .dates__date { color: var(--teal-900); }
