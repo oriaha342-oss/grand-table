@@ -53,7 +53,7 @@ export const BRANCHES = [
 
 export const CATEGORIES = [
   { id: 'sushi', name: 'סושי', icon: 'sushi', recommended: true },
-  { id: 'business', name: 'עסקיות', icon: 'business', lunchOnly: true, note: 'העסקית כוללת מנה ראשונה לבחירה. עד 15:30.' },
+  { id: 'business', name: 'עסקיות', icon: 'business', lunchOnly: true, lineNote: 'את הראשונה בוחרים בשולחן', note: 'העסקית כוללת מנה ראשונה, שבוחרים בשולחן. עד 15:30.' },
   { id: 'starters', name: 'ראשונות', icon: 'starters' },
   { id: 'mains', name: 'עיקריות', icon: 'mains' },
   { id: 'desserts', name: 'קינוחים', icon: 'desserts' },
@@ -68,11 +68,11 @@ export const DISHES = [
   { id: 'su-vegan', name: 'ויגאן רול', desc: 'טופו, אבוקדו, מלפפון, גזר וקמפיו, עם רוטב טריאקי', price: 64, category: 'sushi', tags: [] },
   { id: 'su-ninja', name: 'נינג׳ה רול', desc: 'שרימפס בטמפורה, ספייסי יוזו ואבוקדו במעטפת שרימפס, סלמון וקוויאר', price: 88, category: 'sushi', tags: [] },
 
-  { id: 'bz-burger', name: 'עסקית המבורגר 250 גרם', desc: 'בשר בקר טרי, מוגש עם צ׳יפס. כולל מנה ראשונה לבחירה', price: 98, category: 'business', tags: [] },
-  { id: 'bz-bolognese', name: 'עסקית ספגטי בולונז', desc: 'רוטב עגבניות ופרמז׳ן. כולל מנה ראשונה לבחירה', price: 110, category: 'business', tags: [] },
-  { id: 'bz-schnitzel', name: 'עסקית שניצל עוף קינג סייז', desc: 'מוגש עם צ׳יפס. כולל מנה ראשונה לבחירה', price: 115, category: 'business', tags: [] },
-  { id: 'bz-chicken', name: 'עסקית סטייק פרגית', desc: 'תפוח אדמה דרוס, בצל ועגבנייה צלויים. כולל מנה ראשונה לבחירה', price: 124, category: 'business', tags: [] },
-  { id: 'bz-salmon', name: 'עסקית פילה סלמון בטריאקי', desc: 'מוגש עם פירה. כולל מנה ראשונה לבחירה', price: 142, category: 'business', tags: [] },
+  { id: 'bz-burger', name: 'עסקית המבורגר 250 גרם', desc: 'בשר בקר טרי, מוגש עם צ׳יפס. כולל ראשונה לבחירה בשולחן', price: 98, category: 'business', tags: [] },
+  { id: 'bz-bolognese', name: 'עסקית ספגטי בולונז', desc: 'רוטב עגבניות ופרמז׳ן. כולל ראשונה לבחירה בשולחן', price: 110, category: 'business', tags: [] },
+  { id: 'bz-schnitzel', name: 'עסקית שניצל עוף קינג סייז', desc: 'מוגש עם צ׳יפס. כולל ראשונה לבחירה בשולחן', price: 115, category: 'business', tags: [] },
+  { id: 'bz-chicken', name: 'עסקית סטייק פרגית', desc: 'תפוח אדמה דרוס, בצל ועגבנייה צלויים. כולל ראשונה לבחירה בשולחן', price: 124, category: 'business', tags: [] },
+  { id: 'bz-salmon', name: 'עסקית פילה סלמון בטריאקי', desc: 'מוגש עם פירה. כולל ראשונה לבחירה בשולחן', price: 142, category: 'business', tags: [] },
 
   { id: 'st-soup', name: 'מרק יומי', desc: 'המרק של היום', price: 45, category: 'starters', tags: [] },
   { id: 'st-cigars', name: 'סיגרים מרוקאים', desc: 'טחינה ופלפל צ׳ומה', price: 56, category: 'starters', tags: [] },

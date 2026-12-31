@@ -20,6 +20,7 @@ export const TIMES = (() => {
 })();
 
 export const isLunch = (time) => Boolean(time) && time >= HOURS.lunch.from && time <= HOURS.lunch.to;
+export const categoryById = (id) => CATEGORIES.find((c) => c.id === id);
 export const isFull = (branchId, day, time) => Boolean(branchById(branchId)?.full[day ?? 0]?.includes(time));
 
 const loadedAt = new Date();

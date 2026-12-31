@@ -45,9 +45,10 @@ export default function Table({ edit }) {
       <AppBar title="מתי מגיעים?" onBack={nav.back} />
       <ProgressSteps current={1} />
       <div className="body stack" ref={body}>
+        {/* ראשון, כדי שברירת המחדל תיראה גם במסך נמוך */}
+        <GuestStepper value={state.guests} onChange={(delta) => dispatch({ type: 'guests', delta })} />
         <DateChips days={DAYS} value={state.day} onChange={(day) => dispatch({ type: 'day', day })} />
         <TimeSlotGrid groups={groups} value={state.time} onChange={(time) => dispatch({ type: 'time', time })} />
-        <GuestStepper value={state.guests} onChange={(delta) => dispatch({ type: 'guests', delta })} />
       </div>
       <BottomBar>
         {notice && <div className="footer-note">{notice}</div>}
