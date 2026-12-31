@@ -292,6 +292,43 @@ await test('רוחב 360: אין גלילה אופקית, ואזורי לחיצ�
   await check('confirm');
 }, { viewport: { width: 360, height: 640 } });
 
+for (const [w, h] of [[390, 844], [390, 664], [360, 560]]) {
+  await test(`תאריך נבחר ראשון, גובה ${h}`, async (page) => {
+    const u = ui(page);
+    await u.toTable();
+    const chip = u.live.getByRole('radio', { name: /^מחר/ });
+    // כל שטח הצ'יפ חייב להיות גלוי וניתן ללחיצה, לא רק פס דק ממנו
+    const visible = () => chip.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return [0.15, 0.5, 0.85].every((k) => el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height * k)));
+    });
+    assert.equal(await visible(), true, 'לפני בחירה');
+    const b = await chip.boundingBox();
+    await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
+    await u.btn('בחרו שעה').waitFor();
+    await u.pick(/^14:00/);
+    await page.waitForTimeout(300);
+    await u.live.locator('.body').evaluate((el) => el.scrollTo(0, 0));
+    assert.equal(await visible(), true, 'אחרי הבאנר');
+  }, { viewport: { width: w, height: h } });
+}
+
+await test('מחשב: שורת התאריכים נגררת בעכבר', async (page) => {
+  const u = ui(page);
+  await u.toTable();
+  const box = await u.live.locator('.dates').boundingBox();
+  await page.mouse.move(box.x + 40, box.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 260, box.y + 20, { steps: 8 });
+  await page.mouse.up();
+  assert.equal(await u.btn('בחרו תאריך ושעה').count(), 1, 'גרירה לא בוחרת');
+  const last = u.live.locator('.dates__chip').last();
+  const l = await last.boundingBox();
+  assert.ok(l.x >= box.x - 2, JSON.stringify(l));
+  await page.mouse.click(l.x + l.width / 2, l.y + l.height / 2);
+  await u.btn('בחרו שעה').waitFor();
+}, { viewport: { width: 1440, height: 780 }, isMobile: false, hasTouch: false });
+
 await test('תנועה מופחתת', async (page) => {
   const u = ui(page);
   await page.goto(URL_);

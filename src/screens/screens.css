@@ -1,6 +1,7 @@
 .body { flex: 1; min-block-size: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: var(--s-2) var(--gutter) var(--s-8); }
 .body--safe { padding-block-end: calc(var(--s-8) + env(safe-area-inset-bottom)); }
-.stack { display: grid; gap: var(--s-4); align-content: start; }
+/* max-content: בלי זה שורות נגללות נמחצות כשהתוכן גבוה מהמסך */
+.stack { display: grid; grid-auto-rows: max-content; gap: var(--s-4); align-content: start; }
 .stack--loose { gap: var(--s-6); }
 .section-title { margin-block-end: var(--s-2); font: var(--type-card); }
 .fine { font: var(--type-fine); text-align: center; color: var(--muted); }
