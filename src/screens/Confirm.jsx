@@ -1,21 +1,28 @@
 import Bon from '../components/Bon.jsx';
+import { useState } from 'react';
 import BottomBar from '../components/BottomBar.jsx';
 import InfoBanner from '../components/InfoBanner.jsx';
-import PrimaryButton from '../components/PrimaryButton.jsx';
+import Pressable from '../components/Pressable.jsx';
 import SealCheck from '../components/SealCheck.jsx';
-import SecondaryButton from '../components/SecondaryButton.jsx';
 import SendButton from '../components/SendButton.jsx';
 import { DISCLAIMER, KITCHEN } from '../data/menu.js';
+import { TEST_MODE } from '../research/recorder.js';
 import { useApp } from '../state/AppContext.jsx';
+import { DAYS } from '../state/selectors.js';
+import { useSendWindow } from '../state/sendWindow.js';
+import { useApproved } from '../state/useApproved.js';
 import './screens.css';
 
 export default function Confirm() {
-  const { state, nav } = useApp();
-  // בהזמנה ליום אחר ההמתנה היא הכפתור הראשי. השליחה תמיד זמינה: הלקוח קובע מתי המטבח מתחיל
-  const today = state.day === 0;
-  const Later = today ? SecondaryButton : PrimaryButton;
-  const later = <Later onClick={() => nav.replace('waiting')}>אשלח אחר כך</Later>;
-  const send = <SendButton secondary={!today} onSent={() => nav.replace('status', { kind: 'fade' })} />;
+  const { state: live, nav } = useApp();
+  const state = useApproved(live);
+  const sendWindow = useSendWindow({ ...state, date: DAYS[state.day].date });
+  // כשאפשר לשלוח, השליחה היא הכפתור הראשי. במבחן היא פתוחה תמיד, וראשית רק בהזמנה להיום
+  const sendFirst = TEST_MODE ? state.day === 0 : sendWindow === 'open';
+  // כשהשליחה נפתחת מול העיניים הצבעים מתחלפים והמקום לא, כדי שאצבע בדרך לא תפגע בכפתור השני
+  const [sendOnTop] = useState(sendFirst);
+  const later = <Pressable className={`button ${sendFirst ? 'button--secondary' : 'button--primary'}`} onClick={() => nav.replace('waiting')}>אשלח אחר כך</Pressable>;
+  const send = <SendButton sendWindow={sendWindow} secondary={!sendFirst} onSent={() => nav.replace('status', { kind: 'fade' })} />;
   return (
     <>
       <div className="body stack">
@@ -30,7 +37,7 @@ export default function Confirm() {
       </div>
       {/* שתי הבחירות תמיד על המסך, גם בהזמנה ארוכה ובטלפון קטן */}
       <BottomBar>
-        <div className="confirm-actions">{today ? <>{send}{later}</> : <>{later}{send}</>}</div>
+        <div className="confirm-actions">{sendOnTop ? <>{send}{later}</> : <>{later}{send}</>}</div>
       </BottomBar>
     </>
   );

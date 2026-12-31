@@ -12,18 +12,27 @@ mkdirSync(SHOTS, { recursive: true });
 
 const only = process.argv.slice(2);
 let failed = 0;
-async function test(name, fn, { weekday, ...opts } = {}) {
+async function test(name, fn, { weekday, at, ...opts } = {}) {
   if (only.length && !only.some((o) => name.includes(o))) return;
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, permissions: ['clipboard-read', 'clipboard-write'], ...opts });
   // העסקיות תלויות ביום בשבוע: בבדיקות היום הוא תמיד יום ראשון, אלא אם נאמר אחרת
-  await ctx.addInitScript((weekday) => {
+  // at קובע את השעה, ו-window.jump מקפיץ את השעון קדימה
+  await ctx.addInitScript(([weekday, at]) => {
     const Real = Date;
-    const shift = ((weekday - new Real().getDay() + 7) % 7) * 864e5;
+    const start = new Real(Real.now() + ((weekday - new Real().getDay() + 7) % 7) * 864e5);
+    if (at) start.setHours(...at.split(':').map(Number));
+    const KEY = 'flow:shift';
+    let shift = Number(localStorage.getItem(KEY) ?? start.getTime() - Real.now());
+    window.jump = (ms) => {
+      shift += ms;
+      localStorage.setItem(KEY, shift);
+      document.dispatchEvent(new Event('visibilitychange'));
+    };
     window.Date = class extends Real {
       constructor(...a) { if (a.length) super(...a); else super(Real.now() + shift); }
       static now() { return Real.now() + shift; }
     };
-  }, weekday ?? 0);
+  }, [weekday ?? 0, at]);
   const page = await ctx.newPage();
   page.setDefaultTimeout(6000);
   const errors = [];
@@ -59,7 +68,7 @@ const ui = (page) => {
 
 await test('זרימה מלאה עד הסטטוס, עם צילומי מסך', async (page) => {
   const u = ui(page);
-  await page.goto(URL_);
+  await page.goto(`${URL_}?test=1`);
   await u.shot('0-home');
   await u.btn('בואו נתחיל').click();
   await u.title('לאיזה סניף?');
@@ -138,6 +147,7 @@ await test('זרימה מלאה עד הסטטוס, עם צילומי מסך', as
 
 await test('הזמנה להיום: אפשר לשלוח מיד למטבח', async (page) => {
   const u = ui(page);
+  u.url = `${URL_}?test=1`;
   await u.toTable();
   await u.pick(/^היום/);
   await u.pick(/^14:00/);
@@ -158,6 +168,7 @@ await test('הזמנה להיום: אפשר לשלוח מיד למטבח', async
 
 await test('הזמנה למחר: גם שליחה מיידית זמינה', async (page) => {
   const u = ui(page);
+  u.url = `${URL_}?test=1`;
   await u.toDishes();
   await u.add('מאקי סלמון');
   await u.toSummary();
@@ -417,15 +428,28 @@ await test('מצב מחקר: רישום, תוצאות, העתקה ואיפוס',
   assert.equal(stored.branchAt, null);
 });
 
+const shape = async (u, name) => [await u.btn(name).getAttribute('aria-disabled'), /button--primary/.test(await u.btn(name).getAttribute('class'))];
+const HINT = 'אפשר לשלוח החל משעה לפני ההזמנה';
+const orderKey = (page, key = 'grand-table:order') => page.evaluate((k) => JSON.parse(localStorage.getItem(k)), key);
+
 for (const club of [false, true]) {
-  await test(`רענון: ההזמנה הממתינה חוזרת, ואחרי השליחה מתחילים מחדש${club ? ', חבר מועדון' : ''}`, async (page) => {
+  await test(`הזמנה קרובה: מחכה עד המועד, נפתחת שעה לפני ונשלחת${club ? ', מהמועדון' : ', מהפתיחה'}`, async (page) => {
     const u = ui(page);
-    if (club) {
-      await page.goto(URL_);
+    const login = async () => {
       await u.btn('חברי מועדון: הזמנה מהירה').click();
       await u.live.getByRole('textbox').fill('0500000001');
       await u.btn('כניסה').click();
+      await u.title('שלום, שליו');
+    };
+    if (club) {
+      await page.goto(URL_);
+      await login();
       await u.btn('להזמין שוב: צהריים ברגוע').click();
+      await u.title('בדקו שהכול נכון');
+      await u.live.getByRole('button', { name: /שינוי תאריך/ }).click();
+      await u.title('מתי מגיעים?');
+      await u.pick(/^מחר/);
+      await u.btn('להמשך').click();
       await u.title('בדקו שהכול נכון');
     } else {
       await u.toDishes();
@@ -434,43 +458,253 @@ for (const club of [false, true]) {
     }
     await u.btn('אישור הזמנה').click();
     await u.title('השולחן שמור');
-    await page.reload();
+    await u.live.getByText(HINT).waitFor();
+    assert.deepEqual(await shape(u, 'שלחו למטבח'), ['true', false]);
+    assert.deepEqual(await shape(u, 'אשלח אחר כך'), [null, true]);
+    assert.doesNotMatch(await u.live.innerText(), /תזכורת/);
+    await page.waitForTimeout(700);
+    await u.btn('שלחו למטבח').click({ force: true });
+    await page.waitForTimeout(600);
     await u.title('השולחן שמור');
-    await u.live.getByText('רמת אביב').waitFor();
-    await u.live.getByText('14:00').waitFor();
+    await u.shot('9-confirm-early');
     await u.btn('אשלח אחר כך').click();
     await u.title('ההזמנה שמורה');
-    const before = await u.live.innerText();
+    await u.live.getByText('ההזמנה תחכה לכם במסך הפתיחה, בטלפון הזה.').waitFor();
+    assert.deepEqual(await shape(u, 'שלחו למטבח'), ['true', false]);
+    await u.shot('9-waiting-early');
+    await u.btn('למסך הראשי').click();
+    await u.btn('להזמנה חדשה').waitFor();
+    assert.doesNotMatch(JSON.stringify(await orderKey(page)), /0500000001|shalev|שליו/);
     await page.reload();
+    const card = u.live.locator('.upcoming');
+    await card.getByText('מחר, 14:00').waitFor();
+    assert.match(await card.innerText(), new RegExp(`רמת אביב · ${club ? '2 מנות' : 'מנה אחת'}`));
+    await u.shot('9-home-early');
+    // פתיחה מהכרטיס, וחזרה גם בדפדפן
+    await u.btn('פרטים ושינוי ההזמנה').click();
     await u.title('ההזמנה שמורה');
-    assert.equal(await u.live.innerText(), before);
-    assert.doesNotMatch(await page.evaluate(() => JSON.stringify(localStorage)), /0500000001|shalev|שליו/);
     await page.goBack();
-    await page.waitForTimeout(400);
+    await u.btn('להזמנה חדשה').waitFor();
+    await u.settle();
+    await u.btn('פרטים ושינוי ההזמנה').click();
     await u.title('ההזמנה שמורה');
+    await u.btn('חזרה').click();
+    await u.btn('להזמנה חדשה').waitFor();
+    await u.settle();
+    if (club) {
+      await login();
+      await card.waitFor();
+      await u.shot('9-club-early');
+    }
+    // למחרת, 12:59:57: הלשונית שנשארה פתוחה מתעדכנת ל"היום", והשליחה נפתחת לבד
+    await page.evaluate(() => { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(12, 59, 55, 0); window.jump(d.getTime() - Date.now()); });
+    await page.waitForTimeout(700);
+    if (club) await login();
+    await card.getByText('היום, 14:00').waitFor();
+    assert.deepEqual(await shape(u, 'שלחו למטבח'), ['true', false]);
+    await page.waitForFunction(() => document.querySelector('main:not([inert]) .upcoming .button').className.includes('button--primary'), null, { timeout: 9000 });
+    assert.deepEqual(await shape(u, 'שלחו למטבח'), [null, true]);
+    assert.equal(await u.live.getByText(HINT).count(), 0);
+    if (!club) assert.deepEqual(await shape(u, 'להזמנה חדשה'), [null, false]);
+    await u.shot(club ? '9-club-open' : '9-home-open');
     await page.waitForTimeout(700);
     await u.btn('שלחו למטבח').click();
     await u.title('המטבח קיבל את ההזמנה');
+    assert.equal(await orderKey(page), null);
+    await u.btn('ביטול השליחה').click();
+    await u.title('ההזמנה שמורה');
+    assert.deepEqual(await shape(u, 'שלחו למטבח'), [null, true]);
+    assert.equal((await orderKey(page)).time, '14:00');
+    await page.waitForTimeout(700);
+    await u.btn('שלחו למטבח').click();
+    await u.title('המטבח קיבל את ההזמנה');
+    await page.waitForTimeout(700);
+    await u.btn('חזרה למסך הראשי').click();
+    await u.btn('בואו נתחיל').waitFor();
     await page.reload();
     await u.btn('בואו נתחיל').waitFor();
-  });
+    assert.equal(await card.count(), 0);
+  }, { at: '10:00', viewport: { width: 430, height: 739 } });
 }
 
-await test('רענון: ההזמנה פגה למבקר אחרי חצי שעה, ולא עוברת בין מבחן להדגמה', async (page) => {
+await test('שליחה: נפתחת לבד במסך האישור, בלי להזיז כפתורים', async (page) => {
   const u = ui(page);
+  await u.toTable();
+  await u.pick(/^היום/);
+  await u.pick(/^14:00/);
+  await u.btn('להמשך').click();
+  await u.title('מה תרצו להזמין?');
+  await u.add('מאקי סלמון');
+  await u.toSummary();
+  await u.btn('אישור הזמנה').click();
+  await u.title('השולחן שמור');
+  assert.deepEqual(await shape(u, 'שלחו למטבח'), ['true', false]);
+  const y = async (n) => Math.round((await u.btn(n).boundingBox()).y);
+  assert.ok(await y('אשלח אחר כך') < await y('שלחו למטבח'));
+  await u.btn('אשלח אחר כך').focus();
+  await page.evaluate(() => { const d = new Date(); d.setHours(12, 59, 58, 0); window.jump(d.getTime() - Date.now()); });
+  assert.deepEqual(await shape(u, 'שלחו למטבח'), ['true', false]);
+  await page.waitForFunction(() => /button--primary/.test([...document.querySelectorAll('main:not([inert]) button')].find((b) => b.innerText === 'שלחו למטבח').className), null, { timeout: 6000 });
+  assert.deepEqual(await shape(u, 'אשלח אחר כך'), [null, false]);
+  assert.ok(await y('אשלח אחר כך') < await y('שלחו למטבח'), 'הסדר לא מתחלף מתחת לאצבע');
+  assert.equal(await page.evaluate(() => document.activeElement.innerText), 'אשלח אחר כך');
+  await page.locator('[role=status], [aria-live]').getByText('אפשר לשלוח למטבח').first().waitFor({ state: 'attached' });
+  await page.waitForTimeout(700);
+  await u.btn('שלחו למטבח').click();
+  await u.title('המטבח קיבל את ההזמנה');
+}, { at: '11:00' });
+
+await test('שליחה: הזמנה לעוד פחות משעה פתוחה מיד, ופגה שעתיים אחרי המועד', async (page) => {
+  const u = ui(page);
+  const order = async () => {
+    await u.pick(/^היום/);
+    await u.pick(/^14:00/);
+    await u.btn('להמשך').click();
+    await u.title('מה תרצו להזמין?');
+    await u.add('מאקי סלמון');
+    await u.toSummary();
+    await u.btn('אישור הזמנה').click();
+    await u.title('השולחן שמור');
+  };
+  await u.toTable();
+  await order();
+  assert.deepEqual(await shape(u, 'שלחו למטבח'), [null, true]);
+  await u.shot('9-confirm-open');
+  await u.btn('אשלח אחר כך').click();
+  await u.title('ההזמנה שמורה');
+  await u.shot('9-waiting-open');
+  // 15:59 עוד אפשר, 16:00 כבר לא
+  const to = (h, m) => page.evaluate(([h, m]) => { const d = new Date(); d.setHours(h, m, 0, 0); window.jump(d.getTime() - Date.now()); }, [h, m]);
+  await to(15, 59);
+  await page.waitForTimeout(200);
+  assert.deepEqual(await shape(u, 'שלחו למטבח'), [null, true]);
+  await to(16, 1);
+  await u.live.getByText('מועד ההזמנה עבר').waitFor();
+  assert.deepEqual(await shape(u, 'שלחו למטבח'), ['true', false]);
+  await u.btn('למסך הראשי').click();
+  await u.btn('בואו נתחיל').waitFor();
+  await page.reload();
+  await u.btn('בואו נתחיל').waitFor();
+  assert.equal(await orderKey(page), null);
+  // הזמנה לשעה שכבר עברה היום לא נולדת פגה
+  await u.toTable();
+  await order();
+  assert.deepEqual(await shape(u, 'שלחו למטבח'), [null, true]);
+}, { at: '13:20' });
+
+await test('הזמנה קרובה: הזמנה חדשה לא נתקעת בישנה, והחלפה וביטול אומרים מה קורה', async (page) => {
+  const u = ui(page);
+  await u.toDishes();
+  await u.add('מאקי סלמון');
+  await u.toSummary();
+  assert.equal(await u.live.getByText('יש לכם כבר הזמנה שמורה').count(), 0);
+  await u.btn('אישור הזמנה').click();
+  await u.title('השולחן שמור');
+  await page.reload();
+  // הזמנה חדשה מתחילה ריקה, והטיוטה שלה שורדת הצצה בשמורה
+  await u.btn('להזמנה חדשה').click();
+  await u.title('לאיזה סניף?');
+  await u.btn('בחרו סניף').waitFor();
+  await u.pick(/רמת אביב/);
+  await u.btn('להמשך').click();
+  await u.title('מתי מגיעים?');
+  await u.pick(/^מחר/);
+  await u.pick(/^18:00/);
+  await u.btn('להמשך').click();
+  await u.title('מה תרצו להזמין?');
+  await u.add('גרנד רול');
+  for (const t of ['מתי מגיעים?', 'לאיזה סניף?']) { await page.goBack(); await u.title(t); }
+  await page.goBack();
+  await u.btn('להזמנה חדשה').waitFor();
+  await u.settle();
+  await u.btn('פרטים ושינוי ההזמנה').click();
+  await u.title('ההזמנה שמורה');
+  await u.live.getByText('מאקי סלמון').waitFor();
+  await u.btn('חזרה').click();
+  await u.btn('להזמנה חדשה').waitFor();
+  await u.settle();
+  assert.equal((await orderKey(page)).time, '14:00');
+  await u.btn('להזמנה חדשה').click();
+  for (const t of ['לאיזה סניף?', 'מתי מגיעים?']) { await u.title(t); await u.btn('להמשך').click(); }
+  await u.title('מה תרצו להזמין?');
+  await u.toSummary();
+  await u.live.getByText('גרנד רול').first().waitFor();
+  await u.live.getByText('יש לכם כבר הזמנה שמורה: מחר, 14:00, רמת אביב. האישור יחליף אותה בהזמנה הזאת.').waitFor();
+  await u.live.locator('.body').evaluate((e) => e.scrollTo(0, 9999));
+  await u.shot('9-replace');
+  await u.btn('אישור הזמנה').click();
+  await u.title('השולחן שמור');
+  assert.equal((await orderKey(page)).time, '18:00');
+  await page.reload();
+  // שינוי וביטול מהכרטיס
+  await u.btn('פרטים ושינוי ההזמנה').click();
+  await u.title('ההזמנה שמורה');
+  await u.btn('שינוי ההזמנה').click();
+  await u.title('שינוי ההזמנה');
+  assert.equal(await u.live.getByText('יש לכם כבר הזמנה שמורה').count(), 0);
+  await u.live.getByLabel('הערה למטבח, לא חובה').fill('בלי שרימפס');
+  await u.btn('שמירת השינויים').click();
+  await u.title('ההזמנה שמורה');
+  await u.btn('חזרה').click();
+  await u.btn('להזמנה חדשה').waitFor();
+  await u.settle();
+  assert.equal((await orderKey(page)).note, 'בלי שרימפס');
+  await u.btn('פרטים ושינוי ההזמנה').click();
+  await u.title('ההזמנה שמורה');
+  await u.btn('ביטול ההזמנה').click();
+  await u.btn('כן, לבטל').click();
+  await u.btn('בואו נתחיל').waitFor();
+  assert.equal(await orderKey(page), null);
+}, { at: '10:00' });
+
+await test('הדגמה: השליחה פתוחה בכל שעה, והזמנה לא עוברת בין המצבים', async (page) => {
+  const u = ui(page);
+  u.url = `${URL_}?demo=1`;
   await u.toDishes();
   await u.add('מאקי סלמון');
   await u.toSummary();
   await u.btn('אישור הזמנה').click();
   await u.title('השולחן שמור');
-  await page.goto(`${URL_}?test=1`);
-  await u.btn('בואו נתחיל').waitFor();
-  await page.goto(URL_);
-  await u.title('השולחן שמור');
-  await page.evaluate(() => { const k = 'grand-table:order'; const o = JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify({ ...o, savedAt: o.savedAt - 31 * 60000 })); });
-  await page.reload();
-  await u.btn('בואו נתחיל').waitFor();
-});
+  assert.deepEqual(await shape(u, 'שלחו למטבח'), [null, true]);
+  for (const q of ['', '?test=1']) {
+    await page.goto(URL_ + q);
+    await u.btn('בואו נתחיל').waitFor();
+    assert.equal(await u.live.locator('.upcoming').count(), 0);
+  }
+  await page.goto(u.url);
+  await u.live.locator('.upcoming').waitFor();
+  await page.waitForTimeout(700);
+  await u.btn('שלחו למטבח').click();
+  await u.live.locator('.maki__piece').waitFor();
+  await u.title('המטבח קיבל את ההזמנה');
+  // רק הביקור במצב מבחן נרשם, ולא ההדגמה
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('grand-table:research')).screens.map((x) => x.screen)), ['home']);
+}, { at: '03:00' });
+
+for (const [width, height] of [[430, 932], [390, 664], [375, 553], [360, 640]]) {
+  await test(`הזמנה קרובה: הכול נגיש במסך ${width} על ${height}`, async (page) => {
+    const u = ui(page);
+    await u.toDishes();
+    await u.add('מאקי סלמון');
+    await u.toSummary();
+    await u.btn('אישור הזמנה').click();
+    await u.title('השולחן שמור');
+    const send = await u.btn('שלחו למטבח').boundingBox();
+    assert.ok(send.y + send.height <= height);
+    await page.reload();
+    await u.live.locator('.upcoming').waitFor();
+    await u.shot(`9-home-${width}-${height}`);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+    for (const b of await u.live.getByRole('button').all()) {
+      await b.scrollIntoViewIfNeeded();
+      const r = await b.boundingBox();
+      assert.ok(r.height >= 44 && r.width >= 44 && r.y >= 0 && r.y + r.height <= height, JSON.stringify(r));
+    }
+    // שום דבר לא נערם על הלוגו או על הסיסמה
+    const boxes = await u.live.evaluate((l) => ['.home__brand', '.home__tagline', '.home__actions'].map((q) => l.querySelector(q).getBoundingClientRect()).map((r) => [r.top, r.bottom]));
+    assert.ok(boxes[0][1] <= boxes[1][0] && boxes[1][1] + 12 <= boxes[2][0], JSON.stringify(boxes));
+  }, { at: '10:00', viewport: { width, height } });
+}
 
 await test('רענון: מדידות המבחן נשמרות, ומשתתף חדש מתחיל ריק', async (page) => {
   const u = ui(page);
@@ -877,6 +1111,7 @@ await test('תנועה מופחתת', async (page) => {
     return [...new Set(out)];
   });
   assert.deepEqual(seen.filter((x) => x !== 'none' && x !== 'matrix(1, 0, 0, 1, 0, 0)'), []);
+  u.url = `${URL_}?demo=1`;
   await u.toDishes();
   await u.add('גרנד רול');
   await u.toSummary();
@@ -1094,7 +1329,7 @@ for (const height of [932, 739]) {
   }, { weekday: 4, viewport: { width: 430, height } });
 }
 
-for (const [reducedMotion, height, query, wait] of [['no-preference', 932, '?test=1', false], ['no-preference', 739, '', true], ['reduce', 739, '?test=1', true], ['reduce', 932, '', false]]) {
+for (const [reducedMotion, height, query, wait] of [['no-preference', 932, '?test=1', false], ['no-preference', 739, '?demo=1', true], ['reduce', 739, '?test=1', true], ['reduce', 932, '?demo=1', false]]) {
   await test(`אחרי השליחה: מאקי מתגלגל פעם אחת, וכפתור חזרה מיד (${reducedMotion}, ${height}${query}, ${wait ? 'המתנה' : 'מיד'})`, async (page) => {
     const u = ui(page);
     u.url = URL_ + query;
@@ -1137,10 +1372,11 @@ for (const [reducedMotion, height, query, wait] of [['no-preference', 932, '?tes
         assert.equal(await u.live.locator('.maki__piece').evaluate((e) => e.mark), true);
       }
     }
-    const before = query && await data();
+    const recorded = query === '?test=1';
+    const before = recorded && await data();
     await u.btn('חזרה למסך הראשי').click();
     await u.btn('בואו נתחיל').waitFor();
-    if (query) {
+    if (recorded) {
       const after = await data();
       for (const k of ['startedAt', 'branchAt', 'approvedAt', 'dishesAt', 'sushiAt', 'rec', 'backs']) assert.deepEqual(after[k], before[k], k);
       assert.deepEqual(after.screens.map((s) => s.screen), before.screens.map((s) => s.screen));
@@ -1154,7 +1390,7 @@ for (const [reducedMotion, height, query, wait] of [['no-preference', 932, '?tes
       // יציאה מוקדמת: שום שלב לא ממשיך ברקע
       await page.waitForTimeout(8500);
       assert.doesNotMatch(await page.locator('body').innerText(), /המטבח מכין|מוכן להגשה/);
-      if (query) assert.equal((await data()).screens.at(-1).screen, 'status');
+      if (recorded) assert.equal((await data()).screens.at(-1).screen, 'status');
     }
     await u.btn('בואו נתחיל').click();
     await u.title('לאיזה סניף?');

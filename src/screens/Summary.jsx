@@ -1,6 +1,7 @@
 import { animate, m } from 'framer-motion';
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import AppBar from '../components/AppBar.jsx';
+import InfoBanner from '../components/InfoBanner.jsx';
 import LinkButton from '../components/LinkButton.jsx';
 import NoteField from '../components/NoteField.jsx';
 import Price from '../components/Price.jsx';
@@ -12,12 +13,14 @@ import SecondaryButton from '../components/SecondaryButton.jsx';
 import TableDetails from '../components/TableDetails.jsx';
 import { ALLERGENS } from '../data/menu.js';
 import { BUMP, DUR, t, useMotion } from '../motion/config.js';
+import { useUpcoming } from '../state/useUpcoming.js';
 import { useApp } from '../state/AppContext.jsx';
-import { cartLines, cartTotal, categoryById, missingForTable, recommendationOf } from '../state/selectors.js';
+import { branchById, cartLines, cartTotal, categoryById, DAYS, missingForTable, recommendationOf } from '../state/selectors.js';
 import './screens.css';
 
 export default function Summary({ edit }) {
   const { state, dispatch, nav } = useApp();
+  const { order: saved } = useUpcoming();
   const lines = cartLines(state.cart);
   const rec = recommendationOf(state);
   const missing = lines.length === 0 ? 'בחרו לפחות מנה אחת' : missingForTable(state);
@@ -55,7 +58,7 @@ export default function Summary({ edit }) {
 
   const approve = () => {
     if (edit) return nav.replace('waiting', { kind: 'back' });
-    dispatch({ type: 'approve' });
+    dispatch({ type: 'approve', at: Date.now() });
     nav.push('confirm');
   };
   return (
@@ -101,6 +104,8 @@ export default function Summary({ edit }) {
         <p className="total"><span>סה״כ</span>
           <m.span key={total} initial={false} animate={reduced ? undefined : { scale: BUMP }} transition={t(DUR.add)}><Price value={total} /></m.span>
         </p>
+        {/* בטלפון נשמרת הזמנה אחת */}
+        {!edit && saved && <InfoBanner tone="calm">{`יש לכם כבר הזמנה שמורה: ${DAYS.find((d) => d.date === saved.date).label}, ${saved.time}, ${branchById(saved.branch).name}. האישור יחליף אותה בהזמנה הזאת.`}</InfoBanner>}
         <PrimaryButton disabled={Boolean(missing)} onClick={approve}>{missing ?? (edit ? 'שמירת השינויים' : 'אישור הזמנה')}</PrimaryButton>
       </div>
     </>

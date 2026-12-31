@@ -1,14 +1,11 @@
-import { useRef } from 'react';
 import { ORDER_NUMBER } from '../data/menu.js';
 import { branchById, cartLines, cartTotal, DAYS, formatGuests } from '../state/selectors.js';
+import { useApproved } from '../state/useApproved.js';
 import Price from './Price.jsx';
 import './Bon.css';
 
 export default function Bon({ state: live }) {
-  // בחזרה לפתיחה ההזמנה מתאפסת בזמן שהמסך הזה עוד נמוג: הבון ממשיך להציג את מה שהיה בו
-  const shown = useRef(live);
-  if (live.approved) shown.current = live;
-  const state = shown.current;
+  const state = useApproved(live);
   return (
     <section className="bon" aria-label="ההזמנה שלכם">
       <div className="bon__paper">

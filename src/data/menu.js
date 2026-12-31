@@ -7,6 +7,9 @@ export const ORDER_NUMBER = 'GT-2481';
 export const TABLE_NUMBER = 12;
 export const KITCHEN = { estimate: 'כ-12 דקות', timing: 'ההכנה לוקחת כ-12 דקות.', stageMs: 8000 };
 
+// דקות סביב שעת ההזמנה שבהן אפשר לשלוח למטבח
+export const SEND_WINDOW = { before: 60, after: 120 };
+
 export const HOURS = {
   open: '12:30',
   close: '22:00',
