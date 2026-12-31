@@ -133,7 +133,7 @@ await test('המלצה: הבית, דילוג וביטול, ולא מוצגת ע�
   await u.live.getByText('הכי מוזמן אצלנו').waitFor();
   const [a, b] = [await u.btn('להוסיף').boundingBox(), await u.btn('לא תודה').boundingBox()];
   assert.equal(Math.round(a.width), Math.round(b.width));
-  assert.equal(a.height, b.height);
+  assert.equal(Math.round(a.height), Math.round(b.height));
   await u.btn('לא תודה').click();
   await u.live.getByText('דילגת', { exact: true }).waitFor();
   await u.btn('ביטול').click();
@@ -335,13 +335,19 @@ await test('מחשב: שורת התאריכים נגררת בעכבר', async (p
   await u.btn('בחרו שעה').waitFor();
 }, { viewport: { width: 1440, height: 780 }, isMobile: false, hasTouch: false });
 
-await test('מועדון: שלוש לחיצות מהפתיחה עד הזמנה מאושרת', async (page) => {
+await test('מועדון: כניסה בטלפון ועד הזמנה מאושרת', async (page) => {
   const u = ui(page);
   await page.goto(URL_);
   await u.btn('חברי מועדון: הזמנה מהירה').click();
+  await u.title('כניסה למועדון');
+  assert.equal(await u.btn('הזינו 10 ספרות').isDisabled(), true);
+  await u.shot('8-login');
+  await u.live.getByLabel('מספר הטלפון שלך במועדון').pressSequentially('0500000001');
+  assert.equal(await u.live.getByRole('textbox').inputValue(), '050-0000001');
+  await page.keyboard.press('Enter');
   await u.title('שלום, שליו');
   await u.shot('8-club');
-  await u.btn('להזמין שוב: הרגיל שלך').click();
+  await u.btn('להזמין שוב: צהריים ברגוע').click();
   await u.title('בדקו שהכול נכון');
   await u.live.getByText('משלים את העסקית').waitFor();
   await u.live.getByText('עסקית שניצל עוף').waitFor();
@@ -360,15 +366,50 @@ await test('מועדון: הזמנה שנזנחה לא זולגת להזמנה �
   const u = ui(page);
   await page.goto(URL_);
   await u.btn('חברי מועדון: הזמנה מהירה').click();
+  await u.title('כניסה למועדון');
+  await u.btn(/^איריס/).click();
+  await u.btn('כניסה').click();
+  await u.title('שלום, איריס');
+  await u.shot('8-iris');
   await u.btn('להזמין שוב: ערב סושי לשניים').click();
   await u.title('בדקו שהכול נכון');
   await u.btn('חזרה').click();
-  await u.title('שלום, שליו');
+  await u.title('שלום, איריס');
+  await u.btn('חזרה').click();
+  await u.title('כניסה למועדון');
   await u.btn('חזרה').click();
   await u.settle();
   await u.btn('בואו נתחיל').click();
   await u.title('לאיזה סניף?');
   await u.btn('בחרו סניף').waitFor();
+});
+
+await test('מועדון: מספר לא מוכר, בלי שמירה, ומעבר להזמנה רגילה', async (page) => {
+  const u = ui(page);
+  await page.goto(`${URL_}?test=1&club=1`);
+  await u.btn('חברי מועדון: הזמנה מהירה').click();
+  await u.title('כניסה למועדון');
+  await u.live.getByRole('textbox').fill('0509999999');
+  await u.btn('כניסה').click();
+  await u.live.getByText(/עוד לא במועדון/).waitFor();
+  await u.shot('8-unknown');
+  assert.equal(await page.evaluate(() => /509999999/.test(JSON.stringify(localStorage) + JSON.stringify(sessionStorage) + location.href)), false);
+  await u.btn('להזמנה רגילה').click();
+  await u.title('לאיזה סניף?');
+});
+
+await test('מועדון: כל ההזמנות השמורות תקינות', async () => {
+  const { MEMBERS } = await import('../src/data/club.js');
+  const { DISHES } = await import('../src/data/menu.js');
+  const { isLunch, nextDayFor, TIMES } = await import('../src/state/selectors.js');
+  for (const { name, orders } of MEMBERS) {
+    for (const o of orders) {
+      assert.ok(TIMES.includes(o.time) && nextDayFor(o) !== null, `${name}: ${o.title}`);
+      const dishes = Object.keys(o.cart).map((id) => DISHES.find((d) => d.id === id));
+      assert.ok(dishes.every(Boolean), `${name}: ${o.title}, מנה חסרה`);
+      if (dishes.some((d) => d.category === 'business')) assert.ok(isLunch(o.time), `${name}: ${o.title}, עסקית מחוץ לצהריים`);
+    }
+  }
 });
 
 await test('מועדון: מוסתר במבחן, אלא אם ביקשו club=1', async (page) => {

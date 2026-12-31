@@ -15,6 +15,7 @@ export const initialState = (screen = 'home') => ({
   rec: { decision: null, title: null, dishId: null },
   heldLunch: null, // עסקיות שהוסרו במעבר לשעה מחוץ לצהריים
   lostTime: null, // שעה שהתבטלה כי היא מלאה בסניף או בתאריך החדש
+  member: null,
   fromClub: false,
   approved: false,
   announcement: { id: 0, text: '' },
@@ -88,6 +89,8 @@ export function reducer(state, action) {
       const next = { ...state, rec: { decision: null, title: null, dishId: null } };
       return state.rec.decision === 'added' ? changeQty(next, state.rec.dishId, -1) : next;
     }
+    case 'member':
+      return { ...state, member: action.id };
     case 'load-order': {
       const { branch, time, guests, cart } = action.order;
       const { rec, heldLunch, lostTime } = initialState();
