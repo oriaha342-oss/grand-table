@@ -16,6 +16,8 @@
   text-align: start;
 }
 .branch:active { background: var(--teal-50); }
+/* הילה לבנה מאחורי מסגרת הפוקוס, כי היא יושבת על צילום. נראית רק במקלדת */
+.branch:focus-visible { box-shadow: 0 0 0 calc(3 * var(--w-strong)) var(--surface); }
 .branch.is-selected { border-color: var(--teal-700); }
 .branch__name { font: var(--type-card); }
 .branch__location { display: flex; align-items: center; gap: var(--s-1); font: var(--type-secondary); color: var(--muted); }
