@@ -5,7 +5,7 @@ export const BRAND = ['גרנד קפה', 'טורקיז'];
 export const DISCLAIMER = 'פרוטוטייפ אקדמי · ההזמנה אינה אמיתית';
 export const ORDER_NUMBER = 'GT-2481';
 export const TABLE_NUMBER = 12;
-export const KITCHEN = { estimate: 'כ-12 דקות', timing: 'ההכנה לוקחת כ-12 דקות. שלחו כשאתם במרחק הזה מהשולחן.', stageMs: 8000 };
+export const KITCHEN = { estimate: 'כ-12 דקות', timing: 'ההכנה לוקחת כ-12 דקות.', stageMs: 8000 };
 
 export const HOURS = {
   open: '12:00',

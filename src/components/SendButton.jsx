@@ -9,7 +9,7 @@ import './SendButton.css';
 const GUARD_MS = 600;
 
 // הכפתור מתכווץ לעיגול, ואז מסך הסטטוס מחליף אותו
-export default function SendButton({ onSent, label = 'שלחו למטבח', secondary = false }) {
+export default function SendButton({ onSent, secondary = false }) {
   const { reduced } = useMotion();
   const Button = secondary ? SecondaryButton : PrimaryButton;
   const [sending, setSending] = useState(false);
@@ -24,7 +24,7 @@ export default function SendButton({ onSent, label = 'שלחו למטבח', seco
           <ChefHat size={24} strokeWidth={1.75} aria-hidden="true" />
         </m.div>
       ) : (
-        <Button onClick={send}>{label}</Button>
+        <Button onClick={send}>שלחו למטבח</Button>
       )}
     </div>
   );

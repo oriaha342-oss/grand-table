@@ -26,7 +26,7 @@ export const currentEntry = (state) => state.stack[state.stack.length - 1];
 const say = (state, text) => ({ ...state, announcement: { id: state.announcement.id + 1, text } });
 
 export const LUNCH_NOTE = 'עסקיות זמינות בשעה הזו';
-export const lostTimeText = (time) => `${time} כבר מלא. בחרו שעה אחרת.`;
+export const lostTimeText = (time) => `השעה ${time} מלאה בסניף או בתאריך החדש. בחרו שעה אחרת.`;
 
 const setQty = (cart, id, qty) => {
   const next = { ...cart };
@@ -39,7 +39,7 @@ const businessIn = (cart) => Object.fromEntries(Object.entries(cart).filter(([id
 
 function applyTime(state, time) {
   const next = { ...state, time, lostTime: null };
-  if (isLunch(time)) return state.heldLunch ? say({ ...next, cart: { ...state.cart, ...state.heldLunch.items }, heldLunch: null }, 'העסקיות הוחזרו לסל') : isLunch(state.time) ? next : say(next, LUNCH_NOTE);
+  if (isLunch(time)) return state.heldLunch ? say({ ...next, cart: { ...state.cart, ...state.heldLunch.items }, heldLunch: null }, 'העסקיות הוחזרו להזמנה') : isLunch(state.time) ? next : say(next, LUNCH_NOTE);
   const items = businessIn(state.cart);
   if (Object.keys(items).length === 0) return next;
   const cart = Object.fromEntries(Object.entries(state.cart).filter(([id]) => !items[id]));
@@ -56,8 +56,8 @@ function changeQty(state, id, delta) {
   let next = { ...state, cart: setQty(state.cart, id, qty) };
   // הסרה ידנית של הרול המומלץ שקולה לוויתור עליו
   if (qty === 0 && state.rec.decision === 'added' && state.rec.dishId === id) next = { ...next, rec: { ...state.rec, decision: 'skipped' } };
-  if (qty === 0) return say(next, `${dish.name} הוסר מהסל`);
-  return say(next, delta > 0 && qty === 1 ? `${dish.name} נוסף לסל` : `${dish.name}, כמות ${qty}`);
+  if (qty === 0) return say(next, `הוסר מההזמנה: ${dish.name}`);
+  return say(next, delta > 0 && qty === 1 ? `נוסף להזמנה: ${dish.name}` : `${dish.name}, כמות ${qty}`);
 }
 
 export function reducer(state, action) {
@@ -76,7 +76,7 @@ export function reducer(state, action) {
       return applyTime(state, action.time);
     case 'undo-lunch': {
       const { items, time, day } = state.heldLunch;
-      return say(dropFullTime({ ...state, cart: { ...state.cart, ...items }, time, day, heldLunch: null }), 'העסקיות הוחזרו לסל');
+      return say(dropFullTime({ ...state, cart: { ...state.cart, ...items }, time, day, heldLunch: null }), 'העסקיות הוחזרו להזמנה');
     }
     case 'guests': {
       const guests = Math.min(GUESTS.max, Math.max(GUESTS.min, state.guests + action.delta));
@@ -89,7 +89,7 @@ export function reducer(state, action) {
       if (!shown) return state;
       const rec = { decision: action.decision, title: shown.title, dishId: shown.dish.id };
       if (action.decision === 'added') return { ...changeQty(state, shown.dish.id, 1), rec };
-      return say({ ...state, rec }, 'דילגת על ההמלצה');
+      return say({ ...state, rec }, 'דילגתם על ההמלצה');
     }
     case 'undo-recommend': {
       const next = { ...state, rec: { decision: null, title: null, dishId: null } };
@@ -116,4 +116,4 @@ export function reducer(state, action) {
 }
 
 export const heldLunchText = (held) =>
-  `עסקיות מוגשות עד 15:30, ולכן ${Object.values(held.items).reduce((a, b) => a + b, 0) === 1 ? 'מנה אחת הוסרה' : `${formatDishes(Object.values(held.items).reduce((a, b) => a + b, 0))} הוסרו`} מהסל.`;
+  `עסקיות מוגשות עד 15:30, ולכן ${Object.values(held.items).reduce((a, b) => a + b, 0) === 1 ? 'מנה אחת הוסרה' : `${formatDishes(Object.values(held.items).reduce((a, b) => a + b, 0))} הוסרו`} מההזמנה.`;
