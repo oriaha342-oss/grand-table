@@ -7,10 +7,10 @@ import './RollingMaki.css';
 const GRAINS = Array.from({ length: 14 }, (_, i) => (i * 360) / 14);
 
 // ההזמנה נשלחה למטבח: מאקי אחד מתגלגל פעם אחת, נעצר מעל הכותרת ונשאר שם. קישוט בלבד, ולכן מוסתר מקורא מסך
-export default function RollingMaki() {
+export default function RollingMaki({ still = false }) {
   const { reduced } = useMotion();
   const [from] = useState(() => ROLL.start(window.innerWidth));
-  const move = reduced
+  const move = still ? {} : reduced
     ? { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { duration: DUR.reduced } }
     : { initial: { x: from.x, rotate: from.rotate }, animate: { x: 0, rotate: 0 }, transition: { duration: DUR.roll, ease: ROLL.ease } };
   return (
@@ -28,7 +28,7 @@ export default function RollingMaki() {
         <path className="maki__cucumber" d="M52 42c6-1 13-1 17 0 3 14-6 26-17 27z" />
         <path className="maki__core" d="M57 48h7M57 54h6M57 60h3" />
       </m.svg>
-      {!reduced && <m.span className="maki__shadow" initial={{ x: from.x }} animate={{ x: 0 }} transition={{ duration: DUR.roll, ease: ROLL.ease }} />}
+      {!reduced && <m.span className="maki__shadow" initial={still ? false : { x: from.x }} animate={{ x: 0 }} transition={{ duration: DUR.roll, ease: ROLL.ease }} />}
     </div>
   );
 }

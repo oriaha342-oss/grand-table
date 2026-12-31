@@ -4,10 +4,10 @@ import { entry, initialState, orderFields } from './reducer.js';
 import { branchById, DAYS, dishById, TIMES } from './selectors.js';
 import { sendWindowOf } from './sendWindow.js';
 
-// הזמנה שאושרה ועוד לא נשלחה למטבח נשמרת בטלפון עד מועד ההזמנה. שליחה או ביטול מוחקים אותה.
+// הזמנה שאושרה נשמרת בטלפון עד מועד ההזמנה, ואחרי השליחה עד שרואים שהיא מוכנה. ביטול מוחק אותה.
 // מפתח נפרד לכל מצב, כדי שהזמנה מהדגמה רגילה לא תופיע אצל משתתף במבחן
 const KEY = `grand-table:order${TEST_MODE ? ':test' : DEMO_MODE ? ':demo' : ''}`;
-const SCREENS = ['confirm', 'waiting'];
+const SCREENS = ['confirm', 'waiting', 'status'];
 // הקוד שעל השולחן הוא קישור לאתר עם מספר השולחן, והוא פותח את ההזמנה שמחכה בטלפון
 const AT_TABLE = new URLSearchParams(window.location.search).get('table') === String(TABLE_NUMBER);
 
@@ -21,7 +21,8 @@ export function forgetOrder() {
 
 // חבר המועדון לא נשמר, רק ההזמנה עצמה
 export function rememberOrder(upcoming) {
-  if (!upcoming) return forgetOrder();
+  // במבחן השליחה מסיימת את ההזמנה, כמו תמיד
+  if (!upcoming || (TEST_MODE && upcoming.sentAt)) return forgetOrder();
   try {
     window.localStorage.setItem(KEY, JSON.stringify(upcoming));
   } catch {
@@ -49,7 +50,7 @@ function load() {
 export function restoredState() {
   const upcoming = load();
   if (!upcoming) return null;
-  if (AT_TABLE) return { ...initialState(), ...orderFields(upcoming), upcoming, atTable: true, stack: [entry('waiting')], transition: { kind: 'instant' } };
+  if (AT_TABLE) return { ...initialState(), ...orderFields(upcoming), upcoming, atTable: true, stack: [entry(upcoming.sentAt ? 'status' : 'waiting')], transition: { kind: 'instant' } };
   if (!TEST_MODE) return { ...initialState(), upcoming, transition: { kind: 'instant' } };
   return { ...initialState(), ...orderFields(upcoming), upcoming, stack: [entry(upcoming.screen)], transition: { kind: 'instant' } };
 }

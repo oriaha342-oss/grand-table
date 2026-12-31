@@ -15,7 +15,7 @@ const HOLD_MS = 2000;
 export default function Home() {
   const { state, dispatch, nav } = useApp();
   const upcoming = useUpcoming();
-  const sendFirst = upcoming.order && upcoming.sendWindow === 'open';
+  const sendFirst = upcoming.order && !upcoming.order.sentAt && upcoming.sendWindow === 'open';
   const timer = useRef(null);
   const cancel = () => clearTimeout(timer.current);
   useEffect(() => cancel, []);

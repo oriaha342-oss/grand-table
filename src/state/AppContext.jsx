@@ -69,10 +69,10 @@ export function AppProvider({ children }) {
   const open = useCallback((screen, options = {}) => {
     if (popping.current) return;
     window.history.pushState({ index: base.current + stateRef.current.stack.length }, '');
-    dispatch({ type: 'open', screen, ...options });
+    dispatch({ type: 'open', screen, at: Date.now(), ...options });
   }, []);
 
-  const replace = useCallback((screen, options = {}) => dispatch({ type: 'replace', screen, ...options }), []);
+  const replace = useCallback((screen, options = {}) => dispatch({ type: 'replace', screen, at: Date.now(), ...options }), []);
 
   const pop = useCallback((silent) => {
     if (popping.current) return;

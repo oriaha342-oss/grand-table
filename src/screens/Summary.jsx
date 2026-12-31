@@ -108,7 +108,8 @@ export default function Summary({ edit }) {
           <m.span key={total} initial={false} animate={reduced ? undefined : { scale: BUMP }} transition={t(DUR.add)}><Price value={total} /></m.span>
         </p>
         {/* בטלפון נשמרת הזמנה אחת */}
-        {!edit && saved && <InfoBanner tone="calm">{`יש לכם כבר הזמנה שמורה: ${DAYS.find((d) => d.date === saved.date).label}, ${saved.time}, ${branchById(saved.branch).name}. האישור יחליף אותה בהזמנה הזאת.`}</InfoBanner>}
+        {!edit && saved?.sentAt && <InfoBanner tone="calm">ההזמנה הקודמת כבר אצל המטבח ותוגש כרגיל. אחרי האישור יופיע במסך הפתיחה רק המצב של ההזמנה החדשה.</InfoBanner>}
+        {!edit && saved && !saved.sentAt && <InfoBanner tone="calm">{`יש לכם כבר הזמנה שמורה: ${DAYS.find((d) => d.date === saved.date).label}, ${saved.time}, ${branchById(saved.branch).name}. האישור יחליף אותה בהזמנה הזאת.`}</InfoBanner>}
         <PrimaryButton disabled={Boolean(missing)} onClick={approve}>{missing ?? (edit ? 'שמירת השינויים' : 'אישור הזמנה')}</PrimaryButton>
       </div>
     </>

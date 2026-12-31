@@ -590,6 +590,27 @@ await test('כמה משתתפים ברצף בלי "משתתף חדש": אף הר
   assert.equal(await runs().count(), 0);
 }, { viewport: { width: 430, height: 739 } });
 
+// מה שהגרסה החיה 669693d שמרה בטלפון, והטקסט שהיא הציגה: ארבע הרצות, הראשונה מגרסה מוקדמת יותר
+await test('תוצאות שהוקלטו בגרסה החיה נפתחות במלואן אחרי העדכון', async (page) => {
+  const u = ui(page);
+  const { storage, text } = JSON.parse(readFileSync('tests/fixtures/live-669693d.json', 'utf8'));
+  await page.goto(URL_);
+  await page.evaluate((all) => Object.entries(all).forEach(([k, v]) => localStorage.setItem(k, v)), storage);
+  const read = async () => {
+    await page.goto(`${URL_}?test=1&results=1`);
+    await u.title('תוצאות');
+    return u.live.getByTestId('run').evaluateAll((e) => e.map((x) => { x.open = true; return [...x.querySelectorAll('[data-testid=scorecard],[data-testid=order]')].map((y) => y.innerText); }));
+  };
+  // השעה מוצגת לפי אזור הזמן של המכשיר
+  const plain = (runs) => JSON.stringify(runs).replace(/בשעה \d\d:\d\d/g, '');
+  assert.equal(plain(await read()), plain(text));
+  // גם אחרי שמישהו מתחיל הזמנה חדשה
+  await u.btn('משתתף חדש').click();
+  await u.btn('בואו נתחיל').click();
+  await u.title('לאיזה סניף?');
+  assert.equal(plain((await read()).slice(0, 4)), plain(text));
+});
+
 await test('הרצה אחת לא מתפצלת בחזרה וברענון, ומי שנטש באמצע לא מתערבב בבא אחריו', async (page) => {
   const u = ui(page);
   u.url = `${URL_}?test=1`;
@@ -610,7 +631,6 @@ await test('הרצה אחת לא מתפצלת בחזרה וברענון, ומי 
   await u.btn('בואו נתחיל').waitFor();
   await page.evaluate(() => { const k = 'grand-table:research'; const o = JSON.parse(localStorage.getItem(k)); const back = 6 * 60000; o.lastAt -= back; o.startedAt -= back; localStorage.setItem(k, JSON.stringify(o)); });
   const aged = await page.evaluate(() => localStorage.getItem('grand-table:research'));
-  await page.goto('about:blank');
   await page.goto(URL_);
   await page.evaluate((v) => { localStorage.setItem('grand-table:research', v); localStorage.removeItem('grand-table:research:runs'); }, aged);
   await page.goto(u.url);
@@ -700,7 +720,7 @@ for (const club of [false, true]) {
     await page.waitForTimeout(700);
     await u.send();
     await u.title('המטבח קיבל את ההזמנה');
-    assert.equal(await orderKey(page), null);
+    assert.ok((await orderKey(page)).sentAt > 0);
     await u.btn('ביטול השליחה').click();
     await u.title('ההזמנה שמורה');
     assert.deepEqual(await shape(u, 'שלחו למטבח'), [null, true]);
@@ -709,8 +729,36 @@ for (const club of [false, true]) {
     await u.send();
     await u.title('המטבח קיבל את ההזמנה');
     await page.waitForTimeout(700);
+    // הכרטיס מלווה את ההזמנה גם אחרי יציאה ורענון, ומתעדכן לבד
+    await u.btn('חזרה למסך הראשי').click();
+    await card.getByText('המטבח קיבל את ההזמנה').waitFor();
+    assert.equal(await u.btn('שלחו למטבח').count(), 0);
+    assert.deepEqual(await shape(u, 'להזמנה חדשה'), [null, true]);
+    await page.reload();
+    await card.getByText('המטבח מכין').waitFor({ timeout: 9000 });
+    await u.settle();
+    await u.shot(club ? '10-home-making-club' : '10-home-making');
+    if (club) await login();
+    await u.btn('מעקב אחרי ההזמנה').click();
+    await u.title('המטבח מכין');
+    // המאקי לא מתגלגל שוב, וההזמנה מופיעה במלואה
+    const maki = async () => (await u.live.locator('.maki__piece').boundingBox()).x;
+    const x = await maki();
+    await page.waitForTimeout(300);
+    assert.equal(await maki(), x);
+    assert.equal(await u.btn('ביטול השליחה').count(), 0);
+    await u.live.locator('.bon').getByText('רמת אביב, ').waitFor();
+    await page.waitForTimeout(400);
+    await u.btn('חזרה למסך הראשי').click();
+    await card.getByText('מוכן להגשה בשולחן 12').waitFor({ timeout: 9000 });
+    await u.settle();
+    if (!club) await u.shot('10-home-ready');
+    await u.btn('מעקב אחרי ההזמנה').click();
+    await u.title('מוכן להגשה');
+    await page.waitForTimeout(700);
     await u.btn('חזרה למסך הראשי').click();
     await u.btn('בואו נתחיל').waitFor();
+    assert.equal(await orderKey(page), null);
     await page.reload();
     await u.btn('בואו נתחיל').waitFor();
     assert.equal(await card.count(), 0);
@@ -870,6 +918,42 @@ await test('שליחה מרחוק באיחור: זמן ההגעה שמבטיחי
   await page.evaluate(() => { const d = new Date(); d.setHours(14, 42, 0, 0); window.jump(d.getTime() - Date.now()); });
   await until('15:15');
 }, { at: '13:20' });
+
+await test('הזמנה שנשלחה: הזמנה חדשה לא מבטלת אותה, והכרטיס פג אחרי שעתיים', async (page) => {
+  const u = ui(page);
+  u.url = `${URL_}?demo=1`;
+  await u.toDishes();
+  await u.add('מאקי סלמון');
+  await u.toSummary();
+  await u.btn('אישור הזמנה').click();
+  await u.title('השולחן שמור');
+  await page.waitForTimeout(700);
+  await u.btn('שלחו למטבח').click();
+  await page.waitForTimeout(700);
+  await page.getByRole('dialog').getByRole('button', { name: 'אישור ושליחה' }).click();
+  await u.title('המטבח קיבל את ההזמנה');
+  await page.waitForTimeout(700);
+  await u.btn('חזרה למסך הראשי').click();
+  await u.btn('להזמנה חדשה').click();
+  await u.title('לאיזה סניף?');
+  await u.btn('בחרו סניף').waitFor();
+  await u.pick(/רמת אביב/);
+  await u.btn('להמשך').click();
+  await u.title('מתי מגיעים?');
+  await u.pick(/^מחר/);
+  await u.pick(/^18:00/);
+  await u.btn('להמשך').click();
+  await u.title('מה תרצו להזמין?');
+  await u.add('גרנד רול');
+  await u.toSummary();
+  await u.live.getByText('ההזמנה הקודמת כבר אצל המטבח ותוגש כרגיל.').waitFor();
+  assert.equal(await u.live.getByText('האישור יחליף אותה').count(), 0);
+  await page.reload();
+  await u.live.locator('.upcoming').waitFor();
+  await page.evaluate(() => window.jump(121 * 60000));
+  await u.btn('בואו נתחיל').waitFor();
+  assert.equal(await u.live.locator('.upcoming').count(), 0);
+}, { at: '10:00' });
 
 await test('הדגמה: השליחה פתוחה בכל שעה, והזמנה לא עוברת בין המצבים', async (page) => {
   const u = ui(page);
@@ -1464,7 +1548,8 @@ await test('הזמנה שמורה: הערה, שינוי, ביטול שליחה, 
   await u.title('השולחן שמור');
   await page.reload();
   await u.title('השולחן שמור');
-  assert.deepEqual(await data(), end, 'אחרי סיום הרישום נעול עד משתתף חדש');
+  const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('grand-table:research:runs')));
+  assert.deepEqual(kept, [end], 'ההרצה שהסתיימה נשמרה כמו שהייתה');
 });
 
 for (const height of [932, 739]) {
@@ -1587,7 +1672,9 @@ for (const [reducedMotion, height, query, wait] of [['no-preference', 932, '?tes
     const recorded = query === '?test=1';
     const before = recorded && await data();
     await u.btn('חזרה למסך הראשי').click();
-    await u.btn('בואו נתחיל').waitFor();
+    // מחוץ למבחן הזמנה שעוד בהכנה ממשיכה בכרטיס
+    const start = recorded || wait ? 'בואו נתחיל' : 'להזמנה חדשה';
+    await u.btn(start).waitFor();
     if (recorded) {
       const after = await data();
       for (const k of ['startedAt', 'branchAt', 'approvedAt', 'dishesAt', 'sushiAt', 'rec', 'backs']) assert.deepEqual(after[k], before[k], k);
@@ -1601,10 +1688,11 @@ for (const [reducedMotion, height, query, wait] of [['no-preference', 932, '?tes
     if (!wait) {
       // יציאה מוקדמת: שום שלב לא ממשיך ברקע
       await page.waitForTimeout(8500);
-      assert.doesNotMatch(await page.locator('body').innerText(), /המטבח מכין|מוכן להגשה/);
+      if (recorded) assert.doesNotMatch(await page.locator('body').innerText(), /המטבח מכין|מוכן להגשה/);
+      else await u.live.locator('.upcoming').getByText('המטבח מכין').waitFor();
       if (recorded) assert.equal((await data()).screens.at(-1).screen, 'status');
     }
-    await u.btn('בואו נתחיל').click();
+    await u.btn(start).click();
     await u.title('לאיזה סניף?');
     await u.btn('בחרו סניף').waitFor();
   }, { reducedMotion, viewport: { width: 430, height } });

@@ -6,7 +6,8 @@ const MINUTE = 60 * 1000;
 // במבחן ובהדגמה בכיתה השליחה פתוחה תמיד, בלי תלות בשעון
 const ALWAYS_OPEN = TEST_MODE || DEMO_MODE;
 
-function boundsOf({ date, time, approvedAt }) {
+function boundsOf({ date, time, approvedAt, sentAt }) {
+  if (sentAt) return { opens: sentAt, ends: sentAt + SEND_WINDOW.after * MINUTE };
   const [hours, minutes] = time.split(':').map(Number);
   const booked = new Date(date);
   booked.setHours(hours, minutes, 0, 0);
@@ -17,9 +18,9 @@ function boundsOf({ date, time, approvedAt }) {
   };
 }
 
-// early: עוד מוקדם, open: אפשר לשלוח, passed: מועד ההזמנה עבר
+// early: עוד מוקדם, open: אפשר לשלוח, passed: מועד ההזמנה עבר. הזמנה שנשלחה נשארת שעתיים מהשליחה
 export function sendWindowOf(order, now = Date.now()) {
-  if (ALWAYS_OPEN) return 'open';
+  if (ALWAYS_OPEN && !order.sentAt) return 'open';
   const { opens, ends } = boundsOf(order);
   if (now < opens) return 'early';
   return now < ends ? 'open' : 'passed';
@@ -31,7 +32,7 @@ export function useSendWindow(order) {
   const now = Date.now();
   const status = order && sendWindowOf(order, now);
   useEffect(() => {
-    if (!order || ALWAYS_OPEN) return undefined;
+    if (!order || (ALWAYS_OPEN && !order.sentAt)) return undefined;
     const update = () => tick((n) => n + 1);
     const { opens, ends } = boundsOf(order);
     const next = [opens, ends].find((t) => t > Date.now());

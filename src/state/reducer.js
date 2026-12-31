@@ -22,6 +22,7 @@ export const initialState = (screen = 'home') => ({
   approved: false,
   atTable: false, // נכנסו מהקוד שעל השולחן
   approvedAt: null,
+  sentAt: null, // רגע השליחה למטבח
   upcoming: null, // ההזמנה שאושרה ומחכה לשליחה
   draft: null, // הזמנה שהתחילו להרכיב לפני שפתחו את השמורה
   announcement: { id: 0, text: '' },
@@ -30,15 +31,15 @@ export const initialState = (screen = 'home') => ({
 // הזמנה ריקה, בלי לזוז מהמסך הנוכחי ובלי לגעת בהזמנה השמורה
 const cleared = (state) => ({ ...initialState(), stack: state.stack, transition: state.transition, announcement: state.announcement, upcoming: state.upcoming });
 
-const upcomingOf = ({ branch, day, time, guests, cart, note, rec, approvedAt }, screen) => ({ screen, branch, date: DAYS[day].date, time, guests, cart, note, rec, approvedAt });
-export const orderFields = ({ branch, date, time, guests, cart, note, rec, approvedAt }) =>
-  ({ branch, day: DAYS.find((d) => d.date === date).index, time, guests, cart, note, rec, approvedAt, approved: true });
+const upcomingOf = ({ branch, day, time, guests, cart, note, rec, approvedAt, sentAt }, screen) => ({ screen, branch, date: DAYS[day].date, time, guests, cart, note, rec, approvedAt, sentAt });
+export const orderFields = ({ branch, date, time, guests, cart, note, rec, approvedAt, sentAt = null }) =>
+  ({ branch, day: DAYS.find((d) => d.date === date).index, time, guests, cart, note, rec, approvedAt, sentAt, approved: true });
 
-// ההזמנה השמורה מתעדכנת עם המסך: שליחה מוציאה אותה מהמתנה, וביטול השליחה מחזיר אותה
-function track(state, screen) {
-  if (!state.approved) return state;
-  if (screen === 'status') return { ...state, upcoming: null };
-  return screen === 'waiting' ? { ...state, upcoming: upcomingOf(state, screen) } : state;
+// ההזמנה השמורה מתעדכנת עם המסך: שליחה רושמת מתי, וביטול השליחה מחזיר להמתנה
+function track(state, screen, at) {
+  if (!state.approved || !['waiting', 'status'].includes(screen)) return state;
+  const next = { ...state, sentAt: screen === 'status' ? state.sentAt ?? at : null };
+  return { ...next, upcoming: upcomingOf(next, screen) };
 }
 
 export const currentEntry = (state) => state.stack[state.stack.length - 1];
@@ -89,11 +90,11 @@ export function reducer(state, action) {
     case 'push':
       return { ...state, stack: [...state.stack, entry(action.screen, action.edit, action.focus)], transition: { kind: 'forward' } };
     case 'replace':
-      return track({ ...state, stack: [...state.stack.slice(0, -1), { ...entry(action.screen, action.edit), opened: currentEntry(state).opened }], transition: { kind: action.kind ?? 'forward' } }, action.screen);
+      return track({ ...state, stack: [...state.stack.slice(0, -1), { ...entry(action.screen, action.edit), opened: currentEntry(state).opened }], transition: { kind: action.kind ?? 'forward' } }, action.screen, action.at);
     case 'open': {
       const { stack, transition, announcement, upcoming, draft, ...rest } = state;
       const next = { ...cleared(state), ...orderFields(upcoming), member: state.member, draft: rest, stack: [...stack, { ...entry(action.screen), opened: true }], transition: { kind: action.kind ?? 'forward' } };
-      return track(next, action.screen);
+      return track(next, action.screen, action.at);
     }
     case 'pop':
       // סגירת ההזמנה השמורה מחזירה את מה שהתחילו להרכיב
