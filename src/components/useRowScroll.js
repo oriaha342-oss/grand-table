@@ -1,23 +1,45 @@
-import { useEffect } from 'react';
+import { animate, useReducedMotion } from 'framer-motion';
+import { useEffect, useRef } from 'react';
+import { DUR, t } from '../motion/config.js';
 
 const DRAG_START = 6;
 
 // שורה נגללת אופקית: מרכזת את הפריט הנבחר, ובעכבר אפשר לגרור אותה
 export function useRowScroll(ref, selected) {
+  const reduced = useReducedMotion();
+  const mounted = useRef(false);
+  const glide = useRef(null);
+
   useEffect(() => {
     const row = ref.current;
     const item = row?.querySelector('[aria-checked="true"], [aria-current="true"]');
-    if (!item) return;
-    const a = row.getBoundingClientRect();
-    const b = item.getBoundingClientRect();
-    row.scrollBy({ left: b.left + b.width / 2 - (a.left + a.width / 2) });
-  }, [ref, selected]);
+    if (!item) return undefined;
+    const start = row.scrollLeft;
+    // היעד מחושב בכל פריים, כי הפריט הנבחר עדיין גדל בזמן התנועה
+    const place = (progress) => {
+      const zoom = row.getBoundingClientRect().width / row.offsetWidth;
+      const a = row.getBoundingClientRect();
+      const b = item.getBoundingClientRect();
+      const wanted = row.scrollLeft + (b.left + b.width / 2 - (a.left + a.width / 2)) / zoom;
+      const room = row.scrollWidth - row.clientWidth;
+      const target = Math.min(0, Math.max(-room, wanted));
+      row.scrollLeft = start + (target - start) * progress;
+    };
+    if (reduced || !mounted.current) {
+      mounted.current = true;
+      place(1);
+      return undefined;
+    }
+    glide.current = animate(0, 1, { ...t(DUR.tab), onUpdate: place });
+    return () => glide.current.stop();
+  }, [ref, selected, reduced]);
 
   useEffect(() => {
     const row = ref.current;
     let from = null;
     let dragged = false;
     const down = (e) => {
+      glide.current?.stop(); // האצבע קובעת
       dragged = false;
       from = e.pointerType === 'mouse' && e.button === 0 ? { x: e.clientX, left: row.scrollLeft } : null;
     };
@@ -38,6 +60,7 @@ export function useRowScroll(ref, selected) {
     const wheel = (e) => {
       if (Math.abs(e.deltaY) <= Math.abs(e.deltaX) || row.scrollWidth <= row.clientWidth) return;
       e.preventDefault();
+      glide.current?.stop();
       row.scrollLeft -= e.deltaY;
     };
     row.addEventListener('pointerdown', down);
