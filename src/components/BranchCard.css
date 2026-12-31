@@ -5,7 +5,11 @@
   align-items: flex-start;
   gap: var(--s-2);
   inline-size: 100%;
-  padding: var(--s-6) var(--s-5);
+  min-block-size: var(--branch-h);
+  justify-content: center;
+  padding-block: var(--s-4);
+  padding-inline: var(--s-5) calc(var(--branch-photo) + var(--s-3));
+  overflow: hidden;
   border: var(--w-strong) solid transparent;
   border-radius: var(--r-card);
   background: var(--surface);
@@ -14,8 +18,10 @@
 }
 .branch:active { background: var(--teal-50); }
 .branch.is-selected { border-color: var(--teal-700); }
+/* אותו גודל, אותו מקום ואותו משקל בשני הסניפים */
+.branch__photo { position: absolute; inset-block: 0; inset-inline-end: 0; inline-size: var(--branch-photo); block-size: 100%; object-fit: cover; }
 .branch__name { font: var(--type-card); }
 .branch__location { display: flex; align-items: center; gap: var(--s-1); font: var(--type-secondary); color: var(--muted); }
 .branch__location svg { color: var(--teal-500); }
 .branch__badge { margin-block-start: var(--s-2); padding: var(--s-1) var(--s-3); border-radius: var(--r-pill); background: var(--salmon-100); font: var(--type-label); }
-.branch__check { position: absolute; inset-block-start: var(--s-4); inset-inline-end: var(--s-4); display: grid; place-items: center; inline-size: var(--marker); block-size: var(--marker); border-radius: var(--r-pill); background: var(--teal-700); color: var(--surface); }
+.branch__check { position: absolute; inset-block-start: var(--s-4); inset-inline-end: var(--s-4); border: var(--w-strong) solid var(--surface); display: grid; place-items: center; inline-size: var(--marker); block-size: var(--marker); border-radius: var(--r-pill); background: var(--teal-700); color: var(--surface); }

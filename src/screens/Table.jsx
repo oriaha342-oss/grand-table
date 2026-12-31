@@ -8,6 +8,7 @@ import PrimaryButton from '../components/PrimaryButton.jsx';
 import ProgressSteps from '../components/ProgressSteps.jsx';
 import TimeSlotGrid from '../components/TimeSlotGrid.jsx';
 import { HOURS } from '../data/menu.js';
+import { CATEGORY_PHOTOS, preload } from '../data/sushiPhotos.js';
 import { useApp } from '../state/AppContext.jsx';
 import { heldLunchText, lostTimeText, LUNCH_NOTE } from '../state/reducer.js';
 import { DAYS, isFull, isLunch, isTableReady, missingForTable, TIMES } from '../state/selectors.js';
@@ -22,6 +23,7 @@ function Notice({ state, onUndo }) {
 
 export default function Table({ edit }) {
   const { state, dispatch, nav } = useApp();
+  useEffect(() => preload(CATEGORY_PHOTOS), []);
   const slots = TIMES.map((time) => ({ time, full: isFull(state.branch, state.day, time) }));
   const groups = [
     { title: HOURS.groups.lunch, slots: slots.filter((s) => isLunch(s.time)) },

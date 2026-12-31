@@ -653,6 +653,24 @@ for (const [w, h] of [[390, 844], [390, 664], [360, 560], [430, 932]]) {
   }, { viewport: { width: w, height: h } });
 }
 
+await test('צילומי סושי: שווים בשני הסניפים, ולא מזיזים את הלשוניות', async (page) => {
+  const u = ui(page);
+  await page.goto(URL_);
+  await u.btn('בואו נתחיל').click();
+  await u.title('לאיזה סניף?');
+  const loaded = (sel) => page.waitForFunction((q) => { const a = [...document.querySelectorAll(q)]; return a.length > 0 && a.every((i) => i.complete && i.naturalWidth > 0); }, sel);
+  await loaded('.branch__photo');
+  const size = await u.live.locator('.branch').evaluateAll((els) => els.map((e) => [e.offsetHeight, e.querySelector('img').offsetWidth, e.querySelector('img').offsetHeight]));
+  assert.deepEqual(size[0], size[1]);
+  await u.shot('photos-branch');
+  await u.toDishes('14:00');
+  await loaded('.menu-photo');
+  assert.equal(await u.live.locator('.menu-photo').count(), 1);
+  const first = await u.btn('להוסיף גרנד רול').boundingBox();
+  assert.ok(first.y + first.height <= 664, 'המנה הראשונה נראית בלי גלילה');
+  await u.shot('photos-dishes');
+}, { viewport: { width: 390, height: 664 } });
+
 await test('תנועה מופחתת', async (page) => {
   const u = ui(page);
   await page.goto(URL_);

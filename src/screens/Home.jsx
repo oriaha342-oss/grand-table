@@ -4,6 +4,7 @@ import SecondaryButton from '../components/SecondaryButton.jsx';
 import { BRAND, DISCLAIMER } from '../data/menu.js';
 import { HOME_LOGO, HOME_PHOTO } from '../data/homeMedia.js';
 import { CLUB_VISIBLE, TEST_MODE } from '../research/recorder.js';
+import { BRANCH_PHOTOS, preload } from '../data/sushiPhotos.js';
 import { useApp } from '../state/AppContext.jsx';
 import './screens.css';
 
@@ -14,6 +15,13 @@ export default function Home() {
   const timer = useRef(null);
   const cancel = () => clearTimeout(timer.current);
   useEffect(() => cancel, []);
+  useEffect(() => {
+    // אחרי שמסך הפתיחה עצמו נטען
+    const load = () => preload(BRANCH_PHOTOS);
+    if (document.readyState === 'complete') return load();
+    window.addEventListener('load', load, { once: true });
+    return () => window.removeEventListener('load', load);
+  }, []);
   const hold = () => {
     cancel();
     timer.current = setTimeout(() => nav.push('results'), HOLD_MS);

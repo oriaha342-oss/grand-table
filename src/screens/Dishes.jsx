@@ -5,6 +5,7 @@ import CategoryTabs from '../components/CategoryTabs.jsx';
 import DishCard from '../components/DishCard.jsx';
 import LinkButton from '../components/LinkButton.jsx';
 import ProgressSteps from '../components/ProgressSteps.jsx';
+import { CATEGORY_PHOTOS } from '../data/sushiPhotos.js';
 import { useApp } from '../state/AppContext.jsx';
 import { branchById, cartCount, cartTotal, DAYS, dishesOf, formatGuests, visibleCategories } from '../state/selectors.js';
 import { useMenuScroll } from './useMenuScroll.js';
@@ -31,6 +32,7 @@ export default function Dishes({ edit }) {
         <CategoryTabs categories={categories} active={active} onSelect={goTo} />
         {categories.map((c) => (
           <section key={c.id} className="menu-section" data-category={c.id} aria-label={c.name}>
+            {CATEGORY_PHOTOS[c.id] && <img className="menu-photo" src={CATEGORY_PHOTOS[c.id]} alt="" draggable="false" />}
             <h2 className="section-title" tabIndex={-1} data-landing>{c.name}</h2>
             {c.note && <p className="menu-section__note">{c.note}</p>}
             {[dishesOf(c.id).filter(isFeatured), dishesOf(c.id).filter((d) => !isFeatured(d))].map((dishes, i) => dishes.length > 0 && (
