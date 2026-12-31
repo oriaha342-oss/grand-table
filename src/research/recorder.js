@@ -1,5 +1,5 @@
 import { currentEntry } from '../state/reducer.js';
-import { hasCategory, recommendationOf } from '../state/selectors.js';
+import { DAYS, hasCategory, recommendationOf } from '../state/selectors.js';
 
 const params = new URLSearchParams(window.location.search);
 export const TEST_MODE = params.get('test') === '1';
@@ -18,6 +18,7 @@ const empty = () => ({
   sushiAt: null,
   rec: { shownAt: null, firstDecisionAt: null, decision: null },
   backs: 0,
+  order: null, // ההזמנה שאושרה: { branch, date, time, guests, cart }
   finished: false,
 });
 
@@ -68,7 +69,12 @@ export const recorder = {
       data.rec.decision = state.rec.decision;
       if (state.rec.decision) data.rec.firstDecisionAt ??= now;
     }
-    if (state.approved) data.approvedAt ??= now;
+    if (state.approved) {
+      data.approvedAt ??= now;
+      // בלי הערה חופשית, כדי שלא יישמר פרט אישי
+      const { branch, day, time, guests, cart } = state;
+      data.order = { branch, date: DAYS[day].date, time, guests, cart };
+    }
     save();
   },
   click(screen) {

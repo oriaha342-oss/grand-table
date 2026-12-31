@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import AppBar from '../components/AppBar.jsx';
 import LinkButton from '../components/LinkButton.jsx';
+import OrderRecord from '../components/OrderRecord.jsx';
 import PrimaryButton from '../components/PrimaryButton.jsx';
 import SecondaryButton from '../components/SecondaryButton.jsx';
 import { SCREEN_NAMES } from '../data/screenNames.js';
@@ -43,6 +44,7 @@ export default function Results() {
         </div>
         <PrimaryButton onClick={copy}>{copied ? 'הועתק' : copied === false ? 'ההעתקה נכשלה, נסו שוב' : 'העתקה'}</PrimaryButton>
         <p className="fine">הדביקו בשורה 22 לפני שממלאים את התצפיות. ההדבקה מרוקנת את שורות 24, 26 ו-27.</p>
+        <OrderRecord data={data} />
         <div className="card">
           <table className="results" data-testid="extra">
             <tbody>

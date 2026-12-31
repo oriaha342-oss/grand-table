@@ -90,3 +90,5 @@
 [data-zoomed] .menu-section { touch-action: auto; }
 /* צילום מקצה לקצה בראש הקטגוריה, צמוד ללשוניות */
 .menu-photo { justify-self: stretch; inline-size: calc(100% + 2 * var(--gutter)); block-size: var(--banner-h); margin-inline: calc(-1 * var(--gutter)); margin-block: calc(-1 * var(--s-5)) var(--s-4); object-fit: cover; object-position: 30% 50%; background: var(--line); }
+.order-record { padding-block: var(--s-4) var(--s-2); }
+.order-record__text { font: var(--type-secondary); }
