@@ -51,7 +51,7 @@ export default function Waiting() {
       <div className="waiting__manage" ref={manage}>
         {asking ? (
           <div className="card empty" role="group" aria-label={bare ? 'ביטול השולחן' : 'ביטול ההזמנה'}>
-            <p tabIndex={-1} data-landing>{late ? `המועד לביטול בלי חיוב עבר. ביטול עכשיו מחויב בפיקדון של ${formatPrice(depositOf(state))}, בהדמיה בלבד. לבטל?` : bare ? 'לבטל את השולחן? בלי חיוב.' : 'לבטל את השולחן ואת המנות?'}</p>
+            <p tabIndex={-1} data-landing>{late ? `הזמן לביטול בחינם עבר. ביטול עכשיו עולה ${formatPrice(depositOf(state))}, בהדמיה בלבד. לבטל?` : bare ? 'לבטל את השולחן? זה בחינם.' : 'לבטל את השולחן ואת המנות?'}</p>
             <SecondaryButton onClick={() => nav.home(bare ? 'השולחן בוטל' : 'ההזמנה בוטלה')}>כן, לבטל</SecondaryButton>
             <LinkButton onClick={() => ask(false)}>{bare ? 'להשאיר את השולחן' : 'להשאיר את ההזמנה'}</LinkButton>
           </div>

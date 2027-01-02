@@ -113,7 +113,7 @@ export default function Summary({ edit }) {
             onUndo={() => dispatch({ type: 'undo-recommend' })}
           />
         )}
-        {wasBare && <InfoBanner tone="calm">כשמזמינים אוכל אין פיקדון על השולחן. הערבות היא רק על האוכל, וחלה כששולחים למטבח.</InfoBanner>}
+        {wasBare && <InfoBanner tone="calm">הוספתם אוכל, אז על השולחן כבר לא נחייב. על האוכל נחייב רק אם נכין ולא תגיעו.</InfoBanner>}
         {bare && !missing && <p className="timing">{depositTerms(state)}</p>}
         {!bare && <NoteField value={state.note} onChange={(text) => dispatch({ type: 'note', text })} />}
         {!bare && <p className="fine">{ALLERGENS}</p>}

@@ -13,7 +13,7 @@ export default function Bon({ state: live }) {
       <div className="bon__paper">
         <h2 className="bon__when num">{DAYS[state.day].label}, {state.time}</h2>
         <p className="bon__where">{`${branchById(state.branch).name}, ${formatGuests(state.guests)}`}</p>
-        {bare ? <p className="bon__dishes bon__deposit">{`שולחן בלי הזמנה מראש. פיקדון: ${formatPrice(depositOf(state))}, רק אם לא תגיעו ולא תבטלו עד ${cancelBy(state)}.`}</p> : <ul className="bon__dishes">
+        {bare ? <p className="bon__dishes bon__deposit">{`שולחן בלי הזמנה מראש. ביטול בחינם עד ${cancelBy(state)}. אם לא ביטלתם ולא הגעתם, נחייב ${formatPrice(depositOf(state))}.`}</p> : <ul className="bon__dishes">
           {cartLines(state.cart).map(({ dish, qty }) => (
             <li className="bon__dish" key={dish.id}>
               <span className="bon__qty num">{qty}</span>

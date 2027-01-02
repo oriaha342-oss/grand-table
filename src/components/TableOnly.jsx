@@ -20,7 +20,7 @@ export default function TableOnly() {
     <PaySheet
       open={open}
       onClose={() => setOpen(false)}
-      title="לשמור שולחן, בלי אוכל?"
+      title="שומרים לכם שולחן?"
       icon={CalendarCheck}
       terms={ready && (
         <>
@@ -30,7 +30,7 @@ export default function TableOnly() {
           {saved && <p>{saved.sentAt ? 'ההזמנה הקודמת כבר אצל המטבח. במסך הפתיחה יופיע רק השולחן החדש.' : 'השולחן הזה יחליף את ההזמנה שכבר שמורה אצלכם.'}</p>}
         </>
       )}
-      action="בחרו אמצעי תשלום לפיקדון, והשולחן יישמר."
+      action="אשרו כאן, והשולחן שלכם."
       onPaid={reserve}
     >
       <LinkButton className="link--wide" blocked={!ready} onClick={() => setOpen(true)}>רק שולחן, בלי אוכל</LinkButton>

@@ -25,7 +25,7 @@ export default function Status() {
   const [justSent] = useState(() => Date.now() - sentAt < JUST_SENT_MS);
   const { title, note, stage, last, linked, delivered, simulated, id, canSimulate } = useProgress();
   const [cancelling, setCancelling] = useState(null); // null, wait או slow
-  // רק מי שעבר דרך מסך הערבות ראה כפתורי תשלום
+  // רק מי שעבר דרך חלונית התשלום ראה כפתורי תשלום
   const demoPaid = !TEST_MODE && !state.atTable;
   const heading = useRef(null);
   const cancel = useRef(null);
