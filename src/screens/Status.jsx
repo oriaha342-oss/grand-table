@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Bon from '../components/Bon.jsx';
+import DemoNote from '../components/DemoNote.jsx';
 import LinkButton from '../components/LinkButton.jsx';
 import PrimaryButton from '../components/PrimaryButton.jsx';
 import RollingMaki from '../components/RollingMaki.jsx';
@@ -16,7 +17,6 @@ const GUARD_MS = 600;
 const JUST_SENT_MS = 1500;
 const CANCEL_MS = 6000;
 const SIMULATED = 'הדמיה: אין מסך מטבח מחובר, והשלבים מתקדמים לבד.';
-const DEMO_NOTE = 'הדמיה: לא חויבתם ולא נשמר אמצעי תשלום.';
 
 export default function Status() {
   const { state, dispatch, nav } = useApp();
@@ -74,7 +74,7 @@ export default function Status() {
         <h1 className="hero__title" ref={heading} tabIndex={-1} data-heading>{title}</h1>
         <p className="hero__note">{note}</p>
         {simulated && <p className="hero__demo">{SIMULATED}</p>}
-        {demoPaid && <p className="hero__demo">{DEMO_NOTE}</p>}
+        {demoPaid && <DemoNote />}
       </div>
       <StatusTracker stages={STAGES.map(({ title }) => ({ title }))} current={stage ?? -1} />
       <PrimaryButton onClick={leave}>חזרה למסך הראשי</PrimaryButton>

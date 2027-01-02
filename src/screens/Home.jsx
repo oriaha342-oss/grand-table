@@ -7,6 +7,7 @@ import { HOME_LOGO, HOME_PHOTO } from '../data/homeMedia.js';
 import { CLUB_VISIBLE, TEST_MODE } from '../research/recorder.js';
 import { BRANCH_BACKDROP, preload } from '../data/sushiPhotos.js';
 import { useApp } from '../state/AppContext.jsx';
+import { isTableOnly } from '../state/selectors.js';
 import { useUpcoming } from '../state/useUpcoming.js';
 import './screens.css';
 
@@ -15,7 +16,7 @@ const HOLD_MS = 2000;
 export default function Home() {
   const { state, dispatch, nav } = useApp();
   const upcoming = useUpcoming();
-  const sendFirst = upcoming.order && !upcoming.order.sentAt && upcoming.sendWindow === 'open';
+  const sendFirst = upcoming.order && !upcoming.order.sentAt && (isTableOnly(upcoming.order) || upcoming.sendWindow === 'open');
   const timer = useRef(null);
   const cancel = () => clearTimeout(timer.current);
   useEffect(() => cancel, []);

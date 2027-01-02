@@ -36,7 +36,7 @@ function load() {
     if (!raw) return null;
     const o = JSON.parse(raw);
     const dishes = Object.keys(o.cart);
-    const valid = SCREENS.includes(o.screen) && branchById(o.branch) && DAYS.some((d) => d.date === o.date) && TIMES.includes(o.time) && o.guests >= 1 && dishes.length > 0 && dishes.every(dishById) && o.rec;
+    const valid = SCREENS.includes(o.screen) && branchById(o.branch) && DAYS.some((d) => d.date === o.date) && TIMES.includes(o.time) && o.guests >= 1 && (dishes.length > 0 || !TEST_MODE) && dishes.every(dishById) && o.rec;
     const live = TEST_MODE ? recorder.read().approvedAt !== null : sendWindowOf(o) !== 'passed';
     if (!valid || !live) throw new Error('הזמנה לא תקפה');
     return { ...o, note: String(o.note ?? '') };

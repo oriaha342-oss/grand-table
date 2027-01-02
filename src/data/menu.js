@@ -6,6 +6,9 @@ export const DISCLAIMER = 'פרוטוטייפ אקדמי · ההזמנה אינ�
 export const TABLE_NUMBER = 12;
 export const KITCHEN = { estimate: 'כ-12 דקות', timing: 'ההכנה לוקחת כ-12 דקות.', graceMinutes: 30, stageMs: 8000, answerMs: 12000 };
 
+// פיקדון על שולחן בלי אוכל. המועד האחרון לביטול בלי חיוב הוא הנחה שלנו, ובעל המקום צריך לאשר אותה
+export const DEPOSIT = { perGuest: 50, cancelMinutes: 120 };
+
 // דקות סביב שעת ההזמנה שבהן אפשר לשלוח למטבח
 export const SEND_WINDOW = { before: 60, after: 120 };
 

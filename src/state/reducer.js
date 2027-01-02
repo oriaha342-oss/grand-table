@@ -98,12 +98,15 @@ export function reducer(state, action) {
       return track({ ...state, stack: [...state.stack.slice(0, -1), { ...entry(action.screen, action.edit), opened: currentEntry(state).opened }], transition: { kind: action.kind ?? 'forward' } }, action.screen, action);
     case 'open': {
       const { stack, transition, announcement, upcoming, draft, ...rest } = state;
-      const next = { ...cleared(state), ...orderFields(upcoming), member: state.member, draft: rest, stack: [...stack, { ...entry(action.screen), opened: true }], transition: { kind: action.kind ?? 'forward' } };
+      const next = { ...cleared(state), ...orderFields(upcoming), member: state.member, draft: rest, stack: [...stack, { ...entry(action.screen, action.edit), opened: true }, ...(action.menu ? [entry('dishes', true)] : [])], transition: { kind: action.kind ?? 'forward' } };
       return track(next, action.screen, action);
     }
-    case 'pop':
-      // סגירת ההזמנה השמורה מחזירה את מה שהתחילו להרכיב
-      return { ...state, ...state.draft, draft: null, stack: state.stack.slice(0, Math.max(1, action.depth)), transition: { kind: action.instant ? 'instant' : 'back' } };
+    case 'pop': {
+      const stack = state.stack.slice(0, Math.max(1, action.depth));
+      // סגירת ההזמנה השמורה מחזירה את מה שהתחילו להרכיב. חזרה ממסך עריכה בתוכה לא סוגרת אותה
+      const closed = state.draft && !stack.some((e) => e.opened);
+      return { ...state, ...(closed ? { ...state.draft, draft: null } : {}), stack, transition: { kind: action.instant ? 'instant' : 'back' } };
+    }
     case 'branch':
       return moveTo(state, { branch: action.id });
     case 'day':
@@ -144,8 +147,12 @@ export function reducer(state, action) {
     }
     case 'clear-order':
       return cleared(state);
-    case 'approve':
-      return say({ ...state, approved: true, approvedAt: action.at, upcoming: upcomingOf({ ...state, approvedAt: action.at }, 'confirm') }, 'השולחן שמור');
+    case 'approve': {
+      // שולחן בלבד: המנות שאולי נבחרו קודם לא נכנסות
+      const { cart, note, rec, heldLunch } = initialState();
+      const next = { ...state, ...(action.tableOnly ? { cart, note, rec, heldLunch } : {}), approved: true, approvedAt: action.at };
+      return say({ ...next, upcoming: upcomingOf(next, 'confirm') }, 'השולחן שמור');
+    }
     case 'simulate':
       return { ...state, simAt: action.at, upcoming: { ...state.upcoming, simAt: action.at } };
     // המטבח קיבל את הביטול: ההזמנה חוזרת לחכות, בכל מסך שבו נמצאים

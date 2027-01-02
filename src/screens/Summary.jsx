@@ -1,5 +1,6 @@
 import { animate, m } from 'framer-motion';
 import { useEffect, useLayoutEffect, useRef } from 'react';
+import AddFood from '../components/AddFood.jsx';
 import AppBar from '../components/AppBar.jsx';
 import InfoBanner from '../components/InfoBanner.jsx';
 import DishName from '../components/DishName.jsx';
@@ -16,7 +17,7 @@ import { ALLERGENS, DISHES_PER_GUEST } from '../data/menu.js';
 import { BUMP, DUR, t, useMotion } from '../motion/config.js';
 import { useUpcoming } from '../state/useUpcoming.js';
 import { useApp } from '../state/AppContext.jsx';
-import { branchById, cartLines, cartTotal, categoryById, DAYS, formatDishes, formatGuests, missingForTable, overLimit, recommendationOf } from '../state/selectors.js';
+import { branchById, cartLines, cartTotal, categoryById, DAYS, formatDishes, depositTerms, formatGuests, isTableOnly, missingForTable, overLimit, recommendationOf } from '../state/selectors.js';
 import './screens.css';
 
 export default function Summary({ edit }) {
@@ -26,7 +27,10 @@ export default function Summary({ edit }) {
   const rec = recommendationOf(state);
   const over = overLimit(state);
   const overText = over && `בחרתם ${formatDishes(over.dishes)} ל${over.limit === DISHES_PER_GUEST ? '' : '-'}${formatGuests(state.guests)}. מראש אפשר להזמין עד ${over.limit}, בלי לספור שתייה. את השאר מזמינים בשולחן.`;
-  const missing = lines.length === 0 ? 'בחרו לפחות מנה אחת' : missingForTable(state) ?? (over && `עד ${over.limit} מנות מראש`);
+  // שולחן בלבד אפשר לשנות גם בלי להוסיף מנות
+  const bare = edit && lines.length === 0 && state.upcoming && isTableOnly(state.upcoming);
+  const wasBare = edit && lines.length > 0 && state.upcoming && isTableOnly(state.upcoming);
+  const missing = lines.length === 0 && !bare ? 'בחרו לפחות מנה אחת' : missingForTable(state) ?? (over && `עד ${over.limit} מנות מראש`);
   const total = cartTotal(state.cart);
   const { reduced } = useMotion();
   // בהזמנה מהירה לא עברו במסך המנות, ולכן פותחים אותו כעריכה
@@ -72,15 +76,15 @@ export default function Summary({ edit }) {
   };
   return (
     <>
-      <AppBar title={edit ? 'שינוי ההזמנה' : 'בדקו שהכול נכון'} onBack={edit ? undefined : nav.back} />
+      <AppBar title={bare ? 'שינוי השולחן' : edit ? 'שינוי ההזמנה' : 'בדקו שהכול נכון'} onBack={edit ? undefined : nav.back} />
       {!edit && <ProgressSteps current={3} />}
       <div className="body body--safe stack">
         <TableDetails state={state} onChange={(screen) => nav.push(screen, true)} />
         <div className="card" ref={dishes} role="group" aria-label="המנות בהזמנה" tabIndex={-1} data-landing>
           {lines.length === 0 && (
             <div className="empty">
-              <p>אין מנות בהזמנה</p>
-              <SecondaryButton onClick={openMenu}>חזרה לתפריט</SecondaryButton>
+              <p>{bare ? 'שולחן בלי הזמנה מראש' : 'אין מנות בהזמנה'}</p>
+              {bare ? <AddFood /> : <SecondaryButton onClick={openMenu}>חזרה לתפריט</SecondaryButton>}
             </div>
           )}
           <ul ref={list}>
@@ -109,11 +113,13 @@ export default function Summary({ edit }) {
             onUndo={() => dispatch({ type: 'undo-recommend' })}
           />
         )}
-        <NoteField value={state.note} onChange={(text) => dispatch({ type: 'note', text })} />
-        <p className="fine">{ALLERGENS}</p>
-        <p className="total"><span>סה״כ</span>
+        {wasBare && <InfoBanner tone="calm">כשמזמינים אוכל אין פיקדון על השולחן. הערבות היא רק על האוכל, וחלה כששולחים למטבח.</InfoBanner>}
+        {bare && !missing && <p className="timing">{depositTerms(state)}</p>}
+        {!bare && <NoteField value={state.note} onChange={(text) => dispatch({ type: 'note', text })} />}
+        {!bare && <p className="fine">{ALLERGENS}</p>}
+        {!bare && <p className="total"><span>סה״כ</span>
           <m.span key={total} initial={false} animate={reduced ? undefined : { scale: BUMP }} transition={t(DUR.add)}><Price value={total} /></m.span>
-        </p>
+        </p>}
         {/* בטלפון נשמרת הזמנה אחת */}
         {!edit && saved?.sentAt && <InfoBanner tone="calm">ההזמנה הקודמת כבר אצל המטבח ותוגש כרגיל. אחרי האישור יופיע במסך הפתיחה רק המצב של ההזמנה החדשה.</InfoBanner>}
         {!edit && saved && !saved.sentAt && <InfoBanner tone="calm">{`יש לכם כבר הזמנה שמורה: ${DAYS.find((d) => d.date === saved.date).label}, ${saved.time}, ${branchById(saved.branch).name}. האישור יחליף אותה בהזמנה הזאת.`}</InfoBanner>}

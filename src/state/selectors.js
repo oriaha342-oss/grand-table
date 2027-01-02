@@ -1,5 +1,5 @@
 import { LEAD_MINUTES } from '../data/club.js';
-import { BRANCHES, CATEGORIES, DAYS_AHEAD, DISHES, DISHES_PER_GUEST, HOURS, KITCHEN, RECOMMENDATIONS } from '../data/menu.js';
+import { BRANCHES, CATEGORIES, DAYS_AHEAD, DEPOSIT, DISHES, DISHES_PER_GUEST, HOURS, KITCHEN, RECOMMENDATIONS } from '../data/menu.js';
 
 const DISH_BY_ID = Object.fromEntries(DISHES.map((d) => [d.id, d]));
 const DAY_NAMES = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
@@ -44,6 +44,23 @@ export const DAYS = Array.from({ length: DAYS_AHEAD }, (_, i) => {
 export function arriveBy({ date, day, time }, now = new Date()) {
   const late = (date ?? DAYS[day].date) === now.toDateString() ? Math.ceil((now.getHours() * 60 + now.getMinutes()) / 5) * 5 : 0;
   return toTime((Math.max(toMinutes(time), late) + KITCHEN.graceMinutes) % (24 * 60));
+}
+
+// עד מתי מבטלים שולחן בלי חיוב. מי שהזמין ברגע האחרון יכול לבטל עד שעת ההזמנה
+export function cancelBy({ date, day, time, approvedAt }, now = new Date(approvedAt ?? Date.now())) {
+  const free = toMinutes(time) - DEPOSIT.cancelMinutes;
+  const today = (date ?? DAYS[day].date) === now.toDateString();
+  return today && now.getHours() * 60 + now.getMinutes() >= free ? time : toTime(free);
+}
+export const depositOf = ({ guests }) => guests * DEPOSIT.perGuest;
+export const depositTerms = (order) => `עכשיו לא יורד כסף. נחייב פיקדון של ${formatPrice(depositOf(order))}, ${formatPrice(DEPOSIT.perGuest)} לסועד, רק אם לא תגיעו ולא תבטלו עד ${cancelBy(order)} באותו יום.`;
+// הזמנה שאושרה בלי מנות היא שולחן בלבד
+export const isTableOnly = (order) => cartCount(order.cart) === 0;
+// הביטול כבר מחויב: עבר המועד האחרון
+export function cancelCosts(order, now = new Date()) {
+  const limit = new Date(order.date ?? DAYS[order.day].date);
+  limit.setHours(0, toMinutes(cancelBy(order)), 0, 0);
+  return now > limit;
 }
 
 export const formatGuests = (n) => (n === 1 ? 'סועד אחד' : `${n} סועדים`);

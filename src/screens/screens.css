@@ -110,3 +110,5 @@
 .run__title { display: flex; align-items: center; justify-content: space-between; min-block-size: var(--button-h); font: var(--type-card); cursor: pointer; }
 .run__when { font: var(--type-secondary); color: var(--muted); }
 .run__body { padding-block: var(--s-2) var(--s-4); }
+.waiting__food { margin-block-start: var(--s-4); }
+.side-path { margin-block: var(--s-1) calc(-1 * var(--s-2)); }
