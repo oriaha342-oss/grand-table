@@ -1,6 +1,8 @@
 import { LEAD_MINUTES } from '../data/club.js';
 import { BRANCHES, CATEGORIES, DAYS_AHEAD, DEPOSIT, DISHES, DISHES_PER_GUEST, HOURS, KITCHEN, RECOMMENDATIONS } from '../data/menu.js';
 
+// כאן ולא מ-recorder, כי הקובץ הזה נטען גם בבדיקות בלי דפדפן
+const TEST_MODE = new URLSearchParams(globalThis.location?.search ?? '').get('test') === '1';
 const DISH_BY_ID = Object.fromEntries(DISHES.map((d) => [d.id, d]));
 const DAY_NAMES = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
 const MONTHS = ['בינואר', 'בפברואר', 'במרץ', 'באפריל', 'במאי', 'ביוני', 'ביולי', 'באוגוסט', 'בספטמבר', 'באוקטובר', 'בנובמבר', 'בדצמבר'];
@@ -27,7 +29,14 @@ const isWeekend = (day) => day !== null && HOURS.weekend.days.includes(DAYS[day]
 export const timesOf = (day) => TIMES.filter((t) => !isWeekend(day) || t >= HOURS.weekend.open);
 export const categoryById = (id) => CATEGORIES.find((c) => c.id === id);
 export const isFull = (branchId, day, time) => Boolean(branchById(branchId)?.full[day ?? 0]?.includes(time));
-export const isTaken = (branchId, day, time) => !timesOf(day).includes(time) || isFull(branchId, day, time);
+// שעה שכבר עברה היום. במבחן השעון לא משפיע, כדי שכל המשתתפים יראו אותו מסך
+export function isPast(day, time, now = new Date()) {
+  if (TEST_MODE || day === null) return false;
+  const at = new Date(DAYS[day].date);
+  at.setHours(0, toMinutes(time), 0, 0);
+  return at < now;
+}
+export const isTaken = (branchId, day, time) => !timesOf(day).includes(time) || isFull(branchId, day, time) || isPast(day, time);
 
 const loadedAt = new Date();
 export const DAYS = Array.from({ length: DAYS_AHEAD }, (_, i) => {
@@ -43,7 +52,11 @@ export const DAYS = Array.from({ length: DAYS_AHEAD }, (_, i) => {
 // עד מתי מחכים לאורחים לפני שמחייבים על האוכל. מי ששולח באיחור מקבל את אותו זמן מרגע השליחה, ולא שעה שכבר עברה
 export function arriveBy({ date, day, time }, now = new Date()) {
   const late = (date ?? DAYS[day].date) === now.toDateString() ? Math.ceil((now.getHours() * 60 + now.getMinutes()) / 5) * 5 : 0;
-  return toTime((Math.max(toMinutes(time), late) + KITCHEN.graceMinutes) % (24 * 60));
+  const until = toTime((Math.max(toMinutes(time), late) + KITCHEN.graceMinutes) % (24 * 60));
+  const booked = date ? DAYS.find((d) => d.date === date) : DAYS[day];
+  // בהדגמה שולחים גם הזמנה ליום אחר, ושעה לבדה נשמעת כמו היום
+  if (!booked || booked.date === now.toDateString()) return until;
+  return `${booked.index === 1 || booked.weekday === 6 ? booked.label : `יום ${booked.label}`} ב-${until}`;
 }
 
 // עד מתי מבטלים שולחן בלי חיוב. מי שהזמין ברגע האחרון יכול לבטל עד שעת ההזמנה
