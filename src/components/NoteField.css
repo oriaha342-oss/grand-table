@@ -3,3 +3,5 @@
 .note__input { inline-size: 100%; padding: var(--s-3) var(--s-4); border: var(--w-line) solid var(--muted); border-radius: var(--r-field); background: var(--surface); color: var(--ink); font: var(--type-body); resize: none; appearance: none; }
 .note__input:focus { border-color: var(--teal-700); }
 .note__hint { font: var(--type-fine); color: var(--muted); }
+.note__blocked { font: var(--type-label); color: var(--ink); }
+.note__blocked:empty { display: none; }

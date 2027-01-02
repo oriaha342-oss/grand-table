@@ -12,8 +12,12 @@ mkdirSync(SHOTS, { recursive: true });
 
 const only = process.argv.slice(2);
 let failed = 0;
+// SHARD=1/4 מריץ רבע מהבדיקות, כדי להריץ כמה תהליכים במקביל, כל אחד ב-PORT משלו
+const [shard, shards] = (process.env.SHARD ?? '1/1').split('/').map(Number);
+let count = 0;
 async function test(name, fn, { weekday, at, ...opts } = {}) {
   if (only.length && !only.some((o) => name.includes(o))) return;
+  if (count++ % shards !== shard - 1) return;
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, permissions: ['clipboard-read', 'clipboard-write'], ...opts });
   // העסקיות תלויות ביום בשבוע: בבדיקות היום הוא תמיד יום ראשון, אלא אם נאמר אחרת
   // at קובע את השעה, ו-window.jump מקפיץ את השעון קדימה
