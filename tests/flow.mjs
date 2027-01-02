@@ -63,7 +63,7 @@ const ui = (page) => {
     async toDishes(time = '14:00') { await this.toTable(); await this.pick(/^מחר/); await this.pick(new RegExp(`^${time}`)); await btn('להמשך').click(); await this.title('מה תרצו להזמין?'); },
     add: (dish) => btn(`להוסיף ${dish}`).click(),
     // שליחה מרחוק עוברת בחלונית הערבות. במצב מבחן ובשולחן אין ערבות
-    async send() { await btn('שלחו למטבח').click(); if (!page.url().includes('test=1')) { await live.getByRole('dialog').waitFor(); await page.waitForTimeout(700); await btn('אישור ושליחה').click(); } },
+    async send() { await btn('שלחו למטבח').click(); if (!page.url().includes('test=1')) { await live.getByRole('dialog').waitFor(); await page.waitForTimeout(700); await btn('Apple Pay').click(); } },
     async toSummary() { await btn('לסיכום').click(); await this.title('בדקו שהכול נכון'); },
   };
 };
@@ -930,7 +930,7 @@ await test('הזמנה שנשלחה: הזמנה חדשה לא מבטלת אות�
   await page.waitForTimeout(700);
   await u.btn('שלחו למטבח').click();
   await page.waitForTimeout(700);
-  await page.getByRole('dialog').getByRole('button', { name: 'אישור ושליחה' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Apple Pay' }).click();
   await u.title('המטבח קיבל את ההזמנה');
   await page.waitForTimeout(700);
   await u.btn('חזרה למסך הראשי').click();
@@ -1350,7 +1350,7 @@ await test('נגישות: בהגדלה של 400% כפתורי האישור נג�
   await page.waitForTimeout(700);
   const box = await page.getByRole('dialog').boundingBox();
   assert.ok(box.y >= -1 && box.y + box.height <= 257, JSON.stringify(box));
-  await page.getByRole('dialog').getByRole('button', { name: 'אישור ושליחה' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Apple Pay' }).click();
   await u.title('המטבח קיבל את ההזמנה');
 });
 
@@ -1730,7 +1730,7 @@ for (const [reducedMotion, height, query, wait] of [['no-preference', 932, '?tes
     const send = await u.btn('שלחו למטבח').boundingBox();
     const sent = await page.evaluate(() => Date.now());
     for (let i = 0; i < 3; i++) await page.mouse.click(send.x + send.width / 2, send.y + send.height / 2);
-    if (!query.includes('test=1')) { await page.waitForTimeout(700); await u.btn('אישור ושליחה').click(); }
+    if (!query.includes('test=1')) { await page.waitForTimeout(700); await u.btn('Apple Pay').click(); }
     await u.live.locator('.maki__piece').waitFor();
     const box = () => u.live.locator('.maki__piece').boundingBox();
     const a = await box();
@@ -1809,7 +1809,36 @@ await test('ערבות: אישור אחד מרחוק, ובשולחן לחיצה 
   await page.waitForTimeout(700);
   await u.btn('שלחו למטבח').click();
   await u.title('המטבח קיבל את ההזמנה');
+  assert.equal(await u.live.getByText('לא חויבתם').count(), 0, 'בשולחן אין ערבות');
 });
+
+for (const wallet of ['Apple Pay', 'Google Pay']) {
+  await test(`ארנק בהדמיה: ${wallet} שולח בלי שירות תשלום, וההדמיה כתובה לפני ואחרי`, async (page) => {
+    const outside = [];
+    page.on('request', (r) => { if (/pay\.google|apple\.com|stripe|payment/i.test(new URL(r.url()).host)) outside.push(r.url()); });
+    await page.addInitScript(() => { window.paid = 0; for (const name of ['PaymentRequest', 'ApplePaySession']) window[name] = class { constructor() { window.paid += 1; } }; });
+    const u = ui(page);
+    u.url = `${URL_}?demo=1`;
+    await u.toDishes();
+    await u.add('גרנד רול');
+    await u.toSummary();
+    await u.btn('אישור הזמנה').click();
+    await u.title('השולחן שמור');
+    await page.waitForTimeout(700);
+    await u.btn('שלחו למטבח').click();
+    await u.live.getByRole('dialog').getByText('הדמיה: לא תחויבו ולא יישמר אמצעי תשלום.').waitFor();
+    await page.waitForTimeout(700);
+    const [apple, google] = [await u.btn('Apple Pay').boundingBox(), await u.btn('Google Pay').boundingBox()];
+    assert.deepEqual([apple.width, apple.height], [google.width, google.height], 'שני הכפתורים באותו גודל');
+    assert.ok(apple.height >= 44 && google.y - apple.y - apple.height >= 8);
+    await u.btn(wallet).dblclick();
+    await u.title('המטבח קיבל את ההזמנה');
+    await u.live.getByText('הדמיה: לא חויבתם ולא נשמר אמצעי תשלום.').waitFor();
+    assert.equal(await page.evaluate(() => window.paid), 0);
+    assert.deepEqual(outside, []);
+    assert.doesNotMatch(await page.evaluate(() => JSON.stringify(localStorage)), /apple|google/i);
+  });
+}
 
 await test('הזמנה גדולה: עד ארבע מנות לסועד, בלי שתייה', async (page) => {
   const u = ui(page);

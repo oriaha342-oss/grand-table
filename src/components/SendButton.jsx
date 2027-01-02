@@ -10,9 +10,17 @@ import './SendButton.css';
 const GUARD_MS = 600;
 const HINTS = { early: 'אפשר לשלוח החל משעה לפני ההזמנה', passed: 'מועד ההזמנה עבר' };
 
-// direct: עובר ישר למסך הבא, בלי האנימציה, כי ההזמנה עוד לא נשלחה
 // הכפתור מתכווץ לעיגול, ואז מסך הסטטוס מחליף אותו
-export default function SendButton({ onSent, sendWindow, secondary = false, direct = false, label = 'שלחו למטבח' }) {
+export function SendShape({ onSent }) {
+  return (
+    <m.div className="send__shape" initial={{ width: '100%' }} animate={{ width: 'var(--button-h)' }} transition={t(DUR.send)} onAnimationComplete={onSent}>
+      <ChefHat size={24} strokeWidth={1.75} aria-hidden="true" />
+    </m.div>
+  );
+}
+
+// direct: עובר ישר למסך הבא, בלי האנימציה, כי ההזמנה עוד לא נשלחה
+export default function SendButton({ onSent, sendWindow, secondary = false, direct = false }) {
   const { dispatch } = useApp();
   const { reduced } = useMotion();
   const [sending, setSending] = useState(false);
@@ -30,11 +38,9 @@ export default function SendButton({ onSent, sendWindow, secondary = false, dire
   return (
     <div className="send">
       {sending ? (
-        <m.div className="send__shape" initial={{ width: '100%' }} animate={{ width: 'var(--button-h)' }} transition={t(DUR.send)} onAnimationComplete={onSent}>
-          <ChefHat size={24} strokeWidth={1.75} aria-hidden="true" />
-        </m.div>
+        <SendShape onSent={onSent} />
       ) : (
-        <Pressable className={`button ${secondary || hint ? 'button--secondary' : 'button--primary'}`} blocked={Boolean(hint)} aria-describedby={hint ? hintId : undefined} onClick={send}>{label}</Pressable>
+        <Pressable className={`button ${secondary || hint ? 'button--secondary' : 'button--primary'}`} blocked={Boolean(hint)} aria-describedby={hint ? hintId : undefined} onClick={send}>שלחו למטבח</Pressable>
       )}
       {hint && !sending && <p className="send__hint" id={hintId}>{hint}</p>}
     </div>

@@ -42,6 +42,7 @@
 .hero { display: grid; justify-items: center; gap: var(--s-4); padding-block: var(--s-8) var(--s-2); }
 .hero__title { font: var(--type-title); color: var(--teal-900); text-align: center; }
 .hero__note { font: var(--type-body); color: var(--muted); text-align: center; }
+.hero__demo { font: var(--type-secondary); color: var(--muted); text-align: center; }
 .top-safe { padding-block-start: calc(var(--s-10) + env(safe-area-inset-top)); }
 
 .results { inline-size: 100%; border-collapse: collapse; font: var(--type-secondary); }

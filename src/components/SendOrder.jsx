@@ -1,12 +1,12 @@
 import { AnimatePresence, m } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { CreditCard } from 'lucide-react';
 import { DUR, t, useMotion } from '../motion/config.js';
 import { TEST_MODE } from '../research/recorder.js';
 import { useApp } from '../state/AppContext.jsx';
 import { arriveBy, cartTotal } from '../state/selectors.js';
 import LinkButton from './LinkButton.jsx';
+import PayButtons from './PayButtons.jsx';
 import Price from './Price.jsx';
 import SendButton from './SendButton.jsx';
 import './SendOrder.css';
@@ -49,11 +49,12 @@ export default function SendOrder({ order, sendWindow, secondary = false, onSent
           {open && (
             <div className="sheet" key="sheet" onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}>
               <m.div className="sheet__shade" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={duration} onClick={() => performance.now() - openedAt.current > GUARD_MS && setOpen(false)} />
-              <m.div className="sheet__panel" ref={sheet} role="dialog" aria-modal="true" aria-labelledby="sheet-title" aria-describedby="sheet-terms" initial={slide} animate={{ y: 0, opacity: 1 }} exit={slide} transition={duration}>
+              <m.div className="sheet__panel" ref={sheet} role="dialog" aria-modal="true" aria-labelledby="sheet-title" aria-describedby="sheet-terms sheet-demo" initial={slide} animate={{ y: 0, opacity: 1 }} exit={slide} transition={duration}>
                 <h2 className="sheet__title" id="sheet-title" tabIndex={-1} data-landing>שהאוכל יהיה מוכן כשתגיעו?</h2>
                 <p id="sheet-terms">עכשיו לא יורד כסף. נחייב <Price value={cartTotal(order.cart)} /> רק אם המטבח הכין ולא הגעתם עד {arriveBy(order)}.</p>
-                <p className="sheet__card"><CreditCard size={20} strokeWidth={1.75} aria-hidden="true" /><span>כרטיס לדוגמה</span><span className="sheet__demo">הדמיה, בלי סליקה</span></p>
-                <SendButton label="אישור ושליחה" onSent={onSent} />
+                <p>בחרו אמצעי תשלום לערבות, וההזמנה תישלח למטבח.</p>
+                <PayButtons onSent={onSent} />
+                <p className="sheet__demo" id="sheet-demo">הדמיה: לא תחויבו ולא יישמר אמצעי תשלום.</p>
                 <LinkButton onClick={() => setOpen(false)}>לא עכשיו</LinkButton>
               </m.div>
             </div>

@@ -13,6 +13,7 @@ import './screens.css';
 
 const GUARD_MS = 600;
 const JUST_SENT_MS = 1500;
+const DEMO_NOTE = 'הדמיה: לא חויבתם ולא נשמר אמצעי תשלום.';
 
 export default function Status() {
   const { state, dispatch, nav } = useApp();
@@ -20,6 +21,8 @@ export default function Status() {
   // מי שחזר מהכרטיס כבר ראה את המאקי מתגלגל
   const [justSent] = useState(() => Date.now() - sentAt < JUST_SENT_MS);
   const stage = useStage(sentAt);
+  // רק מי שעבר דרך מסך הערבות ראה כפתורי תשלום
+  const demoPaid = !TEST_MODE && !state.atTable;
   const heading = useRef(null);
   const cancel = useRef(null);
   // כפתור הביטול נעלם כשהמטבח מתחיל. מי שהפוקוס שלו היה עליו עובר לכותרת
@@ -49,6 +52,7 @@ export default function Status() {
         <RollingMaki still={!justSent} />
         <h1 className="hero__title" ref={heading} tabIndex={-1} data-heading>{STAGES[stage].title}</h1>
         <p className="hero__note">{last ? STAGES[stage].note : `זמן הכנה: ${KITCHEN.estimate}`}</p>
+        {demoPaid && <p className="hero__demo">{DEMO_NOTE}</p>}
       </div>
       <StatusTracker stages={STAGES.map(({ title }) => ({ title }))} current={stage} />
       <PrimaryButton onClick={leave}>חזרה למסך הראשי</PrimaryButton>
