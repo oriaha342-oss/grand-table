@@ -1,0 +1,30 @@
+/* מסך המטבח: נקרא ממרחק, על מחשב או מקרן */
+.kitchen { block-size: 100%; overflow: auto; display: flex; flex-direction: column; gap: var(--s-6); padding: var(--s-6) var(--s-8); background: var(--teal-900); }
+.kitchen__bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-6); color: var(--surface); }
+.kitchen__title { font: var(--type-brand); }
+.kitchen__line { display: flex; align-items: center; gap: var(--s-2); font: var(--type-body-strong); }
+.kitchen__line::before { content: ''; inline-size: var(--s-3); block-size: var(--s-3); border: var(--w-strong) solid var(--surface); border-radius: var(--r-pill); }
+.kitchen__line.is-live::before { background: var(--success); }
+.kitchen__line.is-lost, .kitchen__line.is-off { padding: var(--s-1) var(--s-3); border-radius: var(--r-pill); background: var(--salmon-100); color: var(--ink); }
+.kitchen__line.is-lost::before, .kitchen__line.is-off::before { border-color: var(--ink); }
+.kitchen__actions { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-inline-start: auto; }
+.kitchen__actions .link { color: var(--surface); font: var(--type-body-strong); }
+.kitchen__invite { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s-8); margin-block: auto; color: var(--surface); font: var(--type-kitchen-text); }
+.kitchen__code { inline-size: var(--qr); aspect-ratio: 1; border-radius: var(--r-card); overflow: hidden; background: var(--surface); }
+.kitchen__code img { display: block; inline-size: 100%; }
+.kitchen__columns { flex: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ticket-min)), 1fr)); gap: var(--s-6); align-items: start; }
+.kitchen__heading { padding-block-end: var(--s-2); margin-block-end: var(--s-4); border-block-end: var(--w-strong) solid var(--teal-500); color: var(--surface); font: var(--type-kitchen-text); font-weight: 700; }
+.kitchen__list { display: grid; gap: var(--s-5); }
+.kitchen__fine { color: var(--teal-100); font: var(--type-secondary); text-align: center; }
+
+.ticket__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3); }
+.ticket__number { font: var(--type-card); color: var(--teal-900); }
+.ticket__sent { font: var(--type-body); color: var(--muted); }
+.ticket__place { font: var(--type-body-strong); color: var(--muted); }
+.ticket__place.is-seated { color: var(--success-700); }
+.ticket__dish { display: flex; gap: var(--s-3); padding-block: var(--s-1); font: var(--type-kitchen-dish); }
+.ticket__qty { min-inline-size: var(--s-6); color: var(--teal-700); }
+.ticket__note { margin-block-start: var(--s-3); padding: var(--s-2) var(--s-3); border-radius: var(--r-field); background: var(--cream); overflow-wrap: anywhere; font: var(--type-body-strong); }
+.ticket__where { padding-block: var(--s-3); font: var(--type-body); color: var(--muted); }
+.ticket.is-cancelled .ticket__dish { color: var(--muted); text-decoration: line-through; }
+.ticket.is-cancelled .ticket__place { color: var(--ink); font-weight: 700; }

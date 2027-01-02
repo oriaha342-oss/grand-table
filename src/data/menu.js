@@ -3,9 +3,8 @@
 
 export const BRAND = ['גרנד קפה', 'טורקיז'];
 export const DISCLAIMER = 'פרוטוטייפ אקדמי · ההזמנה אינה אמיתית';
-export const ORDER_NUMBER = 'GT-2481';
 export const TABLE_NUMBER = 12;
-export const KITCHEN = { estimate: 'כ-12 דקות', timing: 'ההכנה לוקחת כ-12 דקות.', graceMinutes: 30, stageMs: 8000 };
+export const KITCHEN = { estimate: 'כ-12 דקות', timing: 'ההכנה לוקחת כ-12 דקות.', graceMinutes: 30, stageMs: 8000, answerMs: 12000 };
 
 // דקות סביב שעת ההזמנה שבהן אפשר לשלוח למטבח
 export const SEND_WINDOW = { before: 60, after: 120 };

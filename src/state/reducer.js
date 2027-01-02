@@ -23,6 +23,8 @@ export const initialState = (screen = 'home') => ({
   atTable: false, // נכנסו מהקוד שעל השולחן
   approvedAt: null,
   sentAt: null, // רגע השליחה למטבח
+  sendId: null, // מזהה השליחה, חדש בכל שליחה
+  simAt: null, // רגע המעבר להדמיה, כשאין מסך מטבח מחובר
   upcoming: null, // ההזמנה שאושרה ומחכה לשליחה
   draft: null, // הזמנה שהתחילו להרכיב לפני שפתחו את השמורה
   announcement: { id: 0, text: '' },
@@ -31,14 +33,17 @@ export const initialState = (screen = 'home') => ({
 // הזמנה ריקה, בלי לזוז מהמסך הנוכחי ובלי לגעת בהזמנה השמורה
 const cleared = (state) => ({ ...initialState(), stack: state.stack, transition: state.transition, announcement: state.announcement, upcoming: state.upcoming });
 
-const upcomingOf = ({ branch, day, time, guests, cart, note, rec, approvedAt, sentAt }, screen) => ({ screen, branch, date: DAYS[day].date, time, guests, cart, note, rec, approvedAt, sentAt });
-export const orderFields = ({ branch, date, time, guests, cart, note, rec, approvedAt, sentAt = null }) =>
-  ({ branch, day: DAYS.find((d) => d.date === date).index, time, guests, cart, note, rec, approvedAt, sentAt, approved: true });
+const upcomingOf = ({ branch, day, time, guests, cart, note, rec, approvedAt, sentAt, sendId, simAt }, screen) => ({ screen, branch, date: DAYS[day].date, time, guests, cart, note, rec, approvedAt, sentAt, sendId, simAt });
+export const orderFields = ({ branch, date, time, guests, cart, note, rec, approvedAt, sentAt = null, sendId = null, simAt = null }) =>
+  ({ branch, day: DAYS.find((d) => d.date === date).index, time, guests, cart, note, rec, approvedAt, sentAt, sendId, simAt, approved: true });
+
+const UNSENT = { sentAt: null, sendId: null, simAt: null };
 
 // ההזמנה השמורה מתעדכנת עם המסך: שליחה רושמת מתי, וביטול השליחה מחזיר להמתנה
-function track(state, screen, at) {
+function track(state, screen, { at, sendId }) {
   if (!state.approved || !['waiting', 'status'].includes(screen)) return state;
-  const next = { ...state, sentAt: screen === 'status' ? state.sentAt ?? at : null };
+  const sending = { sentAt: state.sentAt ?? at, sendId: state.sentAt ? state.sendId : sendId };
+  const next = { ...state, ...(screen === 'status' ? sending : UNSENT) };
   return { ...next, upcoming: upcomingOf(next, screen) };
 }
 
@@ -90,11 +95,11 @@ export function reducer(state, action) {
     case 'push':
       return { ...state, stack: [...state.stack, entry(action.screen, action.edit, action.focus)], transition: { kind: 'forward' } };
     case 'replace':
-      return track({ ...state, stack: [...state.stack.slice(0, -1), { ...entry(action.screen, action.edit), opened: currentEntry(state).opened }], transition: { kind: action.kind ?? 'forward' } }, action.screen, action.at);
+      return track({ ...state, stack: [...state.stack.slice(0, -1), { ...entry(action.screen, action.edit), opened: currentEntry(state).opened }], transition: { kind: action.kind ?? 'forward' } }, action.screen, action);
     case 'open': {
       const { stack, transition, announcement, upcoming, draft, ...rest } = state;
       const next = { ...cleared(state), ...orderFields(upcoming), member: state.member, draft: rest, stack: [...stack, { ...entry(action.screen), opened: true }], transition: { kind: action.kind ?? 'forward' } };
-      return track(next, action.screen, action.at);
+      return track(next, action.screen, action);
     }
     case 'pop':
       // סגירת ההזמנה השמורה מחזירה את מה שהתחילו להרכיב
@@ -141,6 +146,15 @@ export function reducer(state, action) {
       return cleared(state);
     case 'approve':
       return say({ ...state, approved: true, approvedAt: action.at, upcoming: upcomingOf({ ...state, approvedAt: action.at }, 'confirm') }, 'השולחן שמור');
+    case 'simulate':
+      return { ...state, simAt: action.at, upcoming: { ...state.upcoming, simAt: action.at } };
+    // המטבח קיבל את הביטול: ההזמנה חוזרת לחכות, בכל מסך שבו נמצאים
+    case 'unsent': {
+      if (state.upcoming?.sendId !== action.id) return state;
+      const next = { ...state, upcoming: { ...state.upcoming, ...UNSENT, screen: 'waiting' } };
+      if (currentEntry(state).screen !== 'status') return next;
+      return { ...next, ...UNSENT, stack: [...state.stack.slice(0, -1), { ...entry('waiting'), opened: currentEntry(state).opened }], transition: { kind: 'back' } };
+    }
     case 'say':
       return say(state, action.text);
     case 'reset':

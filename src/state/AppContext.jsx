@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useReducer,
 import { currentEntry, initialState, reducer } from './reducer.js';
 import { DAYS } from './selectors.js';
 import { forgetOrder, rememberOrder, restoredState } from './savedOrder.js';
+import { loadLink, useKitchenLink } from '../kitchen/useKitchenLink.js';
 import { recorder, RESULTS_REQUESTED, TEST_MODE } from '../research/recorder.js';
 
 const AppContext = createContext(null);
@@ -69,10 +70,10 @@ export function AppProvider({ children }) {
   const open = useCallback((screen, options = {}) => {
     if (popping.current) return;
     window.history.pushState({ index: base.current + stateRef.current.stack.length }, '');
-    dispatch({ type: 'open', screen, at: Date.now(), ...options });
+    dispatch({ type: 'open', screen, at: Date.now(), sendId: crypto.randomUUID(), ...options });
   }, []);
 
-  const replace = useCallback((screen, options = {}) => dispatch({ type: 'replace', screen, at: Date.now(), ...options }), []);
+  const replace = useCallback((screen, options = {}) => dispatch({ type: 'replace', screen, at: Date.now(), sendId: crypto.randomUUID(), ...options }), []);
 
   const pop = useCallback((silent) => {
     if (popping.current) return;
@@ -122,6 +123,13 @@ export function AppProvider({ children }) {
     };
   }, []);
 
+  const kitchen = useKitchenLink(state.upcoming, state.atTable, dispatch);
+  // החיבור נטען מראש, כדי שהשליחה תהיה מיידית
+  const waiting = Boolean(state.upcoming);
+  useEffect(() => {
+    if (waiting) loadLink().catch(() => {});
+  }, [waiting]);
+
   const saved = useRef(state.upcoming);
   useEffect(() => {
     if (saved.current === state.upcoming) return;
@@ -136,8 +144,8 @@ export function AppProvider({ children }) {
   }, [state]);
 
   const value = useMemo(
-    () => ({ state, dispatch, nav: { push, open, replace, back, finishEdit, restart, home, leave } }),
-    [state, push, open, replace, back, finishEdit, restart, home, leave],
+    () => ({ state, dispatch, kitchen, nav: { push, open, replace, back, finishEdit, restart, home, leave } }),
+    [state, kitchen, push, open, replace, back, finishEdit, restart, home, leave],
   );
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }

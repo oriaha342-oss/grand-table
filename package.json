@@ -7,11 +7,14 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "npm run build && node tests/flow.mjs"
+    "test": "VITE_KITCHEN=off vite build && node tests/flow.mjs",
+    "test:kitchen": "VITE_KITCHEN=emulator vite build --outDir dist-kitchen && node tests/kitchen.mjs"
   },
   "dependencies": {
+    "firebase": "^13.5.1",
     "framer-motion": "^15.1.0",
     "lucide-react": "^1.98.0",
+    "qrcode": "^1.5.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

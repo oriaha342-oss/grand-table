@@ -1,18 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 import Bon from '../components/Bon.jsx';
+import LinkButton from '../components/LinkButton.jsx';
 import PrimaryButton from '../components/PrimaryButton.jsx';
 import RollingMaki from '../components/RollingMaki.jsx';
 import SecondaryButton from '../components/SecondaryButton.jsx';
 import StatusTracker from '../components/StatusTracker.jsx';
-import { KITCHEN } from '../data/menu.js';
 import { STAGES } from '../data/stages.js';
 import { TEST_MODE } from '../research/recorder.js';
 import { useApp } from '../state/AppContext.jsx';
-import { useStage } from '../state/useStage.js';
+import { loadLink } from '../kitchen/useKitchenLink.js';
+import { useProgress } from '../state/useProgress.js';
 import './screens.css';
 
 const GUARD_MS = 600;
 const JUST_SENT_MS = 1500;
+const CANCEL_MS = 6000;
+const SIMULATED = 'הדמיה: אין מסך מטבח מחובר, והשלבים מתקדמים לבד.';
 const DEMO_NOTE = 'הדמיה: לא חויבתם ולא נשמר אמצעי תשלום.';
 
 export default function Status() {
@@ -20,7 +23,8 @@ export default function Status() {
   const [sentAt] = useState(state.sentAt);
   // מי שחזר מהכרטיס כבר ראה את המאקי מתגלגל
   const [justSent] = useState(() => Date.now() - sentAt < JUST_SENT_MS);
-  const stage = useStage(sentAt);
+  const { title, note, stage, last, linked, delivered, simulated, id, canSimulate } = useProgress();
+  const [cancelling, setCancelling] = useState(null); // null, wait או slow
   // רק מי שעבר דרך מסך הערבות ראה כפתורי תשלום
   const demoPaid = !TEST_MODE && !state.atTable;
   const heading = useRef(null);
@@ -33,10 +37,9 @@ export default function Status() {
     held.current = false;
     heading.current.focus({ preventScroll: true });
   }, [stage]);
-  const last = stage === STAGES.length - 1;
   useEffect(() => {
-    dispatch({ type: 'say', text: last ? STAGES[stage].note : STAGES[stage].title });
-  }, [stage, last, dispatch]);
+    dispatch({ type: 'say', text: last ? note : title });
+  }, [title, note, last, dispatch]);
   // לחיצה נוספת על "שלחו למטבח" לא תסיים את ההזמנה בטעות
   const shownAt = useRef(0);
   useEffect(() => void (shownAt.current = performance.now()), []);
@@ -46,18 +49,43 @@ export default function Status() {
     if (TEST_MODE || last) nav.home();
     else nav.leave();
   };
+  // הזמנה שהגיעה למטבח מתבטלת רק כשהמטבח קיבל את הביטול, ואז המסך מתחלף לבד
+  useEffect(() => {
+    if (cancelling !== 'wait') return undefined;
+    const timer = setTimeout(() => setCancelling('slow'), CANCEL_MS);
+    return () => clearTimeout(timer);
+  }, [cancelling]);
+  const cancelSend = () => {
+    const sent = linked && loadLink().then(({ cancelOrder }) => cancelOrder(id));
+    if (!delivered) {
+      if (sent) sent.catch(() => {});
+      return nav.replace('waiting', { kind: 'back' });
+    }
+    setCancelling('wait');
+    return sent.catch(() => {
+      setCancelling(null);
+      dispatch({ type: 'say', text: 'המטבח כבר התחיל, ולכן השליחה לא בוטלה' });
+    });
+  };
   return (
     <div className="body body--safe stack">
       <div className="hero top-safe">
         <RollingMaki still={!justSent} />
-        <h1 className="hero__title" ref={heading} tabIndex={-1} data-heading>{STAGES[stage].title}</h1>
-        <p className="hero__note">{last ? STAGES[stage].note : `זמן הכנה: ${KITCHEN.estimate}`}</p>
+        <h1 className="hero__title" ref={heading} tabIndex={-1} data-heading>{title}</h1>
+        <p className="hero__note">{note}</p>
+        {simulated && <p className="hero__demo">{SIMULATED}</p>}
         {demoPaid && <p className="hero__demo">{DEMO_NOTE}</p>}
       </div>
-      <StatusTracker stages={STAGES.map(({ title }) => ({ title }))} current={stage} />
+      <StatusTracker stages={STAGES.map(({ title }) => ({ title }))} current={stage ?? -1} />
       <PrimaryButton onClick={leave}>חזרה למסך הראשי</PrimaryButton>
       {/* לפני שהמטבח מתחיל עוד אפשר להתחרט */}
-      {stage === 0 && <div ref={cancel}><SecondaryButton onClick={() => nav.replace('waiting', { kind: 'back' })}>ביטול השליחה</SecondaryButton></div>}
+      {!stage && (
+        <div ref={cancel}>
+          <SecondaryButton blocked={cancelling === 'wait'} onClick={cancelSend}>{cancelling === 'wait' ? 'מבטלים' : 'ביטול השליחה'}</SecondaryButton>
+          {cancelling === 'slow' && <p className="hero__demo" role="status">הביטול עוד לא הגיע למטבח. בדקו את החיבור.</p>}
+        </div>
+      )}
+      {canSimulate && !simulated && <LinkButton onClick={() => dispatch({ type: 'simulate', at: Date.now() })}>להמשיך בהדמיה, בלי מטבח</LinkButton>}
       <Bon state={state} />
     </div>
   );
