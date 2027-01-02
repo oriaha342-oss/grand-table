@@ -1812,6 +1812,166 @@ await test('ערבות: אישור אחד מרחוק, ובשולחן לחיצה 
   assert.equal(await u.live.getByText('לא חויבתם').count(), 0, 'בשולחן אין ערבות');
 });
 
+await test('כרטיס ההזמנה: שינוי שעה מהכרטיס נשמר', async (page) => {
+  const u = ui(page);
+  u.url = `${URL_}?demo=1`;
+  await u.toDishes();
+  await u.add('גרנד רול');
+  await u.toSummary();
+  await u.btn('אישור הזמנה').click();
+  await u.title('השולחן שמור');
+  await u.btn('אשלח אחר כך').click();
+  await u.title('ההזמנה שמורה');
+  await u.btn('למסך הראשי').click();
+  await u.btn('פרטים ושינוי ההזמנה').click();
+  await u.title('ההזמנה שמורה');
+  await u.btn('שינוי ההזמנה').click();
+  await u.title('שינוי ההזמנה');
+  await u.btn('שינוי שעה').click();
+  await u.title('מתי מגיעים?');
+  await u.pick(/^15:00/);
+  await u.btn('להמשך').click();
+  await u.title('שינוי ההזמנה');
+  await u.btn('שמירת השינויים').click();
+  await u.title('ההזמנה שמורה');
+  await u.live.getByRole('heading', { name: 'מחר, 15:00' }).waitFor();
+  await u.live.getByText('גרנד רול').waitFor();
+  await u.btn('חזרה').click();
+  await u.live.getByText('מחר, 15:00').waitFor();
+});
+
+// שולחן בלבד: מהמסך של השולחן ישר לפיקדון, בלי מנות ובלי מטבח
+const tableOnly = async (page, query = '?demo=1') => {
+  const u = ui(page);
+  u.url = `${URL_}${query}`;
+  await u.toTable();
+  await u.pick(/^מחר/);
+  await u.pick(/^14:00/);
+  await u.btn('רק שולחן, בלי אוכל').click();
+  const sheet = u.live.getByRole('dialog', { name: 'לשמור שולחן, בלי אוכל?' });
+  await sheet.waitFor();
+  await page.waitForTimeout(700);
+  return { u, sheet };
+};
+
+await test('רק שולחן: פיקדון לפי סועדים, כרטיס במסך הפתיחה, ושום דבר לא נשלח למטבח', async (page) => {
+  const { u, sheet } = await tableOnly(page);
+  const text = await sheet.innerText();
+  for (const part of ['מחר, 14:00', 'רמת אביב', '2 סועדים', '₪100', '₪50 לסועד', 'עד 12:00 באותו יום', 'הדמיה']) assert.ok(text.includes(part), `${part} חסר: ${text}`);
+  await u.btn('לא עכשיו').click();
+  await sheet.waitFor({ state: 'detached' });
+  assert.equal(await page.evaluate(() => document.activeElement.textContent), 'רק שולחן, בלי אוכל');
+  await u.btn('סועד אחד יותר').click();
+  await u.btn('רק שולחן, בלי אוכל').click();
+  await sheet.getByText('₪150').waitFor();
+  await page.waitForTimeout(700);
+  await u.btn('Google Pay').dblclick();
+  await u.title('השולחן שמור');
+  await u.live.getByText('הדמיה: לא חויבתם ולא נשמר אמצעי תשלום.').waitFor();
+  assert.equal(await u.btn('שלחו למטבח').count(), 0);
+  await u.shot('table-only-confirm');
+  await u.btn('למסך הראשי').click();
+  await u.live.getByRole('heading', { name: 'השולחן שלכם' }).waitFor();
+  await u.settle();
+  assert.equal(await u.btn('שלחו למטבח').count(), 0);
+  await page.reload();
+  await u.live.getByText('רמת אביב · 3 סועדים · שמור בטלפון הזה').waitFor();
+  const saved = await page.evaluate(() => JSON.parse(localStorage['grand-table:order:demo']));
+  assert.deepEqual([saved.cart, saved.sentAt, saved.sendId], [{}, null, null]);
+  await u.btn('פרטים ושינוי השולחן').click();
+  await u.title('השולחן שמור');
+  await u.btn('ביטול השולחן').click();
+  await u.live.getByText('לבטל את השולחן? בלי חיוב.').waitFor();
+  await u.btn('כן, לבטל').click();
+  await u.btn('בואו נתחיל').waitFor();
+});
+
+await test('רק שולחן: שינוי סועדים מעדכן פיקדון, והוספת אוכל מבטלת אותו', async (page) => {
+  const { u } = await tableOnly(page);
+  await u.btn('Apple Pay').click();
+  await u.title('השולחן שמור');
+  await u.btn('הוספת אוכל מראש').click();
+  await u.title('מה תרצו להזמין?');
+  await u.live.getByRole('button', { name: 'חזרה', exact: true }).click();
+  await u.title('שינוי השולחן');
+  await u.btn('שינוי סועדים').click();
+  await u.title('מתי מגיעים?');
+  assert.equal(await u.btn('רק שולחן, בלי אוכל').count(), 0);
+  await u.btn('סועד אחד יותר').click();
+  await u.btn('להמשך').click();
+  await u.title('שינוי השולחן');
+  await u.live.getByText('פיקדון של ₪150').waitFor();
+  await u.btn('שמירת השינויים').click();
+  await u.title('השולחן שמור');
+  await u.live.getByText('פיקדון: ₪150').waitFor();
+  await u.btn('למסך הראשי').click();
+  // מהכרטיס ישר לתפריט
+  await u.btn('הוספת אוכל מראש').click();
+  await u.title('מה תרצו להזמין?');
+  await u.add('גרנד רול');
+  await u.btn('לסיכום').click();
+  await u.title('שינוי ההזמנה');
+  await u.live.getByText('כשמזמינים אוכל אין פיקדון על השולחן.').waitFor();
+  await u.btn('שמירת השינויים').click();
+  await u.title('ההזמנה שמורה');
+  assert.equal(await u.live.getByText('פיקדון').count(), 0);
+  await page.waitForTimeout(700);
+  await u.send();
+  await u.title('המטבח קיבל את ההזמנה');
+});
+
+await test('רק שולחן: מנות שנבחרו קודם לא נכנסות, ונשארות אם מוותרים', async (page) => {
+  const u = ui(page);
+  u.url = `${URL_}?demo=1`;
+  await u.toDishes();
+  await u.add('גרנד רול');
+  await u.live.getByRole('button', { name: 'חזרה', exact: true }).click();
+  await u.title('מתי מגיעים?');
+  await u.btn('רק שולחן, בלי אוכל').click();
+  await u.live.getByText('המנות שבחרתם לא ייכנסו להזמנה.').waitFor();
+  await page.waitForTimeout(700);
+  await page.keyboard.press('Escape');
+  await u.btn('להמשך').click();
+  await u.title('מה תרצו להזמין?');
+  await u.live.getByText('מנה אחת · ₪86').waitFor();
+  await u.live.getByRole('button', { name: 'חזרה', exact: true }).click();
+  await u.title('מתי מגיעים?');
+  await u.btn('רק שולחן, בלי אוכל').click();
+  await page.waitForTimeout(700);
+  await u.btn('Apple Pay').click();
+  await u.title('השולחן שמור');
+  await u.live.getByText('שולחן בלי הזמנה מראש.').waitFor();
+  assert.equal(await u.live.getByText('גרנד רול').count(), 0);
+});
+
+await test('רק שולחן: אחרי המועד לביטול כתוב שיש חיוב, ובשולחן אין', async (page) => {
+  const { u } = await tableOnly(page);
+  await u.btn('Apple Pay').click();
+  await u.title('השולחן שמור');
+  await u.btn('למסך הראשי').click();
+  await u.live.getByRole('heading', { name: 'השולחן שלכם' }).waitFor();
+  await page.evaluate(() => window.jump(27 * 36e5)); // מחר ב-13:00
+  await page.goto(`${URL_}?demo=1`);
+  await u.btn('פרטים ושינוי השולחן').click();
+  await u.btn('ביטול השולחן').click();
+  await u.live.getByText('ביטול עכשיו מחויב בפיקדון של ₪100').waitFor();
+  await page.goto(`${URL_}?demo=1&table=12`);
+  await u.title('הגעתם לשולחן 12');
+  await u.live.getByText('השולחן שלכם, ואין חיוב.').waitFor();
+  assert.equal(await u.btn('שלחו למטבח').count(), 0);
+  await u.btn('הוספת אוכל מראש').waitFor();
+}, { at: '10:00' });
+
+await test('רק שולחן: לא מופיע במבחן, וחסום עד שיש תאריך ושעה', async (page) => {
+  const u = ui(page);
+  u.url = `${URL_}?test=1`;
+  await u.toTable();
+  assert.equal(await u.btn('רק שולחן, בלי אוכל').count(), 0);
+  u.url = URL_;
+  await u.toTable();
+  assert.equal(await u.btn('רק שולחן, בלי אוכל').getAttribute('aria-disabled'), 'true');
+});
+
 for (const wallet of ['Apple Pay', 'Google Pay']) {
   await test(`ארנק בהדמיה: ${wallet} שולח בלי שירות תשלום, וההדמיה כתובה לפני ואחרי`, async (page) => {
     const outside = [];

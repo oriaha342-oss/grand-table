@@ -15,7 +15,7 @@ const WALLETS = [
 
 // הדמיה בלבד: הכפתורים נראים כמו האמיתיים ורק שולחים את ההזמנה בתוך האב־טיפוס.
 // אין כאן חיבור לשירות תשלום, ואסור להוסיף כזה בדף ציבורי
-export default function PayButtons({ onSent }) {
+export default function PayButtons({ icon, onSent }) {
   const { reduced } = useMotion();
   const [chosen, setChosen] = useState(null);
   const shownAt = useRef(0);
@@ -29,7 +29,7 @@ export default function PayButtons({ onSent }) {
     <div className="pay">
       {WALLETS.map(({ id, name, logo }) =>
         chosen === id ? (
-          <SendShape key={id} onSent={onSent} />
+          <SendShape key={id} icon={icon} onSent={onSent} />
         ) : (
           <Pressable key={id} className="button pay__button" blocked={Boolean(chosen)} onClick={() => pay(id)}>
             <img className={`pay__logo pay__logo--${id}`} src={logo} alt={name} />

@@ -1,14 +1,17 @@
-import Bon from '../components/Bon.jsx';
 import { useState } from 'react';
+import AddFood from '../components/AddFood.jsx';
+import Bon from '../components/Bon.jsx';
 import BottomBar from '../components/BottomBar.jsx';
+import DemoNote from '../components/DemoNote.jsx';
 import InfoBanner from '../components/InfoBanner.jsx';
 import Pressable from '../components/Pressable.jsx';
+import PrimaryButton from '../components/PrimaryButton.jsx';
 import SealCheck from '../components/SealCheck.jsx';
 import SendOrder from '../components/SendOrder.jsx';
 import { DISCLAIMER, KITCHEN } from '../data/menu.js';
 import { TEST_MODE } from '../research/recorder.js';
 import { useApp } from '../state/AppContext.jsx';
-import { DAYS } from '../state/selectors.js';
+import { DAYS, isTableOnly } from '../state/selectors.js';
 import { useLowScreen } from '../state/useLowScreen.js';
 import { useSendWindow } from '../state/sendWindow.js';
 import { useApproved } from '../state/useApproved.js';
@@ -25,7 +28,15 @@ export default function Confirm() {
   const later = <Pressable className={`button ${sendFirst ? 'button--secondary' : 'button--primary'}`} onClick={() => nav.replace('waiting')}>אשלח אחר כך</Pressable>;
   const send = <SendOrder order={state} sendWindow={sendWindow} secondary={!sendFirst} onSent={() => nav.replace('status', { kind: 'fade' })} />;
   const low = useLowScreen();
-  const actions = (
+  const bare = isTableOnly(state);
+  const actions = bare ? (
+    <BottomBar>
+      <div className="confirm-actions">
+        <PrimaryButton onClick={nav.leave}>למסך הראשי</PrimaryButton>
+        <AddFood />
+      </div>
+    </BottomBar>
+  ) : (
     <BottomBar>
       <div className="confirm-actions">{sendOnTop ? <>{send}{later}</> : <>{later}{send}</>}</div>
     </BottomBar>
@@ -37,10 +48,11 @@ export default function Confirm() {
         <div className="hero top-safe">
           <SealCheck />
           <h1 className="hero__title" tabIndex={-1} data-heading>השולחן שמור</h1>
+          {bare && <DemoNote />}
         </div>
-        <InfoBanner tone="calm">המנות לא נכנסות להכנה עד שתלחצו "שלחו למטבח". אתם מחליטים מתי.</InfoBanner>
+        <InfoBanner tone="calm">{bare ? 'השולחן מחכה לכם במסך הפתיחה, בטלפון הזה. אפשר להוסיף אליו אוכל גם אחר כך.' : 'המנות לא נכנסות להכנה עד שתלחצו "שלחו למטבח". אתם מחליטים מתי.'}</InfoBanner>
         <Bon state={state} />
-        <p className="timing">{KITCHEN.timing}</p>
+        {!bare && <p className="timing">{KITCHEN.timing}</p>}
         <p className="fine">{DISCLAIMER}</p>
         {low && actions}
       </div>

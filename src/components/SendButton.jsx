@@ -11,10 +11,10 @@ const GUARD_MS = 600;
 const HINTS = { early: 'אפשר לשלוח החל משעה לפני ההזמנה', passed: 'מועד ההזמנה עבר' };
 
 // הכפתור מתכווץ לעיגול, ואז מסך הסטטוס מחליף אותו
-export function SendShape({ onSent }) {
+export function SendShape({ icon: Icon = ChefHat, onSent }) {
   return (
     <m.div className="send__shape" initial={{ width: '100%' }} animate={{ width: 'var(--button-h)' }} transition={t(DUR.send)} onAnimationComplete={onSent}>
-      <ChefHat size={24} strokeWidth={1.75} aria-hidden="true" />
+      <Icon size={24} strokeWidth={1.75} aria-hidden="true" />
     </m.div>
   );
 }

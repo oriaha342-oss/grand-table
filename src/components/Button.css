@@ -32,4 +32,6 @@
   text-decoration: underline;
   text-underline-offset: var(--s-1);
 }
-.link:active { color: var(--pressed); }
+.link--wide { inline-size: 100%; }
+.link[aria-disabled='true'] { color: var(--disabled-text); text-decoration: none; }
+.link:active:not([aria-disabled='true']) { color: var(--pressed); }

@@ -8,9 +8,11 @@ import InfoBanner from '../components/InfoBanner.jsx';
 import LunchCard from '../components/LunchCard.jsx';
 import PrimaryButton from '../components/PrimaryButton.jsx';
 import ProgressSteps from '../components/ProgressSteps.jsx';
+import TableOnly from '../components/TableOnly.jsx';
 import TimeSlotGrid from '../components/TimeSlotGrid.jsx';
 import { HOURS } from '../data/menu.js';
 import { CATEGORY_PHOTOS, preload } from '../data/sushiPhotos.js';
+import { TEST_MODE } from '../research/recorder.js';
 import { useApp } from '../state/AppContext.jsx';
 import { heldLunchText, lostTimeText } from '../state/reducer.js';
 import { DAYS, isFull, isLunch, isLunchDay, isNoon, isTableReady, missingForTable, timesOf } from '../state/selectors.js';
@@ -61,6 +63,7 @@ export default function Table({ edit }) {
       <BottomBar>
         {notice && <div className="footer-note">{notice}</div>}
         <PrimaryButton disabled={!isTableReady(state)} onClick={() => (edit ? nav.finishEdit() : nav.push('dishes'))}>{missingForTable(state) ?? 'להמשך'}</PrimaryButton>
+        {!edit && !TEST_MODE && <div className="side-path"><TableOnly /></div>}
       </BottomBar>
     </>
   );

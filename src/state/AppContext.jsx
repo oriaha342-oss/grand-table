@@ -70,6 +70,7 @@ export function AppProvider({ children }) {
   const open = useCallback((screen, options = {}) => {
     if (popping.current) return;
     window.history.pushState({ index: base.current + stateRef.current.stack.length }, '');
+    if (options.menu) window.history.pushState({ index: base.current + stateRef.current.stack.length + 1 }, '');
     dispatch({ type: 'open', screen, at: Date.now(), sendId: crypto.randomUUID(), ...options });
   }, []);
 
