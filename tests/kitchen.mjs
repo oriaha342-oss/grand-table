@@ -1,7 +1,7 @@
 // טלפונים ומסך מטבח בדפדפנים נפרדים, מול אמולטור Firestore עם firestore.rules, בפורט 8080
 // SITE=כתובת בודק את האתר החי, בחדר נפרד
 import assert from 'node:assert/strict';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { chromium, devices } from 'playwright-core';
 import { preview } from 'vite';
 
@@ -16,17 +16,17 @@ async function test(name, fn) {
   const room = `t-${Math.random().toString(36).slice(2, 10)}`;
   const contexts = [];
   const errors = [];
-  const open = async (query, options) => {
-    const context = await browser.newContext(options);
-    contexts.push(context);
+  const open = async (query, options, context) => {
+    context ??= await browser.newContext(options);
+    if (!contexts.includes(context)) contexts.push(context);
     const page = await context.newPage();
     page.setDefaultTimeout(15000);
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.goto(`${SITE}?${query}&room=${room}`);
+    await page.goto(`${SITE}?${query}${query.includes('room=') ? '' : `&room=${room}`}`);
     return page;
   };
-  const phone = async (query = 'demo=1') => {
-    const page = await open(query, { ...devices['iPhone 13'], defaultBrowserType: undefined, reducedMotion: 'reduce' });
+  const phone = async (query = 'demo=1', context) => {
+    const page = await open(query, { ...devices['iPhone 13'], defaultBrowserType: undefined, reducedMotion: 'reduce' }, context);
     const btn = (label) => page.locator('main:not([inert])').getByRole('button', { name: label, exact: true });
     const pick = (label) => page.locator('main:not([inert])').getByRole('radio', { name: label }).click();
     const title = (text) => page.locator('main:not([inert])').getByRole('heading', { level: 1, name: text, exact: true }).waitFor();
@@ -54,8 +54,8 @@ async function test(name, fn) {
       },
     };
   };
-  const kitchen = async () => {
-    const page = await open('kitchen=1', { viewport: { width: 1280, height: 800 } });
+  const kitchen = async (query = 'kitchen=1') => {
+    const page = await open(query, { viewport: { width: 1280, height: 800 } });
     await page.getByText('מחובר, הזמנות נכנסות לבד').waitFor();
     return page;
   };
@@ -160,6 +160,41 @@ await Promise.all([
     await k.getByRole('article').waitFor({ timeout: 40000 });
     await a.page.locator('.upcoming').getByText('המטבח קיבל את ההזמנה').waitFor();
     assert.equal(await k.getByRole('article').count(), 1);
+  }),
+  test('קישור בהערה נעצר בטלפון ובמטבח, והאורח יודע', async ({ phone, kitchen }) => {
+    const k = await kitchen();
+    const a = await phone();
+    await a.order('גרנד רול', 'בלי בצל https://upload.wikimedia.org/a/Clown_Show.jpg תודה');
+    assert.doesNotMatch(await a.page.locator('.bon').last().innerText(), /wikimedia|https/);
+    await a.send();
+    await a.title('המטבח קיבל את ההזמנה');
+    const text = await k.getByRole('article').innerText();
+    assert.match(text, /הערה: בלי בצל תודה/);
+    assert.doesNotMatch(text, /wikimedia|https|jpg/);
+  }),
+  test('חדר פרטי: הקוד מוביל אליו, והזמנה מחדר אחר לא נכנסת', async ({ phone, kitchen }) => {
+    const id = () => `t-${Math.random().toString(36).slice(2, 10)}`;
+    const [mine, other] = [id(), id()];
+    const k = await kitchen(`kitchen=1&room=${mine}`);
+    const o = await kitchen(`kitchen=1&room=${other}`);
+    const img = await k.locator('.kitchen__code img').getAttribute('src');
+    writeFileSync(`${SHOTS}/qr.png`, Buffer.from(img.split(',')[1], 'base64'));
+    writeFileSync(`${SHOTS}/qr.txt`, mine);
+    const a = await phone(`demo=1&room=${other}`);
+    await a.order('גרנד רול');
+    await a.send();
+    await a.title('המטבח קיבל את ההזמנה');
+    await o.getByRole('article').waitFor();
+    // אותו טלפון פותח את החדר השני: ההזמנה הקודמת לא עוברת איתו
+    const b = await phone(`demo=1&room=${mine}`, a.page.context());
+    await b.page.waitForTimeout(4000);
+    assert.equal(await b.page.locator('.upcoming').count(), 0);
+    assert.equal(await k.getByRole('article').count(), 0);
+    await b.order('מאקי סלמון');
+    await b.send();
+    await k.getByRole('article').waitFor();
+    assert.match(await k.getByRole('article').innerText(), /מאקי סלמון/);
+    assert.equal(await o.getByRole('article').count(), 1);
   }),
 ]);
 

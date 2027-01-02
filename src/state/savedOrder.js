@@ -1,12 +1,13 @@
 import { TABLE_NUMBER } from '../data/menu.js';
 import { DEMO_MODE, recorder, TEST_MODE } from '../research/recorder.js';
+import { ROOM } from '../kitchen/config.js';
 import { entry, initialState, orderFields } from './reducer.js';
 import { branchById, DAYS, dishById, TIMES } from './selectors.js';
 import { sendWindowOf } from './sendWindow.js';
 
 // הזמנה שאושרה נשמרת בטלפון עד מועד ההזמנה, ואחרי השליחה עד שרואים שהיא מוכנה. ביטול מוחק אותה.
-// מפתח נפרד לכל מצב, כדי שהזמנה מהדגמה רגילה לא תופיע אצל משתתף במבחן
-const KEY = `grand-table:order${TEST_MODE ? ':test' : DEMO_MODE ? ':demo' : ''}`;
+// מפתח נפרד לכל מצב ולכל חדר, כדי שהזמנה מהדגמה רגילה לא תופיע אצל משתתף במבחן
+const KEY = `grand-table:order${TEST_MODE ? ':test' : DEMO_MODE ? ':demo' : ''}${ROOM === 'main' ? '' : `:room:${ROOM}`}`;
 const SCREENS = ['confirm', 'waiting', 'status'];
 // הקוד שעל השולחן הוא קישור לאתר עם מספר השולחן, והוא פותח את ההזמנה שמחכה בטלפון
 const AT_TABLE = new URLSearchParams(window.location.search).get('table') === String(TABLE_NUMBER);
