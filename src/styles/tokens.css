@@ -55,6 +55,12 @@
   --type-button: 700 17px/20px var(--font-body);
   --type-fine: 400 13px/16px var(--font-body);
 
+  /* מסך המטבח */
+  --type-kitchen-dish: 700 22px/28px var(--font-body);
+  --type-kitchen-text: 400 20px/28px var(--font-body);
+  --ticket-min: 300px;
+  --qr: 240px;
+
   /* מרווחים */
   --s-1: 4px;
   --s-2: 8px;

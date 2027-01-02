@@ -1,4 +1,4 @@
-import { ORDER_NUMBER } from '../data/menu.js';
+import { orderNumber } from '../kitchen/order.js';
 import { branchById, cartLines, cartTotal, DAYS, formatGuests } from '../state/selectors.js';
 import { useApproved } from '../state/useApproved.js';
 import DishName from './DishName.jsx';
@@ -23,7 +23,7 @@ export default function Bon({ state: live }) {
         </ul>
         {state.note.trim() && <p className="bon__note">{`הערה: ${state.note.trim()}`}</p>}
         <p className="bon__foot">
-          <span>הזמנה <bdi className="num">{ORDER_NUMBER}</bdi></span>
+          <span>הזמנה <bdi className="num">{orderNumber(state.approvedAt)}</bdi></span>
           <Price value={cartTotal(state.cart)} className="bon__total" />
         </p>
       </div>

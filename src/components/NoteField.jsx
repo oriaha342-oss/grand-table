@@ -7,7 +7,8 @@ export default function NoteField({ value, onChange }) {
   return (
     <div className="note">
       <label className="note__label" htmlFor={id}>הערה למטבח, לא חובה</label>
-      <textarea id={id} className="note__input" rows={2} maxLength={NOTE_MAX} value={value} onChange={(e) => onChange(e.target.value)} />
+      <textarea id={id} aria-describedby={`${id}-hint`} className="note__input" rows={2} maxLength={NOTE_MAX} value={value} onChange={(e) => onChange(e.target.value)} />
+      <p className="note__hint" id={`${id}-hint`}>ההערה מוצגת במסך המטבח. בלי שמות וטלפונים.</p>
     </div>
   );
 }

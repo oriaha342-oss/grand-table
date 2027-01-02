@@ -1,0 +1,31 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /rooms/{room}/orders/{id} {
+      function newOrder(o) {
+        return o.keys().hasOnly(['number', 'branch', 'date', 'time', 'guests', 'cart', 'note', 'atTable', 'sentAt', 'stage', 'cancelled'])
+          && o.number is string && o.number.size() <= 12
+          && o.branch is string && o.branch.size() <= 20
+          && o.date is string && o.date.size() == 10
+          && o.time is string && o.time.size() == 5
+          && o.guests is int && o.guests >= 1 && o.guests <= 8
+          && o.cart is map && o.cart.size() >= 1 && o.cart.size() <= 40
+          && o.note is string && o.note.size() <= 140
+          && o.atTable is bool
+          && o.sentAt == request.time
+          && o.stage == -1
+          && o.cancelled == false;
+      }
+      function changed(fields) {
+        return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
+      }
+      allow read: if true;
+      allow create: if room.matches('[a-z0-9-]{1,30}') && id.size() <= 40 && newOrder(request.resource.data);
+      allow update: if resource.data.cancelled == false && (
+        (changed(['stage']) && request.resource.data.stage is int
+          && request.resource.data.stage >= resource.data.stage && request.resource.data.stage <= 3)
+        || (changed(['cancelled']) && request.resource.data.cancelled == true && resource.data.stage < 1)
+      );
+    }
+  }
+}
