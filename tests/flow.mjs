@@ -1535,6 +1535,27 @@ await test('מחשב: מסגרת טלפון שנכנסת בחלון', async (pag
   assert.ok(b.y >= 0 && b.y + b.height <= 720, JSON.stringify(b));
 }, { viewport: { width: 1280, height: 720 }, isMobile: false, hasTouch: false });
 
+for (const at of ['08:00', '15:10', '21:50', '22:40']) {
+  await test(`הדגמה בשעה ${at}: תמיד יש שעה פנויה היום`, async (page) => {
+    const u = ui(page);
+    for (const q of ['?demo=1', '']) {
+      u.url = URL_ + q;
+      await u.toTable();
+      await u.pick(/^היום/);
+      const free = u.live.locator('.slots__slot:not([disabled])');
+      if (!q && at === '22:40') { assert.equal(await free.count(), 0); continue; }
+      assert.ok(await free.count() > 0);
+      await free.first().click();
+      await u.btn('להמשך').click();
+      await u.title('מה תרצו להזמין?');
+      await u.add('מאקי סלמון');
+      await u.toSummary();
+      await u.btn('אישור הזמנה').click();
+      await u.title('השולחן שמור');
+    }
+  }, { weekday: 4, at });
+}
+
 await test('סוף שבוע: בלי עסקיות, והמטבח נפתח ב-13:00', async (page) => {
   const u = ui(page);
   await u.toTable();

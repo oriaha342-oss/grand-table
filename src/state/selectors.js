@@ -2,7 +2,9 @@ import { LEAD_MINUTES } from '../data/club.js';
 import { BRANCHES, CATEGORIES, DAYS_AHEAD, DEPOSIT, DISHES, DISHES_PER_GUEST, HOURS, KITCHEN, RECOMMENDATIONS } from '../data/menu.js';
 
 // כאן ולא מ-recorder, כי הקובץ הזה נטען גם בבדיקות בלי דפדפן
-const TEST_MODE = new URLSearchParams(globalThis.location?.search ?? '').get('test') === '1';
+const params = new URLSearchParams(globalThis.location?.search ?? '');
+const TEST_MODE = params.get('test') === '1';
+const DEMO_MODE = params.get('demo') === '1';
 const DISH_BY_ID = Object.fromEntries(DISHES.map((d) => [d.id, d]));
 const DAY_NAMES = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
 const MONTHS = ['בינואר', 'בפברואר', 'במרץ', 'באפריל', 'במאי', 'ביוני', 'ביולי', 'באוגוסט', 'בספטמבר', 'באוקטובר', 'בנובמבר', 'בדצמבר'];
@@ -32,9 +34,9 @@ export const isFull = (branchId, day, time) => Boolean(branchById(branchId)?.ful
 // שעה שכבר עברה היום. במבחן השעון לא משפיע, כדי שכל המשתתפים יראו אותו מסך
 export function isPast(day, time, now = new Date()) {
   if (TEST_MODE || day === null) return false;
-  const at = new Date(DAYS[day].date);
-  at.setHours(0, toMinutes(time), 0, 0);
-  return at < now;
+  const passed = (t) => new Date(DAYS[day].date).setHours(0, toMinutes(t), 0, 0) < now.getTime();
+  // בהדגמה בכיתה תמיד אפשר להזמין להיום: אחרי השעה האחרונה כולן נפתחות שוב
+  return passed(time) && !(DEMO_MODE && passed(HOURS.close));
 }
 export const isTaken = (branchId, day, time) => !timesOf(day).includes(time) || isFull(branchId, day, time) || isPast(day, time);
 
