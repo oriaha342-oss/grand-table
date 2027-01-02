@@ -15,9 +15,9 @@ export default function SendOrder({ order, sendWindow, secondary = false, onSent
     <PaySheet
       open={open}
       onClose={() => setOpen(false)}
-      title="שהאוכל יהיה מוכן כשתגיעו?"
-      terms={<p>עכשיו לא יורד כסף. נחייב <Price value={cartTotal(order.cart)} /> רק אם המטבח הכין ולא הגעתם עד {arriveBy(order)}.</p>}
-      action="בחרו אמצעי תשלום לערבות, וההזמנה תישלח למטבח."
+      title="שהאוכל יחכה לכם?"
+      terms={<p>מגיעים, מתיישבים ואוכלים. עכשיו לא משלמים כלום. נחייב <Price value={cartTotal(order.cart)} /> רק אם הכנו ולא הגעתם עד {arriveBy(order)}.</p>}
+      action="אשרו כאן, וההזמנה יוצאת למטבח."
       onPaid={onSent}
     >
       <SendButton sendWindow={sendWindow} secondary={secondary} direct={!direct} onSent={direct ? onSent : () => setOpen(true)} />

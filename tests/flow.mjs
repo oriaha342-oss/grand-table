@@ -1792,9 +1792,10 @@ await test('ערבות: אישור אחד מרחוק, ובשולחן לחיצה 
   await u.title('השולחן שמור');
   await page.waitForTimeout(700);
   await u.btn('שלחו למטבח').click();
-  const sheet = u.live.getByRole('dialog', { name: 'שהאוכל יהיה מוכן כשתגיעו?' });
-  await sheet.getByText('רק אם המטבח הכין ולא הגעתם עד 14:30').waitFor();
+  const sheet = u.live.getByRole('dialog', { name: 'שהאוכל יחכה לכם?' });
+  await sheet.getByText('רק אם הכנו ולא הגעתם עד 14:30').waitFor();
   assert.match(await sheet.innerText(), /₪86/);
+  assert.doesNotMatch(await sheet.innerText(), /ערבות/);
   assert.match(await sheet.innerText(), /הדמיה/);
   assert.equal(await sheet.locator('input, textarea, select').count(), 0, 'אין שדה לפרטי כרטיס');
   assert.equal(await page.evaluate(() => document.activeElement.id), 'sheet-title');
@@ -1848,7 +1849,7 @@ const tableOnly = async (page, query = '?demo=1') => {
   await u.pick(/^מחר/);
   await u.pick(/^14:00/);
   await u.btn('רק שולחן, בלי אוכל').click();
-  const sheet = u.live.getByRole('dialog', { name: 'לשמור שולחן, בלי אוכל?' });
+  const sheet = u.live.getByRole('dialog', { name: 'שומרים לכם שולחן?' });
   await sheet.waitFor();
   await page.waitForTimeout(700);
   return { u, sheet };
@@ -1881,7 +1882,7 @@ await test('רק שולחן: פיקדון לפי סועדים, כרטיס במס
   await u.btn('פרטים ושינוי השולחן').click();
   await u.title('השולחן שמור');
   await u.btn('ביטול השולחן').click();
-  await u.live.getByText('לבטל את השולחן? בלי חיוב.').waitFor();
+  await u.live.getByText('לבטל את השולחן? זה בחינם.').waitFor();
   await u.btn('כן, לבטל').click();
   await u.btn('בואו נתחיל').waitFor();
 });
@@ -1900,10 +1901,10 @@ await test('רק שולחן: שינוי סועדים מעדכן פיקדון, ו
   await u.btn('סועד אחד יותר').click();
   await u.btn('להמשך').click();
   await u.title('שינוי השולחן');
-  await u.live.getByText('פיקדון של ₪150').waitFor();
+  await u.live.getByText('נחייב ₪150').waitFor();
   await u.btn('שמירת השינויים').click();
   await u.title('השולחן שמור');
-  await u.live.getByText('פיקדון: ₪150').waitFor();
+  await u.live.getByText('נחייב ₪150').waitFor();
   await u.btn('למסך הראשי').click();
   // מהכרטיס ישר לתפריט
   await u.btn('הוספת אוכל מראש').click();
@@ -1911,10 +1912,10 @@ await test('רק שולחן: שינוי סועדים מעדכן פיקדון, ו
   await u.add('גרנד רול');
   await u.btn('לסיכום').click();
   await u.title('שינוי ההזמנה');
-  await u.live.getByText('כשמזמינים אוכל אין פיקדון על השולחן.').waitFor();
+  await u.live.getByText('הוספתם אוכל, אז על השולחן כבר לא נחייב.').waitFor();
   await u.btn('שמירת השינויים').click();
   await u.title('ההזמנה שמורה');
-  assert.equal(await u.live.getByText('פיקדון').count(), 0);
+  assert.equal(await u.live.getByText('ביטול בחינם').count(), 0);
   await page.waitForTimeout(700);
   await u.send();
   await u.title('המטבח קיבל את ההזמנה');
@@ -1955,7 +1956,7 @@ await test('רק שולחן: אחרי המועד לביטול כתוב שיש ח
   await page.goto(`${URL_}?demo=1`);
   await u.btn('פרטים ושינוי השולחן').click();
   await u.btn('ביטול השולחן').click();
-  await u.live.getByText('ביטול עכשיו מחויב בפיקדון של ₪100').waitFor();
+  await u.live.getByText('ביטול עכשיו עולה ₪100').waitFor();
   await page.goto(`${URL_}?demo=1&table=12`);
   await u.title('הגעתם לשולחן 12');
   await u.live.getByText('השולחן שלכם, ואין חיוב.').waitFor();

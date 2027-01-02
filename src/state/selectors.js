@@ -40,7 +40,7 @@ export const DAYS = Array.from({ length: DAYS_AHEAD }, (_, i) => {
   return { index: i, weekday: d.getDay(), date: d.toDateString(), label, short, spoken: `${label} ${short}, ${full}`, long: i < 2 ? `${label}, ${full}` : `יום ${weekday}, ${full}`.replace('יום שבת', 'שבת') };
 });
 
-// עד מתי מחכים לאורחים לפני שהערבות מחויבת. מי ששולח באיחור מקבל את אותו זמן מרגע השליחה, ולא שעה שכבר עברה
+// עד מתי מחכים לאורחים לפני שמחייבים על האוכל. מי ששולח באיחור מקבל את אותו זמן מרגע השליחה, ולא שעה שכבר עברה
 export function arriveBy({ date, day, time }, now = new Date()) {
   const late = (date ?? DAYS[day].date) === now.toDateString() ? Math.ceil((now.getHours() * 60 + now.getMinutes()) / 5) * 5 : 0;
   return toTime((Math.max(toMinutes(time), late) + KITCHEN.graceMinutes) % (24 * 60));
@@ -53,7 +53,7 @@ export function cancelBy({ date, day, time, approvedAt }, now = new Date(approve
   return today && now.getHours() * 60 + now.getMinutes() >= free ? time : toTime(free);
 }
 export const depositOf = ({ guests }) => guests * DEPOSIT.perGuest;
-export const depositTerms = (order) => `עכשיו לא יורד כסף. נחייב פיקדון של ${formatPrice(depositOf(order))}, ${formatPrice(DEPOSIT.perGuest)} לסועד, רק אם לא תגיעו ולא תבטלו עד ${cancelBy(order)} באותו יום.`;
+export const depositTerms = (order) => `עכשיו לא משלמים כלום. השתנו התוכניות? מבטלים בחינם עד ${cancelBy(order)} באותו יום. נחייב ${formatPrice(depositOf(order))}, ${formatPrice(DEPOSIT.perGuest)} לסועד, רק אם לא ביטלתם ולא הגעתם.`;
 // הזמנה שאושרה בלי מנות היא שולחן בלבד
 export const isTableOnly = (order) => cartCount(order.cart) === 0;
 // הביטול כבר מחויב: עבר המועד האחרון
