@@ -15,7 +15,7 @@ import { CATEGORY_PHOTOS, preload } from '../data/sushiPhotos.js';
 import { TEST_MODE } from '../research/recorder.js';
 import { useApp } from '../state/AppContext.jsx';
 import { heldLunchText, lostTimeText } from '../state/reducer.js';
-import { DAYS, isFull, isLunch, isLunchDay, isNoon, isTableReady, missingForTable, timesOf } from '../state/selectors.js';
+import { DAYS, isFull, isLunch, isLunchDay, isNoon, isPast, isTableReady, missingForTable, timesOf } from '../state/selectors.js';
 import './screens.css';
 
 function Notice({ state, onUndo }) {
@@ -27,7 +27,7 @@ function Notice({ state, onUndo }) {
 export default function Table({ edit }) {
   const { state, dispatch, nav } = useApp();
   useEffect(() => preload(Object.values(CATEGORY_PHOTOS)), []);
-  const slots = timesOf(state.day).map((time) => ({ time, full: isFull(state.branch, state.day, time) }));
+  const slots = timesOf(state.day).map((time) => ({ time, full: isFull(state.branch, state.day, time), past: time !== state.time && isPast(state.day, time) }));
   const lunchCard = (
     <AnimatePresence initial={false}>
       {isLunch(state.day, state.time) && <LunchCard key="lunch" onOpen={edit ? undefined : () => nav.push('dishes', false, 'business')} />}

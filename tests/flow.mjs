@@ -828,10 +828,17 @@ await test('שליחה: הזמנה לעוד פחות משעה פתוחה מיד,
   await page.reload();
   await u.btn('בואו נתחיל').waitFor();
   assert.equal(await orderKey(page), null);
-  // הזמנה לשעה שכבר עברה היום לא נולדת פגה
+  // שעה שכבר עברה היום לא ניתנת להזמנה, ומחר אותה שעה פתוחה
   await u.toTable();
-  await order();
-  assert.deepEqual(await shape(u, 'שלחו למטבח'), [null, true]);
+  await u.pick(/^היום/);
+  const slot = (name) => u.live.getByRole('radio', { name });
+  assert.equal(await slot(/^14:00 ?עבר/).isDisabled(), true);
+  assert.equal(await slot(/^16:30/).isDisabled(), false);
+  await u.pick(/^מחר/);
+  await u.pick(/^14:00/);
+  await u.pick(/^היום/);
+  await u.live.getByText('השעה 14:00 לא פנויה').first().waitFor();
+  await u.btn('בחרו שעה').waitFor();
 }, { at: '13:20' });
 
 await test('הזמנה קרובה: הזמנה חדשה לא נתקעת בישנה, והחלפה וביטול אומרים מה קורה', async (page) => {
@@ -1528,6 +1535,27 @@ await test('מחשב: מסגרת טלפון שנכנסת בחלון', async (pag
   assert.ok(b.y >= 0 && b.y + b.height <= 720, JSON.stringify(b));
 }, { viewport: { width: 1280, height: 720 }, isMobile: false, hasTouch: false });
 
+for (const at of ['08:00', '15:10', '21:50', '22:40']) {
+  await test(`הדגמה בשעה ${at}: תמיד יש שעה פנויה היום`, async (page) => {
+    const u = ui(page);
+    for (const q of ['?demo=1', '']) {
+      u.url = URL_ + q;
+      await u.toTable();
+      await u.pick(/^היום/);
+      const free = u.live.locator('.slots__slot:not([disabled])');
+      if (!q && at === '22:40') { assert.equal(await free.count(), 0); continue; }
+      assert.ok(await free.count() > 0);
+      await free.first().click();
+      await u.btn('להמשך').click();
+      await u.title('מה תרצו להזמין?');
+      await u.add('מאקי סלמון');
+      await u.toSummary();
+      await u.btn('אישור הזמנה').click();
+      await u.title('השולחן שמור');
+    }
+  }, { weekday: 4, at });
+}
+
 await test('סוף שבוע: בלי עסקיות, והמטבח נפתח ב-13:00', async (page) => {
   const u = ui(page);
   await u.toTable();
@@ -1556,7 +1584,7 @@ await test('סוף שבוע: בלי עסקיות, והמטבח נפתח ב-13:00
   await u.title('מה תרצו להזמין?');
   assert.equal(await u.live.getByRole('navigation').getByRole('button', { name: 'עסקיות' }).count(), 0);
   assert.equal(await u.live.getByText('באותו מחיר, עם ראשונה').count(), 0);
-}, { weekday: 4 });
+}, { weekday: 4, at: '10:00' });
 
 await test('עיקרית באותו מחיר מפנה לעסקית', async (page) => {
   const u = ui(page);
@@ -1797,7 +1825,7 @@ await test('ערבות: אישור אחד מרחוק, ובשולחן לחיצה 
   await page.waitForTimeout(700);
   await u.btn('שלחו למטבח').click();
   const sheet = u.live.getByRole('dialog', { name: 'שהאוכל יחכה לכם?' });
-  await sheet.getByText('רק אם הכנו ולא הגעתם עד 14:30').waitFor();
+  await sheet.getByText('רק אם הכנו ולא הגעתם עד מחר ב-14:30').waitFor();
   assert.match(await sheet.innerText(), /₪86/);
   assert.doesNotMatch(await sheet.innerText(), /ערבות/);
   assert.match(await sheet.innerText(), /הדמיה/);
