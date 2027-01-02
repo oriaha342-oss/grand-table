@@ -4,7 +4,8 @@
 export const BRAND = ['גרנד קפה', 'טורקיז'];
 export const DISCLAIMER = 'פרוטוטייפ אקדמי · ההזמנה אינה אמיתית';
 export const TABLE_NUMBER = 12;
-export const KITCHEN = { estimate: 'כ-12 דקות', timing: 'ההכנה לוקחת כ-12 דקות.', graceMinutes: 30, stageMs: 8000, answerMs: 12000 };
+// בלי מספר דקות: הזמן תלוי במנות ובעומס. "כאן", כי הטלפון מתעדכן רק כשהאתר פתוח ואין התראה
+export const KITCHEN = { timing: 'הזמן תלוי במנות ובעומס במטבח. נעדכן כאן כשהאוכל מוכן.', graceMinutes: 30, stageMs: 8000, answerMs: 12000 };
 
 // פיקדון על שולחן בלי אוכל. המועד האחרון לביטול בלי חיוב הוא הנחה שלנו, ובעל המקום צריך לאשר אותה
 export const DEPOSIT = { perGuest: 50, cancelMinutes: 120 };

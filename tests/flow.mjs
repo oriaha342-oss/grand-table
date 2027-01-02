@@ -112,7 +112,7 @@ await test('זרימה מלאה עד הסטטוס, עם צילומי מסך', as
   await u.shot('4-summary-added');
   await u.btn('אישור הזמנה').click();
   await u.title('השולחן שמור');
-  await u.live.getByText(/ההכנה לוקחת כ-12 דקות/).waitFor();
+  await u.live.getByText(/הזמן תלוי במנות ובעומס במטבח/).waitFor();
   assert.match(await u.btn('אשלח אחר כך').getAttribute('class'), /button--primary/, 'למחר ההמתנה ראשית');
   assert.match(await u.btn('שלחו למטבח').getAttribute('class'), /button--secondary/);
   assert.doesNotMatch(await u.live.innerText(), /כשהגעתם|כשאגיע|בדרך|במרחק/, 'הנוסח לא מגלה מתי לשלוח');
@@ -160,7 +160,7 @@ await test('הזמנה להיום: אפשר לשלוח מיד למטבח', async
   await u.live.getByText('את הראשונה בוחרים בשולחן').waitFor();
   await u.btn('אישור הזמנה').click();
   await u.title('השולחן שמור');
-  await u.live.getByText(/ההכנה לוקחת כ-12 דקות/).waitFor();
+  await u.live.getByText(/הזמן תלוי במנות ובעומס במטבח/).waitFor();
   assert.match(await u.btn('שלחו למטבח').getAttribute('class'), /button--primary/, 'להיום השליחה ראשית');
   await u.btn('אשלח אחר כך').waitFor();
   await page.waitForTimeout(700);
@@ -1950,7 +1950,8 @@ await test('רק שולחן: אחרי המועד לביטול כתוב שיש ח
   await u.title('השולחן שמור');
   await u.btn('למסך הראשי').click();
   await u.live.getByRole('heading', { name: 'השולחן שלכם' }).waitFor();
-  await page.evaluate(() => window.jump(27 * 36e5)); // מחר ב-13:00
+  // מחר ב-13:00. התאריך התחלף, ולכן האתר נטען מחדש לבד
+  await Promise.all([page.waitForEvent('load'), page.evaluate(() => window.jump(27 * 36e5)).catch(() => {})]);
   await page.goto(`${URL_}?demo=1`);
   await u.btn('פרטים ושינוי השולחן').click();
   await u.btn('ביטול השולחן').click();
