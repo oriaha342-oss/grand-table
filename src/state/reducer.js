@@ -1,8 +1,8 @@
 import { GUESTS, HOURS } from '../data/menu.js';
-import { dishById, formatDishes, formatGuests, isLunch, isTaken, recommendationOf } from './selectors.js';
+import { DAYS, dishById, formatDishes, formatGuests, isLunch, isTaken, recommendationOf } from './selectors.js';
 
 let nextId = 1;
-export const entry = (screen, edit = false) => ({ id: nextId++, screen, edit });
+export const entry = (screen, edit = false, focus = null) => ({ id: nextId++, screen, edit, focus });
 
 export const initialState = (screen = 'home') => ({
   stack: [entry(screen)],
@@ -12,6 +12,7 @@ export const initialState = (screen = 'home') => ({
   time: null,
   guests: GUESTS.initial,
   cart: {},
+  note: '', // הערה למטבח
   rec: { decision: null, title: null, dishId: null },
   heldLunch: null, // עסקיות שהוסרו במעבר לשעה מחוץ לצהריים
   lostTime: null, // שעה שהתבטלה כי היא מלאה בסניף או בתאריך החדש
@@ -19,11 +20,27 @@ export const initialState = (screen = 'home') => ({
   fromClub: false,
   memberDraft: false, // הזמנה שחבר מועדון מרכיב מהתפריט
   approved: false,
+  atTable: false, // נכנסו מהקוד שעל השולחן
+  approvedAt: null,
+  sentAt: null, // רגע השליחה למטבח
+  upcoming: null, // ההזמנה שאושרה ומחכה לשליחה
+  draft: null, // הזמנה שהתחילו להרכיב לפני שפתחו את השמורה
   announcement: { id: 0, text: '' },
 });
 
-// הזמנה ריקה, בלי לזוז מהמסך הנוכחי
-const cleared = (state) => ({ ...initialState(), stack: state.stack, transition: state.transition, announcement: state.announcement });
+// הזמנה ריקה, בלי לזוז מהמסך הנוכחי ובלי לגעת בהזמנה השמורה
+const cleared = (state) => ({ ...initialState(), stack: state.stack, transition: state.transition, announcement: state.announcement, upcoming: state.upcoming });
+
+const upcomingOf = ({ branch, day, time, guests, cart, note, rec, approvedAt, sentAt }, screen) => ({ screen, branch, date: DAYS[day].date, time, guests, cart, note, rec, approvedAt, sentAt });
+export const orderFields = ({ branch, date, time, guests, cart, note, rec, approvedAt, sentAt = null }) =>
+  ({ branch, day: DAYS.find((d) => d.date === date).index, time, guests, cart, note, rec, approvedAt, sentAt, approved: true });
+
+// ההזמנה השמורה מתעדכנת עם המסך: שליחה רושמת מתי, וביטול השליחה מחזיר להמתנה
+function track(state, screen, at) {
+  if (!state.approved || !['waiting', 'status'].includes(screen)) return state;
+  const next = { ...state, sentAt: screen === 'status' ? state.sentAt ?? at : null };
+  return { ...next, upcoming: upcomingOf(next, screen) };
+}
 
 export const currentEntry = (state) => state.stack[state.stack.length - 1];
 
@@ -71,11 +88,17 @@ function changeQty(state, id, delta) {
 export function reducer(state, action) {
   switch (action.type) {
     case 'push':
-      return { ...state, stack: [...state.stack, entry(action.screen, action.edit)], transition: { kind: 'forward' } };
+      return { ...state, stack: [...state.stack, entry(action.screen, action.edit, action.focus)], transition: { kind: 'forward' } };
     case 'replace':
-      return { ...state, stack: [...state.stack.slice(0, -1), entry(action.screen, action.edit)], transition: { kind: action.kind ?? 'forward' } };
+      return track({ ...state, stack: [...state.stack.slice(0, -1), { ...entry(action.screen, action.edit), opened: currentEntry(state).opened }], transition: { kind: action.kind ?? 'forward' } }, action.screen, action.at);
+    case 'open': {
+      const { stack, transition, announcement, upcoming, draft, ...rest } = state;
+      const next = { ...cleared(state), ...orderFields(upcoming), member: state.member, draft: rest, stack: [...stack, { ...entry(action.screen), opened: true }], transition: { kind: action.kind ?? 'forward' } };
+      return track(next, action.screen, action.at);
+    }
     case 'pop':
-      return { ...state, stack: state.stack.slice(0, Math.max(1, action.depth)), transition: { kind: action.instant ? 'instant' : 'back' } };
+      // סגירת ההזמנה השמורה מחזירה את מה שהתחילו להרכיב
+      return { ...state, ...state.draft, draft: null, stack: state.stack.slice(0, Math.max(1, action.depth)), transition: { kind: action.instant ? 'instant' : 'back' } };
     case 'branch':
       return moveTo(state, { branch: action.id });
     case 'day':
@@ -92,6 +115,8 @@ export function reducer(state, action) {
     }
     case 'qty':
       return changeQty(state, action.id, action.delta);
+    case 'note':
+      return { ...state, note: action.text };
     case 'recommend': {
       const shown = recommendationOf(state);
       if (!shown) return state;
@@ -109,17 +134,17 @@ export function reducer(state, action) {
       return state.memberDraft ? state : { ...cleared(state), member: state.member, branch: action.branch, guests: action.guests, fromClub: true, memberDraft: true };
     case 'load-order': {
       const { branch, time, guests, cart } = action.order;
-      const { rec, heldLunch, lostTime } = initialState();
-      return { ...state, branch, day: action.day, time, guests, cart, rec, heldLunch, lostTime, fromClub: true, memberDraft: false };
+      const { rec, heldLunch, lostTime, note } = initialState();
+      return { ...state, branch, day: action.day, time, guests, cart, note, rec, heldLunch, lostTime, fromClub: true, memberDraft: false };
     }
     case 'clear-order':
       return cleared(state);
     case 'approve':
-      return say({ ...state, approved: true }, 'השולחן שמור');
+      return say({ ...state, approved: true, approvedAt: action.at, upcoming: upcomingOf({ ...state, approvedAt: action.at }, 'confirm') }, 'השולחן שמור');
     case 'say':
       return say(state, action.text);
     case 'reset':
-      return { ...initialState('home'), transition: { kind: 'fade' } };
+      return { ...initialState('home'), transition: { kind: 'fade' }, upcoming: action.keep ? state.upcoming : null };
     default:
       throw new Error(`פעולה לא מוכרת: ${action.type}`);
   }

@@ -79,7 +79,7 @@
   --tap: 44px;
   --button-h: 52px;
   --bar-h: 56px;
-  --photo: 96px;
+  --photo: 184px;
   --branch-h: 112px;
   --backdrop-h: 74%;
   --banner-h: 132px;
@@ -103,8 +103,22 @@
   --type-tab-active: 700 17px/20px var(--font-body);
   --tab-motion: 280ms cubic-bezier(.2, .8, .2, 1);
 
+  /* קצה קרוע של הבון */
+  --tooth: 10px;
+  --torn-edge: conic-gradient(from -45deg at bottom, transparent, #000 1deg 89deg, transparent 90deg) bottom / calc(2 * var(--tooth)) 100% repeat-x;
+
+  /* מה שמאחורי חלונית */
+  --shade: rgba(14,74,82,.45);
+
+  /* כפתורי הארנקים, לפי הנחיות Apple ו-Google */
+  --wallet: #000000;
+  --wallet-pressed: #3C4043;
+  --wallet-apple-h: 26px;
+  --wallet-google-h: 24px;
+
   /* צללים */
   --shadow-card: 0 1px 2px rgba(14,74,82,.06), 0 4px 12px rgba(14,74,82,.06);
+  --shadow-paper: drop-shadow(0 1px 1px rgba(14,74,82,.10)) drop-shadow(0 6px 12px rgba(14,74,82,.08));
   --shadow-bar: 0 -4px 16px rgba(14,74,82,.10);
 
   /* מסגרת הטלפון בהצגה במחשב */

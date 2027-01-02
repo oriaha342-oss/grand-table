@@ -1,0 +1,9 @@
+.upcoming { inline-size: 100%; padding-block: var(--s-1) var(--s-4); color: var(--ink); text-align: start; }
+.upcoming__head { min-block-size: var(--tap); display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); }
+.upcoming__head .link { margin-inline-end: calc(-1 * var(--s-2)); }
+.upcoming__title { font: var(--type-label); color: var(--muted); }
+.upcoming__when { font: var(--type-card); }
+.upcoming__where { margin-block-end: var(--s-3); font: var(--type-secondary); color: var(--muted); }
+.upcoming__stages { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--s-1); margin-block: var(--s-2); }
+.upcoming__stages li { block-size: var(--s-1); border-radius: var(--r-pill); background: var(--disabled); }
+.upcoming__stages .is-done { background: var(--teal-700); }

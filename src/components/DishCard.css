@@ -1,12 +1,14 @@
-.dish { display: flex; gap: var(--s-4); padding-block: var(--s-4) var(--s-2); }
+.dish { display: flex; align-items: center; gap: var(--s-4); padding-block: var(--s-3); }
 .dish + .dish { border-block-start: var(--w-line) solid var(--line); }
-.dish__photo { flex: none; inline-size: var(--photo); block-size: var(--photo); border-radius: var(--r-field); object-fit: cover; }
+.dish--lead { flex-wrap: wrap; }
+.dish__photo { flex: none; inline-size: 100%; block-size: var(--photo); border-radius: var(--r-field); object-fit: cover; background: var(--line); }
 .dish__body { flex: 1; min-inline-size: 0; }
 .dish__name { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--s-2); font: var(--type-card); }
 .dish__badge { padding-inline: var(--s-2); border-radius: var(--r-pill); background: var(--salmon-100); font: var(--type-fine); line-height: var(--s-5); }
 .dish__desc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font: var(--type-secondary); color: var(--muted); }
-.dish__foot { position: relative; display: flex; align-items: center; justify-content: space-between; min-block-size: var(--tap); margin-block-start: var(--s-1); }
-.dish__price { font: var(--type-price); }
+.dish__side { position: relative; flex: none; }
+.dish__price { display: block; inline-size: fit-content; margin-inline: auto 0; margin-block-start: var(--s-1); font: var(--type-price); }
 .dish__control { display: inline-flex; transform-origin: left center; }
-.dish__add { display: grid; place-items: center; inline-size: var(--tap); block-size: var(--tap); border-radius: var(--r-pill); background: var(--teal-700); color: var(--surface); }
-.dish__add:active { background: var(--pressed); }
+.dish__add { display: grid; place-items: center; inline-size: var(--tap); block-size: var(--tap); border-radius: var(--r-pill); background: var(--teal-100); color: var(--teal-900); }
+.dish__add:active { background: var(--pressed); color: var(--surface); }
+.dish__same { margin-inline-start: calc(-1 * var(--s-2)); }

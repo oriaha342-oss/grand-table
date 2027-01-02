@@ -1,6 +1,7 @@
 import { AnimatePresence, m } from 'framer-motion';
 import { DUR, RISE, useMotion } from '../motion/config.js';
 import { useEffect, useRef } from 'react';
+import DishName from './DishName.jsx';
 import LinkButton from './LinkButton.jsx';
 import Price from './Price.jsx';
 import SecondaryButton from './SecondaryButton.jsx';
@@ -30,14 +31,14 @@ export default function RecommendationCard({ title, dish, decision, onAdd, onSki
       <AnimatePresence mode="wait" initial={false}>
         {decision ? (
           <Face key="done" acted={acted} className="rec__done" {...enter({}, DUR.add)}>
-            <span>{decision === 'added' ? `נוסף: ${dish.name}` : 'דילגתם על ההמלצה'}</span>
+            <span>{decision === 'added' ? <>נוסף: <DishName dish={dish} /></> : 'דילגתם על ההמלצה'}</span>
             <LinkButton onClick={() => act(onUndo)}>ביטול</LinkButton>
           </Face>
         ) : (
           <Face key="open" acted={acted} className="rec__open" {...enter({}, DUR.add)}>
             <div>
               <h2 className="rec__title">{title}</h2>
-              <p className="rec__dish" ref={row}><span>{dish.name}</span><Price value={dish.price} plus className="rec__price" /></p>
+              <p className="rec__dish" ref={row}><span><DishName dish={dish} /></span><Price value={dish.price} plus className="rec__price" /></p>
             </div>
             <div className="rec__actions">
               <SecondaryButton compact onClick={() => act(() => onAdd(row.current?.getBoundingClientRect()))}>להוסיף</SecondaryButton>

@@ -27,6 +27,7 @@ svg { flex: none; display: block; }
 :focus { outline: none; }
 :focus-visible { outline: var(--w-strong) solid var(--focus); outline-offset: var(--w-strong); }
 [data-heading]:focus-visible, [data-landing]:focus-visible { outline: none; }
+.body:focus-visible { outline-offset: calc(-1 * var(--w-strong)); }
 .on-dark :focus-visible { outline-color: var(--focus-on-dark); }
 .sr-only {
   position: absolute;

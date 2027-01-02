@@ -7,7 +7,7 @@
 .saved__when { font: var(--type-secondary); color: var(--muted); }
 .saved__side { display: grid; justify-items: end; }
 /* המחיר מיושר לשם, והפעולה לשורת התקציר */
-.saved__price { padding-inline: var(--s-2); margin-block-end: calc(-1 * var(--s-2)); font: var(--type-body); }
+.saved__price { padding-inline: var(--s-2); margin-block-end: calc(-1 * var(--s-2)); font: var(--type-price); }
 .saved > .link { align-self: center; }
 .saved__more { grid-column: 1 / -1; padding-block: var(--s-2) var(--s-1); font: var(--type-secondary); }
 .saved__more ul { display: grid; gap: var(--s-1); margin-block-start: var(--s-2); }

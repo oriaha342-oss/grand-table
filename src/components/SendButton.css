@@ -1,2 +1,3 @@
-.send { display: flex; justify-content: center; min-block-size: var(--button-h); }
+.send { display: grid; justify-items: center; gap: var(--s-2); min-block-size: var(--button-h); }
+.send__hint { font: var(--type-secondary); color: var(--muted); text-align: center; }
 .send__shape { display: grid; place-items: center; block-size: var(--button-h); border-radius: var(--r-pill); background: var(--teal-700); color: var(--surface); overflow: hidden; }

@@ -5,6 +5,8 @@ const params = new URLSearchParams(window.location.search);
 export const TEST_MODE = params.get('test') === '1';
 // במצב מחקר ההזמנה המהירה מוסתרת, כי היא מדלגת על המסכים הנמדדים. club=1 מציג אותה
 export const CLUB_VISIBLE = !TEST_MODE || params.get('club') === '1';
+// להצגה בכיתה: השליחה למטבח פתוחה בכל שעה, בלי הקלטה
+export const DEMO_MODE = !TEST_MODE && params.get('demo') === '1';
 export const RESULTS_REQUESTED = TEST_MODE && params.get('results') === '1';
 
 const KEY = 'grand-table:research'; // ההרצה הנוכחית
@@ -109,9 +111,11 @@ export const recorder = {
       if (screen === 'dishes') data.dishesAt ??= now;
     }
     if (state.branch) data.branchAt ??= now;
-    if (hasCategory(state.cart, 'sushi')) data.sushiAt ??= now;
-    if (screen === 'summary' && recommendationOf(state)) data.rec.shownAt ??= now;
-    if (state.rec.decision !== data.rec.decision && (prev || state.rec.decision)) {
+    // שינוי הזמנה שכבר אושרה לא נוגע במדדים של הבחירה הראשונה
+    const choosing = data.approvedAt === null;
+    if (choosing && hasCategory(state.cart, 'sushi')) data.sushiAt ??= now;
+    if (choosing && screen === 'summary' && recommendationOf(state)) data.rec.shownAt ??= now;
+    if (choosing && state.rec.decision !== data.rec.decision && (prev || state.rec.decision)) {
       data.rec.decision = state.rec.decision;
       if (state.rec.decision) data.rec.firstDecisionAt ??= now;
     }

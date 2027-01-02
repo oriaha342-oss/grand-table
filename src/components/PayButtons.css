@@ -1,0 +1,6 @@
+.pay { display: grid; gap: var(--s-3); }
+.pay .pay__button { background: var(--wallet); }
+.pay .pay__button:active { background: var(--wallet-pressed); }
+.pay__logo { inline-size: auto; }
+.pay__logo--apple { block-size: var(--wallet-apple-h); }
+.pay__logo--google { block-size: var(--wallet-google-h); }

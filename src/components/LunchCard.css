@@ -1,0 +1,9 @@
+/* ירוק הוא הסימן של שעות העסקית: הנקודה בשעות והכרטיס שנפתח מהן */
+.lunch { overflow: hidden; }
+.lunch__card { display: grid; gap: var(--s-2); margin-block-start: var(--s-3); padding: var(--s-4); border-radius: var(--r-card); background: var(--success-100); }
+.lunch__title { display: flex; align-items: center; gap: var(--s-2); font: var(--type-body-strong); }
+.lunch__title svg { color: var(--success-700); }
+.lunch__dish { display: flex; justify-content: space-between; gap: var(--s-3); padding-block: var(--s-1); font: var(--type-secondary); }
+.lunch__price { font: var(--type-label); }
+.lunch__card .lunch__open { margin-block-start: var(--s-1); border-color: var(--success-700); background: var(--surface); color: var(--success-700); }
+.lunch__card .lunch__open:active { background: var(--success-100); }

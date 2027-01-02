@@ -1,13 +1,17 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef } from 'react';
 import { currentEntry, initialState, reducer } from './reducer.js';
+import { DAYS } from './selectors.js';
 import { forgetOrder, rememberOrder, restoredState } from './savedOrder.js';
-import { recorder, RESULTS_REQUESTED } from '../research/recorder.js';
+import { recorder, RESULTS_REQUESTED, TEST_MODE } from '../research/recorder.js';
 
 const AppContext = createContext(null);
 export const useApp = () => useContext(AppContext);
 
 // אחרי אישור ההזמנה אין חזרה לסיכום
 const LOCKED = new Set(['confirm', 'waiting', 'status']);
+// גם עדכון של הזמנה שמורה נסגר רק בשמירה
+// הזמנה שנפתחה מהכרטיס שלה נסגרת בחזרה רגילה
+const isLocked = ({ screen, edit, opened }) => (LOCKED.has(screen) && !(opened && screen === 'waiting')) || (screen === 'summary' && edit);
 
 function firstState() {
   if (RESULTS_REQUESTED) return initialState('results');
@@ -42,7 +46,7 @@ export function AppProvider({ children }) {
       if (index === here) return;
       if (index > here) return window.history.go(here - index);
       const { screen } = currentEntry(stateRef.current);
-      if (LOCKED.has(screen)) return window.history.go(here - index);
+      if (isLocked(currentEntry(stateRef.current))) return window.history.go(here - index);
       if (stack.length === 1) {
         base.current = index;
         return;
@@ -55,13 +59,20 @@ export function AppProvider({ children }) {
     return () => window.removeEventListener('popstate', onPop);
   }, []);
 
-  const push = useCallback((screen, edit = false) => {
+  const push = useCallback((screen, edit = false, focus = null) => {
     if (popping.current) return;
     window.history.pushState({ index: base.current + stateRef.current.stack.length }, '');
-    dispatch({ type: 'push', screen, edit });
+    dispatch({ type: 'push', screen, edit, focus });
   }, []);
 
-  const replace = useCallback((screen, options = {}) => dispatch({ type: 'replace', screen, ...options }), []);
+  // ההזמנה השמורה, מהכרטיס
+  const open = useCallback((screen, options = {}) => {
+    if (popping.current) return;
+    window.history.pushState({ index: base.current + stateRef.current.stack.length }, '');
+    dispatch({ type: 'open', screen, at: Date.now(), ...options });
+  }, []);
+
+  const replace = useCallback((screen, options = {}) => dispatch({ type: 'replace', screen, at: Date.now(), ...options }), []);
 
   const pop = useCallback((silent) => {
     if (popping.current) return;
@@ -84,24 +95,49 @@ export function AppProvider({ children }) {
     dispatch({ type: 'reset' });
   }, []);
 
-  // סיום הזמנה. נתוני המבחן נשארים
-  const home = useCallback(() => {
+  // סיום או ביטול של הזמנה. נתוני המבחן נשארים
+  const home = useCallback((text) => {
     base.current = window.history.state?.index ?? 0;
     recorder.finish();
     forgetOrder();
     dispatch({ type: 'reset' });
+    if (text) dispatch({ type: 'say', text });
   }, []);
+
+  // יציאה למסך הפתיחה כשההזמנה ממשיכה לחכות
+  const leave = useCallback(() => {
+    base.current = window.history.state?.index ?? 0;
+    dispatch({ type: 'reset', keep: true });
+  }, []);
+
+  // לשונית שנשארה פתוחה מאתמול: "מחר" כבר היום, ולכן טוענים את התאריכים מחדש
+  useEffect(() => {
+    if (TEST_MODE) return undefined;
+    const refresh = () => document.visibilityState === 'visible' && new Date().toDateString() !== DAYS[0].date && window.location.reload();
+    document.addEventListener('visibilitychange', refresh);
+    window.addEventListener('pageshow', refresh);
+    return () => {
+      document.removeEventListener('visibilitychange', refresh);
+      window.removeEventListener('pageshow', refresh);
+    };
+  }, []);
+
+  const saved = useRef(state.upcoming);
+  useEffect(() => {
+    if (saved.current === state.upcoming) return;
+    saved.current = state.upcoming;
+    rememberOrder(state.upcoming);
+  }, [state.upcoming]);
 
   const previous = useRef(null);
   useEffect(() => {
     recorder.observe(previous.current, state);
-    rememberOrder(currentEntry(state).screen, state);
     previous.current = state;
   }, [state]);
 
   const value = useMemo(
-    () => ({ state, dispatch, nav: { push, replace, back, finishEdit, restart, home } }),
-    [state, push, replace, back, finishEdit, restart, home],
+    () => ({ state, dispatch, nav: { push, open, replace, back, finishEdit, restart, home, leave } }),
+    [state, push, open, replace, back, finishEdit, restart, home, leave],
   );
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }

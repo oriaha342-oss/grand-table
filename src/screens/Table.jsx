@@ -1,23 +1,24 @@
+import { AnimatePresence } from 'framer-motion';
 import { useEffect, useRef } from 'react';
 import AppBar from '../components/AppBar.jsx';
 import BottomBar from '../components/BottomBar.jsx';
 import DateChips from '../components/DateChips.jsx';
 import GuestStepper from '../components/GuestStepper.jsx';
 import InfoBanner from '../components/InfoBanner.jsx';
+import LunchCard from '../components/LunchCard.jsx';
 import PrimaryButton from '../components/PrimaryButton.jsx';
 import ProgressSteps from '../components/ProgressSteps.jsx';
 import TimeSlotGrid from '../components/TimeSlotGrid.jsx';
 import { HOURS } from '../data/menu.js';
 import { CATEGORY_PHOTOS, preload } from '../data/sushiPhotos.js';
 import { useApp } from '../state/AppContext.jsx';
-import { heldLunchText, lostTimeText, LUNCH_NOTE } from '../state/reducer.js';
+import { heldLunchText, lostTimeText } from '../state/reducer.js';
 import { DAYS, isFull, isLunch, isLunchDay, isNoon, isTableReady, missingForTable, timesOf } from '../state/selectors.js';
 import './screens.css';
 
 function Notice({ state, onUndo }) {
   if (state.lostTime) return <InfoBanner>{lostTimeText(state.lostTime)}</InfoBanner>;
   if (state.heldLunch && state.time) return <InfoBanner action={state.heldLunch.time ? `חזרה ל${state.heldLunch.day === state.day ? `-${state.heldLunch.time}` : `יום הקודם`}` : undefined} onAction={onUndo}>{heldLunchText(state.heldLunch)}</InfoBanner>;
-  if (isLunch(state.day, state.time)) return <InfoBanner tone="good">{LUNCH_NOTE}</InfoBanner>;
   return null;
 }
 
@@ -25,8 +26,13 @@ export default function Table({ edit }) {
   const { state, dispatch, nav } = useApp();
   useEffect(() => preload(Object.values(CATEGORY_PHOTOS)), []);
   const slots = timesOf(state.day).map((time) => ({ time, full: isFull(state.branch, state.day, time) }));
+  const lunchCard = (
+    <AnimatePresence initial={false}>
+      {isLunch(state.day, state.time) && <LunchCard key="lunch" onOpen={edit ? undefined : () => nav.push('dishes', false, 'business')} />}
+    </AnimatePresence>
+  );
   const groups = [
-    { title: isLunchDay(state.day) ? HOURS.groups.lunch : HOURS.groups.noon, slots: slots.filter((s) => isNoon(s.time)) },
+    { title: isLunchDay(state.day) ? HOURS.groups.lunch : HOURS.groups.noon, slots: slots.filter((s) => isNoon(s.time)), lunch: isLunchDay(state.day), extra: lunchCard },
     { title: HOURS.groups.later, slots: slots.filter((s) => !isNoon(s.time)) },
   ];
   const body = useRef(null);

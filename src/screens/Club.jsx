@@ -48,7 +48,7 @@ export default function Club() {
         </form>
         {unknown && (
           <>
-            <InfoBanner id="phone-error">{UNKNOWN}</InfoBanner>
+            <InfoBanner id="phone-error" tone="calm">{UNKNOWN}</InfoBanner>
             <SecondaryButton onClick={regular}>להזמנה רגילה</SecondaryButton>
           </>
         )}

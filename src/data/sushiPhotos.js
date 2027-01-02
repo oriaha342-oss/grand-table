@@ -1,8 +1,9 @@
-// צילומי סושי מהמקום, באישור בעל המקום לפי בעל הפרויקט. אווירה בלבד: הם לא מתארים רול מסוים בתפריט
-import category from '../assets/sushi/category.webp';
+// צילומי קטגוריות מהמקום, באישור בעל המקום לפי בעל הפרויקט. אווירה בלבד: מגש עם הרבה רולים, כדי שלא ייראה כמו רול מסוים בתפריט
+import drinks from '../assets/menu/drinks.webp';
+import sushi from '../assets/menu/sushi.webp';
 import backdrop from '../assets/sushi/backdrop.webp';
 
-export const CATEGORY_PHOTOS = { sushi: category };
+export const CATEGORY_PHOTOS = { sushi, drinks };
 export const BRANCH_BACKDROP = backdrop;
 
 // טעינה מוקדמת במסך שלפני, כדי שהתמונה תחכה למשתמש ולא להפך

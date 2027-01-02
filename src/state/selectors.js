@@ -1,5 +1,5 @@
 import { LEAD_MINUTES } from '../data/club.js';
-import { BRANCHES, CATEGORIES, DAYS_AHEAD, DISHES, HOURS, RECOMMENDATIONS } from '../data/menu.js';
+import { BRANCHES, CATEGORIES, DAYS_AHEAD, DISHES, DISHES_PER_GUEST, HOURS, KITCHEN, RECOMMENDATIONS } from '../data/menu.js';
 
 const DISH_BY_ID = Object.fromEntries(DISHES.map((d) => [d.id, d]));
 const DAY_NAMES = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
@@ -40,11 +40,29 @@ export const DAYS = Array.from({ length: DAYS_AHEAD }, (_, i) => {
   return { index: i, weekday: d.getDay(), date: d.toDateString(), label, short, spoken: `${label} ${short}, ${full}`, long: i < 2 ? `${label}, ${full}` : `יום ${weekday}, ${full}`.replace('יום שבת', 'שבת') };
 });
 
+// עד מתי מחכים לאורחים לפני שהערבות מחויבת. מי ששולח באיחור מקבל את אותו זמן מרגע השליחה, ולא שעה שכבר עברה
+export function arriveBy({ date, day, time }, now = new Date()) {
+  const late = (date ?? DAYS[day].date) === now.toDateString() ? Math.ceil((now.getHours() * 60 + now.getMinutes()) / 5) * 5 : 0;
+  return toTime((Math.max(toMinutes(time), late) + KITCHEN.graceMinutes) % (24 * 60));
+}
+
 export const formatGuests = (n) => (n === 1 ? 'סועד אחד' : `${n} סועדים`);
 export const formatDishes = (n) => (n === 1 ? 'מנה אחת' : `${n} מנות`);
 
+// העסקית שמקבילה לעיקרית, כשהיא זמינה ובאותו מחיר
+export function sameAsBusiness(dish, day, time) {
+  const twin = dish.business && isLunch(day, time) ? dishById(dish.business) : null;
+  return twin?.price === dish.price ? twin : null;
+}
+
 export const cartLines = (cart) => DISHES.filter((d) => cart[d.id]).map((dish) => ({ dish, qty: cart[dish.id] }));
 export const cartCount = (cart) => Object.values(cart).reduce((a, b) => a + b, 0);
+// הזמנה גדולה מדי למספר הסועדים: null כשהיא סבירה
+export function overLimit({ cart, guests }) {
+  const limit = guests * DISHES_PER_GUEST;
+  const dishes = cartLines(cart).reduce((n, { dish, qty }) => n + (dish.category === 'drinks' ? 0 : qty), 0);
+  return dishes > limit ? { dishes, limit } : null;
+}
 export const cartTotal = (cart) => cartLines(cart).reduce((sum, { dish, qty }) => sum + dish.price * qty, 0);
 export const hasCategory = (cart, category) => Object.keys(cart).some((id) => DISH_BY_ID[id].category === category);
 

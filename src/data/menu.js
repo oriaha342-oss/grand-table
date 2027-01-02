@@ -5,7 +5,10 @@ export const BRAND = ['גרנד קפה', 'טורקיז'];
 export const DISCLAIMER = 'פרוטוטייפ אקדמי · ההזמנה אינה אמיתית';
 export const ORDER_NUMBER = 'GT-2481';
 export const TABLE_NUMBER = 12;
-export const KITCHEN = { estimate: 'כ-12 דקות', timing: 'ההכנה לוקחת כ-12 דקות.', stageMs: 8000 };
+export const KITCHEN = { estimate: 'כ-12 דקות', timing: 'ההכנה לוקחת כ-12 דקות.', graceMinutes: 30, stageMs: 8000 };
+
+// דקות סביב שעת ההזמנה שבהן אפשר לשלוח למטבח
+export const SEND_WINDOW = { before: 60, after: 120 };
 
 export const HOURS = {
   open: '12:30',
@@ -16,6 +19,11 @@ export const HOURS = {
   weekend: { open: '13:00', days: [5, 6] },
   groups: { lunch: 'צהריים · עסקיות', noon: "צהריים · עסקיות בימים א'-ה'", later: 'אחר הצהריים וערב' },
 };
+// הנוסח מאתר המקום, מילה במילה
+export const ALLERGENS = 'לידיעתכם, כל המוצרים שלנו עלולים להכיל אלרגנים מסוגים שונים.';
+export const NOTE_MAX = 140;
+// כמה מנות לסועד אפשר להזמין מראש, בלי לספור שתייה. את השאר מזמינים בשולחן
+export const DISHES_PER_GUEST = 4;
 export const GUESTS = { min: 1, max: 8, initial: 2 };
 export const DAYS_AHEAD = 7;
 
@@ -62,11 +70,11 @@ export const CATEGORIES = [
 
 export const DISHES = [
   { id: 'su-grand', name: 'גרנד רול', desc: 'סלמון אפוי, זוקיני בטמפורה ובצל ירוק במעטפת בטטה סגולה', price: 86, category: 'sushi', tags: ['house'] },
-  { id: 'su-maki-salmon', name: 'מאקי סלמון', desc: 'רול סלמון עטוף באצה, 8 יחידות', price: 42, category: 'sushi', tags: [] },
-  { id: 'su-spicy-salmon', name: 'ספייסי סלמון', desc: 'סלמון חריף, מלפפון, אבוקדו ובצל ירוק, 8 יחידות', price: 68, category: 'sushi', tags: [] },
-  { id: 'su-spicy-tuna', name: 'ספייסי טונה', desc: 'טונה חריפה, מלפפון, אבוקדו ובצל ירוק, 8 יחידות', price: 74, category: 'sushi', tags: [] },
+  { id: 'su-maki-salmon', name: 'מאקי סלמון', desc: 'סלמון ואבוקדו, עטוף באצה, 8 יחידות', price: 42, category: 'sushi', tags: [] },
+  { id: 'su-spicy-salmon', name: 'ספייסי סלמון', desc: 'סלמון חריף, מלפפון, אבוקדו ובצל ירוק, 8 יחידות', price: 68, category: 'sushi', tags: ['spicy'] },
+  { id: 'su-spicy-tuna', name: 'ספייסי טונה', desc: 'טונה חריפה, מלפפון, אבוקדו ובצל ירוק, 8 יחידות', price: 74, category: 'sushi', tags: ['spicy'] },
   { id: 'su-vegan', name: 'ויגאן רול', desc: 'טופו, אבוקדו, מלפפון, גזר וקמפיו, עם רוטב טריאקי', price: 64, category: 'sushi', tags: [] },
-  { id: 'su-ninja', name: 'נינג׳ה רול', desc: 'שרימפס בטמפורה, ספייסי יוזו ואבוקדו במעטפת שרימפס, סלמון וקוויאר', price: 88, category: 'sushi', tags: [] },
+  { id: 'su-ninja', name: 'נינג׳ה רול', desc: 'שרימפס בטמפורה, ספייסי יוזו ואבוקדו במעטפת שרימפס, סלמון וקוויאר', price: 88, category: 'sushi', tags: ['spicy'] },
 
   { id: 'bz-burger', name: 'עסקית המבורגר 250 גרם', desc: 'בשר בקר טרי, מוגש עם צ׳יפס. כולל ראשונה לבחירה בשולחן', price: 98, category: 'business', tags: [] },
   { id: 'bz-bolognese', name: 'עסקית ספגטי בולונז', desc: 'רוטב עגבניות ופרמז׳ן. כולל ראשונה לבחירה בשולחן', price: 110, category: 'business', tags: [] },
@@ -81,9 +89,9 @@ export const DISHES = [
   { id: 'st-carpaccio', name: 'קרפצ׳יו פילה בקר', desc: 'ארוגולה ופרמז׳ן', price: 82, category: 'starters', tags: [] },
 
   { id: 'mn-caesar', name: 'סלט קיסר', desc: 'עלי חסה, קרוטונים, פרמז׳ן ורוטב קיסר', price: 74, category: 'mains', tags: [] },
-  { id: 'mn-burger', name: 'המבורגר 250 גרם', desc: 'בשר בקר טרי, חסה, עגבנייה, בצל ומלפפון חמוץ. מוגש עם צ׳יפס', price: 98, category: 'mains', tags: [] },
+  { id: 'mn-burger', name: 'המבורגר 250 גרם', desc: 'בשר בקר טרי, חסה, עגבנייה, בצל ומלפפון חמוץ. מוגש עם צ׳יפס', price: 98, category: 'mains', business: 'bz-burger', tags: [] },
   { id: 'mn-gnocchi', name: 'ניוקי פטריות ופרמז׳ן', desc: 'ציר פטריות שיטאקי, חמאה ויין לבן', price: 110, category: 'mains', tags: [] },
-  { id: 'mn-schnitzel', name: 'שניצל עוף קינג סייז', desc: 'מוגש עם צ׳יפס', price: 115, category: 'mains', tags: [] },
+  { id: 'mn-schnitzel', name: 'שניצל עוף קינג סייז', desc: 'מוגש עם צ׳יפס', price: 115, category: 'mains', business: 'bz-schnitzel', tags: [] },
   { id: 'mn-seabass', name: 'לברק שלם בתנור', desc: 'מוגש עם ברוקולי ואורז ירוק', price: 148, category: 'mains', tags: [] },
   { id: 'mn-steak', name: 'סטייק אנטריקוט של פרה שמנה', desc: '300 גרם, מוגש עם צ׳יפס ועגבנייה צלויה', price: 230, category: 'mains', tags: [] },
 

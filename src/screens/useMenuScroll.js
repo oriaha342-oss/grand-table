@@ -1,15 +1,15 @@
 import { animate, useReducedMotion } from 'framer-motion';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { DUR, SWIPE, SWIPE_STEP, t } from '../motion/config.js';
 
 const SPY_OFFSET = 24;
 
 // קושר בין הגלילה במסך המנות, הלשונית הפעילה וההחלקה הצידה
-export function useMenuScroll(ids) {
+export function useMenuScroll(ids, first) {
   const reduced = useReducedMotion();
   const body = useRef(null);
   const jump = useRef(null); // גלילה יזומה: עד שהיא נגמרת, המיקום לא משנה את הלשונית
-  const [active, setActive] = useState(ids[0]);
+  const [active, setActive] = useState(first ?? ids[0]);
   const live = useRef();
   live.current = { ids, active: ids.includes(active) ? active : ids[0] };
 
@@ -46,6 +46,11 @@ export function useMenuScroll(ids) {
       onComplete: () => requestAnimationFrame(() => requestAnimationFrame(() => (jump.current = null))),
     });
   };
+  // כניסה ישר לקטגוריה, בלי גלילה נראית
+  useLayoutEffect(() => {
+    const target = first && sections().find((s) => s.dataset.category === first);
+    if (target) body.current.scrollTop = target.offsetTop - tabsHeight();
+  }, []);
   const go = useRef();
   go.current = goTo;
 

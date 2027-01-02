@@ -3,12 +3,14 @@ import { Plus } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { DUR, useMotion } from '../motion/config.js';
 import { photoOf } from '../data/dishPhotos.js';
+import DishName from './DishName.jsx';
+import LinkButton from './LinkButton.jsx';
 import Pressable from './Pressable.jsx';
 import Price from './Price.jsx';
 import QuantityControl from './QuantityControl.jsx';
 import './DishCard.css';
 
-export default function DishCard({ dish, qty, onChange }) {
+export default function DishCard({ dish, qty, onChange, onBusiness }) {
   const { enter } = useMotion();
   const photo = photoOf(dish.id);
   const item = useRef(null);
@@ -24,17 +26,19 @@ export default function DishCard({ dish, qty, onChange }) {
     onChange(delta);
   };
   return (
-    <li className="dish" ref={item}>
+    <li className={`dish ${photo ? 'dish--lead' : ''}`} ref={item}>
       {photo && <img className="dish__photo" src={photo} alt="" loading="lazy" />}
       <div className="dish__body">
         <h3 className="dish__name">
-          {dish.name}
+          <span><DishName dish={dish} /></span>
           {dish.tags.includes('house') && <span className="dish__badge">מומלץ</span>}
         </h3>
         {dish.desc && <p className="dish__desc">{dish.desc}</p>}
-        <div className="dish__foot">
-          <Price value={dish.price} className="dish__price" />
-          <AnimatePresence mode="popLayout" initial={false}>
+        <Price value={dish.price} className="dish__price" />
+        {onBusiness && <LinkButton className="dish__same" aria-label={`באותו מחיר, עם ראשונה: עסקית ${dish.name}`} onClick={(e) => onBusiness(e.detail === 0)}>באותו מחיר, עם ראשונה</LinkButton>}
+      </div>
+      <div className="dish__side">
+        <AnimatePresence mode="popLayout" initial={false}>
             {qty > 0 ? (
               <m.span key="count" className="dish__control" {...enter({ scale: 0.8 }, DUR.add)}>
                 <QuantityControl value={qty} onChange={change} lessLabel={`להפחית ${dish.name}`} moreLabel={`להוסיף עוד ${dish.name}`} />
@@ -46,7 +50,6 @@ export default function DishCard({ dish, qty, onChange }) {
             )}
           </AnimatePresence>
         </div>
-      </div>
     </li>
   );
 }

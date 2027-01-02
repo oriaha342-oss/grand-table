@@ -17,7 +17,7 @@
 .button--secondary { border: var(--w-strong) solid var(--teal-700); color: var(--teal-700); }
 .button--secondary:active { border-color: var(--pressed); color: var(--pressed); background: var(--teal-100); }
 .button--compact { min-block-size: var(--tap); }
-.button:disabled { background: var(--disabled-bg); color: var(--disabled-text); border-color: var(--disabled); }
+.button:disabled, .button[aria-disabled='true'] { background: var(--disabled-bg); color: var(--disabled-text); border-color: var(--disabled); }
 
 .link {
   display: inline-flex;
