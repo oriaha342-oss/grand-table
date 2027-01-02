@@ -27,7 +27,7 @@ export function useProgress() {
   const delivered = linked && kitchen.id === order.sendId && kitchen.delivered;
   const phase = stage !== null ? 'stage' : delivered ? 'sent' : kitchen.slow ? 'offline' : 'sending';
   const last = stage === LAST;
-  const text = stage === null ? TEXT[phase] : { title: STAGES[stage].title, note: last ? STAGES[stage].note : `זמן הכנה: ${KITCHEN.estimate}` };
+  const text = stage === null ? TEXT[phase] : { title: STAGES[stage].title, note: last ? STAGES[stage].note : KITCHEN.timing };
 
   // המטבח לא ענה זמן מה: מציעים להמשיך בהדמיה
   const [quiet, setQuiet] = useState(false);
